@@ -1,0 +1,23 @@
+# Git
+.git
+.gitignore
+
+# Dépendances Node
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Dossiers de build et cache Angular
+dist/
+.angular/
+coverage/
+
+# IDE et Environnement
+.vscode/
+.idea/
+.env
+.env.*
+
+# Fichiers Docker
+Dockerfile
+.dockerignore

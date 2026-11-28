@@ -1,0 +1,83 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-6">
+    @if (error()) {
+    <div class="rounded-md border border-destructive/30
+                   bg-destructive/10 px-4 py-3
+                   text-sm text-destructive">
+        {{ error() }}
+    </div>
+    }
+
+    <div class="space-y-2">
+        <label hlmLabel for="name">
+            Nom de l'équipe
+        </label>
+
+        <input hlmInput id="name" type="text" formControlName="name" placeholder="Maraude du lundi" />
+    </div>
+
+    <div class="space-y-2">
+        <label hlmLabel for="description">
+            Description
+        </label>
+
+        <textarea id="description" formControlName="description" rows="3" class="flex min-h-20 w-full rounded-md border
+                   border-input bg-background px-3 py-2
+                   text-sm ring-offset-background
+                   placeholder:text-muted-foreground
+                   focus-visible:outline-none
+                   focus-visible:ring-2
+                   focus-visible:ring-ring" placeholder="Équipe chargée de la maraude du lundi."></textarea>
+    </div>
+
+    <div class="space-y-2">
+        <label hlmLabel>
+            Jour de maraude
+        </label>
+
+        <hlm-select formControlName="day" [itemToString]="itemToString" class="w-full">
+            <hlm-select-trigger class="w-full">
+                <hlm-select-value />
+            </hlm-select-trigger>
+
+            <hlm-select-content *hlmSelectPortal>
+                <hlm-select-item [value]="TeamDay.MONDAY">
+                    Lundi
+                </hlm-select-item>
+
+                <hlm-select-item [value]="TeamDay.TUESDAY">
+                    Mardi
+                </hlm-select-item>
+
+                <hlm-select-item [value]="TeamDay.WEDNESDAY">
+                    Mercredi
+                </hlm-select-item>
+
+                <hlm-select-item [value]="TeamDay.THURSDAY">
+                    Jeudi
+                </hlm-select-item>
+
+                <hlm-select-item [value]="TeamDay.FRIDAY">
+                    Vendredi
+                </hlm-select-item>
+
+                <hlm-select-item [value]="TeamDay.SATURDAY">
+                    Samedi
+                </hlm-select-item>
+
+                <hlm-select-item [value]="TeamDay.SUNDAY">
+                    Dimanche
+                </hlm-select-item>
+            </hlm-select-content>
+        </hlm-select>
+    </div>
+
+    <div class="flex justify-end gap-2 pt-2">
+        <button hlmBtn type="submit" [disabled]="isSubmitting()">
+            @if (isSubmitting()) {
+            Enregistrement...
+            } @else {
+            {{ isEditMode() ? 'Enregistrer' : 'Créer l’équipe' }}
+            }
+        </button>
+    </div>
+</form>

@@ -1,0 +1,491 @@
+<div class="mx-auto max-w-7xl space-y-8 p-6">
+
+    <!-- Header -->
+
+    <header class="flex items-start justify-between gap-4">
+
+        <div>
+            <h1 class="text-3xl font-bold tracking-tight">
+                Gestion des équipes
+            </h1>
+
+            <p class="mt-2 text-muted-foreground">
+                Gérez les équipes de maraude et leurs membres.
+            </p>
+        </div>
+
+
+        <!-- Création -->
+
+        <hlm-dialog #teamDialog>
+
+            <button hlmBtn type="button" hlmDialogTrigger (click)="selectedTeam.set(null)">
+                <ng-icon name="lucidePlus" />
+                Créer une équipe
+            </button>
+
+
+            <hlm-dialog-content *hlmDialogPortal="let ctx" class="sm:max-w-[600px]">
+
+                <hlm-dialog-header>
+
+                    <h3 hlmDialogTitle>
+                        {{
+                        selectedTeam()
+                        ? 'Modifier l’équipe'
+                        : 'Créer une équipe'
+                        }}
+                    </h3>
+
+                    <p hlmDialogDescription>
+                        {{
+                        selectedTeam()
+                        ? 'Modifiez les informations de cette équipe.'
+                        : 'Créez une nouvelle équipe de maraude.'
+                        }}
+                    </p>
+
+                </hlm-dialog-header>
+
+
+                <app-team-form [team]="selectedTeam()" [error]="store.error()" [isSubmitting]="store.isSubmitting()"
+                    (submitTeam)="submitTeam($event)" />
+
+            </hlm-dialog-content>
+
+        </hlm-dialog>
+
+    </header>
+
+
+    <!-- Table -->
+
+    <section class="overflow-hidden rounded-lg border bg-card">
+
+        @if (store.isLoading()) {
+
+        <div class="p-12 text-center text-muted-foreground">
+            Chargement des équipes...
+        </div>
+
+        } @else if (store.sortedTeams().length === 0) {
+
+        <div class="p-12 text-center">
+
+            <p class="font-medium">
+                Aucune équipe trouvée
+            </p>
+
+            <p class="mt-1 text-sm text-muted-foreground">
+                Créez une première équipe de maraude.
+            </p>
+
+        </div>
+
+        } @else {
+
+        <div hlmTableContainer>
+
+            <table hlmTable>
+
+                <thead hlmTableHeader>
+
+                    <tr hlmTableRow>
+
+                        <th hlmTableHead>
+                            Équipe
+                        </th>
+
+                        <th hlmTableHead>
+                            Jour
+                        </th>
+
+                        <th hlmTableHead>
+                            Description
+                        </th>
+
+                        <th hlmTableHead>
+                            Membres
+                        </th>
+
+                        <th hlmTableHead class="w-12">
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody hlmTableBody>
+
+                    @for (
+                    team of store.sortedTeams();
+                    track team.id
+                    ) {
+
+                    <tr hlmTableRow>
+
+                        <!-- Équipe -->
+
+                        <td hlmTableCell class="font-medium">
+                            {{ team.name }}
+                        </td>
+
+
+                        <!-- Jour -->
+
+                        <td hlmTableCell>
+                            {{ teamDayLabel(team.day) }}
+                        </td>
+
+
+                        <!-- Description -->
+
+                        <td hlmTableCell class="text-muted-foreground">
+                            {{ team.description || '—' }}
+                        </td>
+
+
+                        <!-- Membres -->
+
+                        <td hlmTableCell>
+
+                            <div class="space-y-2">
+
+                                <div class="flex items-center gap-2">
+
+                                    <span class="font-medium">
+                                        {{ team.members.length }}
+                                    </span>
+
+                                    <span class="text-sm text-muted-foreground">
+                                        membre(s)
+                                    </span>
+
+                                </div>
+
+
+                                @if (team.members.length > 0) {
+
+                                <div class="space-y-1">
+
+                                    @for (
+                                    member of team.members;
+                                    track member.id
+                                    ) {
+
+                                    <div class="flex items-center justify-between gap-3">
+
+                                        <div class="text-sm">
+                                            {{ member.firstName }}
+                                            {{ member.lastName }}
+                                        </div>
+
+
+                                        <button hlmBtn variant="ghost" size="sm"
+                                            [hlmAlertDialogTriggerFor]="removeMemberDialog"
+                                            (click)="removeUser(team, member.id)">
+                                            Retirer
+                                        </button>
+
+                                    </div>
+
+                                    }
+
+                                </div>
+
+                                } @else {
+
+                                <span class="text-sm text-muted-foreground">
+                                    Aucun membre
+                                </span>
+
+                                }
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- Actions -->
+
+                        <td hlmTableCell>
+
+                            <button hlmBtn variant="ghost" size="icon" [hlmDropdownMenuTrigger]="menu">
+                                <ng-icon name="lucideEllipsis" />
+                            </button>
+
+
+                            <ng-template #menu>
+
+                                <hlm-dropdown-menu class="w-44">
+
+                                    <hlm-dropdown-menu-group>
+
+                                        <button hlmDropdownMenuItem (click)="openEdit(team)">
+                                            Modifier
+                                        </button>
+
+                                        <button hlmDropdownMenuItem (click)="openMemberDialog(team)">
+                                            Ajouter un membre
+                                        </button>
+
+                                    </hlm-dropdown-menu-group>
+
+
+                                    <hlm-dropdown-menu-separator />
+
+
+                                    <hlm-dropdown-menu-group>
+
+                                        <button hlmDropdownMenuItem variant="destructive"
+                                            [hlmAlertDialogTriggerFor]="deleteDialog" (click)="confirmDelete(team)">
+                                            Supprimer
+                                        </button>
+
+                                    </hlm-dropdown-menu-group>
+
+                                </hlm-dropdown-menu>
+
+                            </ng-template>
+
+                        </td>
+
+                    </tr>
+
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        }
+
+    </section>
+
+
+    <!-- Ajout de membres -->
+
+    <hlm-dialog #memberDialog>
+
+        <button class="hidden" hlmBtn hlmDialogTrigger>
+            Ouvrir
+        </button>
+
+        <hlm-dialog-content *hlmDialogPortal="let ctx" class="sm:max-w-[600px]">
+
+            <hlm-dialog-header>
+
+                <h3 hlmDialogTitle>
+                    Ajouter des membres
+                </h3>
+
+                <p hlmDialogDescription>
+                    Ajoutez un ou plusieurs utilisateurs à
+                    <strong>
+                        {{ teamForMember()?.name }}
+                    </strong>.
+                </p>
+
+            </hlm-dialog-header>
+
+            <div class="space-y-2">
+
+                <label hlmLabel>
+                    Utilisateurs
+                </label>
+
+                <hlm-combobox-multiple [(value)]="selectedUsers" class="w-full">
+
+                    <hlm-combobox-chips class="w-full">
+
+                        <ng-template hlmComboboxValues let-values>
+
+                            @for (
+                            user of values;
+                            track user.id
+                            ) {
+
+                            <hlm-combobox-chip [value]="user">
+
+                                {{ user.firstName }}
+                                {{ user.lastName }}
+
+                            </hlm-combobox-chip>
+
+                            }
+
+                        </ng-template>
+
+                        <input hlmComboboxChipInput placeholder="Rechercher un utilisateur..." />
+
+                    </hlm-combobox-chips>
+
+
+                    <hlm-combobox-content *hlmComboboxPortal>
+
+                        <hlm-combobox-empty>
+                            Aucun utilisateur trouvé.
+                        </hlm-combobox-empty>
+
+                        <div hlmComboboxList>
+
+                            @for (
+                            user of availableUsers();
+                            track user.id
+                            ) {
+
+                            <hlm-combobox-item [value]="user">
+
+                                <div class="flex flex-col">
+
+                                    <span>
+                                        {{ user.firstName }}
+                                        {{ user.lastName }}
+                                    </span>
+
+                                    <span class="text-xs text-muted-foreground">
+                                        {{ user.email }}
+                                    </span>
+
+                                </div>
+
+                            </hlm-combobox-item>
+
+                            }
+
+                        </div>
+
+                    </hlm-combobox-content>
+
+                </hlm-combobox-multiple>
+
+
+                @if (selectedUsers().length > 0) {
+
+                <p class="text-sm text-muted-foreground">
+                    {{ selectedUsers().length }}
+                    utilisateur(s) sélectionné(s).
+                </p>
+
+                }
+
+            </div>
+
+            <hlm-dialog-footer>
+
+                <button hlmBtn variant="outline" hlmDialogClose>
+                    Annuler
+                </button>
+
+                <button hlmBtn [disabled]="
+        selectedUsers().length === 0 ||
+        store.isSubmitting()
+    " (click)="assignUsers(ctx)">
+
+                    @if (store.isSubmitting()) {
+
+                    Ajout...
+
+                    } @else {
+
+                    Ajouter
+
+                    }
+
+                </button>
+
+            </hlm-dialog-footer>
+
+        </hlm-dialog-content>
+
+    </hlm-dialog>
+
+
+
+    <!-- Suppression -->
+
+    <hlm-alert-dialog #deleteDialog="hlmAlertDialog">
+
+        <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx" size="sm">
+
+            <hlm-alert-dialog-header>
+
+                <h2 hlmAlertDialogTitle>
+                    Supprimer cette équipe ?
+                </h2>
+
+                <p hlmAlertDialogDescription>
+                    Êtes-vous sûr de vouloir supprimer
+                    <strong>
+                        {{ teamToDelete()?.name }}
+                    </strong>
+                    ?
+                    Cette action est irréversible.
+                </p>
+
+            </hlm-alert-dialog-header>
+
+
+            <hlm-alert-dialog-footer>
+
+                <button hlmAlertDialogCancel>
+                    Annuler
+                </button>
+
+
+                <button hlmAlertDialogAction variant="destructive" (click)="deleteTeam(ctx)">
+                    Supprimer
+                </button>
+
+            </hlm-alert-dialog-footer>
+
+        </hlm-alert-dialog-content>
+
+    </hlm-alert-dialog>
+
+    <!-- Retrait d'un membre -->
+
+    <hlm-alert-dialog #removeMemberDialog="hlmAlertDialog">
+
+        <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx" size="sm">
+
+            <hlm-alert-dialog-header>
+
+                <h2 hlmAlertDialogTitle>
+                    Retirer ce membre ?
+                </h2>
+
+                <p hlmAlertDialogDescription>
+                    Êtes-vous sûr de vouloir retirer
+                    <strong>
+                        {{ memberToRemove()?.userName }}
+                    </strong>
+                    de l’équipe
+                    <strong>
+                        {{ memberToRemove()?.team?.name }}
+                    </strong>
+                    ?
+                </p>
+
+            </hlm-alert-dialog-header>
+
+
+            <hlm-alert-dialog-footer>
+
+                <button hlmAlertDialogCancel>
+                    Annuler
+                </button>
+
+                <button hlmAlertDialogAction variant="destructive" (click)="confirmRemoveUser(ctx)">
+                    Retirer
+                </button>
+
+            </hlm-alert-dialog-footer>
+
+        </hlm-alert-dialog-content>
+
+    </hlm-alert-dialog>
+</div>

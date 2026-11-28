@@ -1,0 +1,130 @@
+<form class="space-y-6" [formGroup]="form" (ngSubmit)="submit()">
+
+    @if (error()) {
+    <div class="rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive">
+        {{ error() }}
+    </div>
+    }
+
+    <div class="space-y-2">
+        <label hlmLabel for="team">
+            Équipe
+        </label>
+
+        <hlm-combobox [value]="selectedTeam()" (valueChange)="selectedTeam.set($event); teamError.set($event == null)"
+            class=" w-full">
+            <hlm-combobox-trigger class="w-full">
+                {{ selectedTeamName() ?? 'Sélectionner une équipe' }}
+            </hlm-combobox-trigger>
+
+            <hlm-combobox-content *hlmComboboxPortal>
+                <hlm-combobox-empty>
+                    Aucune équipe trouvée.
+                </hlm-combobox-empty>
+
+                <div hlmComboboxList>
+                    @for (team of teamStore.sortedTeams(); track team.id) {
+                    <hlm-combobox-item [value]="team.id">
+                        <div class="flex flex-col">
+                            <span>{{ team.name }}</span>
+                            @if (team.description) {
+                            <span class="text-xs text-muted-foreground">
+                                {{ team.description }}
+                            </span>
+                            }
+                        </div>
+                    </hlm-combobox-item>
+                    }
+                </div>
+            </hlm-combobox-content>
+        </hlm-combobox>
+        @if (teamError()) {
+        <p class="text-sm text-destructive">
+            Veuillez sélectionner une équipe.
+        </p>
+        }
+    </div>
+
+    <div class="space-y-2">
+        <label hlmLabel for="plannedDate">
+            Date de la maraude
+        </label>
+
+        <input hlmInput id="plannedDate" type="date" formControlName="plannedDate" class="w-full" />
+
+        @if (
+        form.controls.plannedDate.invalid &&
+        form.controls.plannedDate.touched
+        ) {
+        <p class="text-sm text-destructive">
+            La date est obligatoire.
+        </p>
+        }
+    </div>
+
+    <div class="space-y-2">
+        <label hlmLabel>
+            Participants
+        </label>
+
+        <hlm-combobox-multiple [(value)]="selectedUsers" class="w-full">
+            <hlm-combobox-chips class="w-full">
+                <ng-template hlmComboboxValues let-values>
+                    @for (user of values; track user.id) {
+                    <hlm-combobox-chip [value]="user">
+                        {{ user.firstName }} {{ user.lastName }}
+                    </hlm-combobox-chip>
+                    }
+                </ng-template>
+
+                <input hlmComboboxChipInput placeholder="Rechercher un utilisateur..." />
+            </hlm-combobox-chips>
+
+            <hlm-combobox-content *hlmComboboxPortal>
+                <hlm-combobox-empty>
+                    Aucun utilisateur trouvé.
+                </hlm-combobox-empty>
+
+                <div hlmComboboxList>
+                    @for (user of availableUsers(); track user.id) {
+                    <hlm-combobox-item [value]="user">
+                        <div class="flex flex-col">
+                            <span>
+                                {{ user.firstName }} {{ user.lastName }}
+                            </span>
+                            <span class="text-xs text-muted-foreground">
+                                {{ user.email }}
+                            </span>
+                        </div>
+                    </hlm-combobox-item>
+                    }
+                </div>
+            </hlm-combobox-content>
+        </hlm-combobox-multiple>
+
+        <p class="text-xs text-muted-foreground">
+            Sélectionnez les bénévoles qui participeront à cette maraude.
+        </p>
+    </div>
+
+    <div class="space-y-2">
+        <label hlmLabel for="briefNotes">
+            Infos générales
+        </label>
+
+        <textarea hlmInput id="briefNotes" formControlName="briefNotes" rows="5"
+            placeholder="Ajoutez les informations utiles pour le brief de la maraude..."
+            class="w-full resize-none"></textarea>
+
+        <p class="text-xs text-muted-foreground">
+            Ces informations serviront de brief pour l'équipe.
+        </p>
+    </div>
+
+    <div class="flex justify-end gap-3 pt-2">
+        <button hlmBtn type="submit" [disabled]="isSubmitting()">
+            {{ isSubmitting() ? 'Création...' : 'Créer la maraude' }}
+        </button>
+    </div>
+
+</form>

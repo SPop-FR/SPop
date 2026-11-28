@@ -1,0 +1,41 @@
+name: Frontend CI
+
+on:
+  push:
+    branches: [ "main", "develop" ]
+  pull_request:
+    branches: [ "main", "develop" ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout du code
+        uses: actions/checkout@v7
+      
+      - name: Configuration de Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22' # Version stable recommandée pour Angular
+          cache: 'npm'
+      
+      - name: Installation des dépendances
+        run: npm ci
+
+      - name: Build Secure Environment File
+        run: |
+          mkdir -p src/environments
+          cat << EOF > src/environments/environment.ts
+          export const environment = {
+            production: ${{ secrets.PRODUCTION || 'false' }},
+            apiUrl: '${{ secrets.API_URL }}',
+          };
+          EOF
+
+      - name: Vérification de la compilation (Build)
+        run: npm run build
+        
+      - name: Tests unitaires
+        # Le flag watch=false est obligatoire en CI pour que le test s'arrête une fois terminé
+        # chromium permet de simuler un navigateur sans interface graphique
+        run: npm run test -- --watch=false --browsers=chromium

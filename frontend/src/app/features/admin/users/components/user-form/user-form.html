@@ -1,0 +1,124 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-6">
+    @if (error()) {
+    <div class="rounded-md border border-destructive/30
+             bg-destructive/10 px-4 py-3
+             text-sm text-destructive">
+        {{ error() }}
+    </div>
+    }
+
+    <div class="grid gap-4 sm:grid-cols-2">
+
+        <div class="space-y-2">
+            <label hlmLabel for="firstName">
+                Prénom
+            </label>
+
+            <input hlmInput id="firstName" type="text" formControlName="firstName" placeholder="Jean" />
+        </div>
+
+        <div class="space-y-2">
+            <label hlmLabel for="lastName">
+                Nom
+            </label>
+
+            <input hlmInput id="lastName" type="text" formControlName="lastName" placeholder="Dupont" />
+        </div>
+
+    </div>
+
+    <div class="space-y-2">
+        <label hlmLabel for="email">
+            Adresse email
+        </label>
+
+        <input hlmInput id="email" type="email" formControlName="email" placeholder="jean@exemple.fr" />
+    </div>
+
+    @if (!isEditMode()) {
+    <div class="space-y-2">
+        <label hlmLabel for="password">
+            Mot de passe
+        </label>
+
+        <div class="relative">
+            <input hlmInput id="password" [type]="showPassword() ? 'text' : 'password'" formControlName="password"
+                placeholder="Minimum 12 caractères" class="pr-10" />
+
+            <button type="button" class="absolute right-2 top-1/2
+                 -translate-y-1/2
+                 text-muted-foreground
+                 hover:text-foreground" (click)="showPassword.set(!showPassword())">
+                {{ showPassword() ? '🙈' : '👁️' }}
+            </button>
+        </div>
+    </div>
+    }
+
+    <div class="space-y-2">
+        <label hlmLabel for="role">
+            Rôle
+        </label>
+
+        <select id="role" formControlName="role" class="h-9 w-full rounded-md border
+             border-input bg-background
+             px-3 text-sm">
+            <option [ngValue]="UserRole.VOLUNTEER">
+                Bénévole
+            </option>
+
+            <option [ngValue]="UserRole.MANAGER">
+                Responsable
+            </option>
+
+            <option [ngValue]="UserRole.ADMIN">
+                Administrateur
+            </option>
+        </select>
+    </div>
+
+    <div class="flex items-center justify-between rounded-lg border p-4">
+
+        <div>
+            <p class="text-sm font-medium">
+                Permis de conduire
+            </p>
+
+            <p class="text-xs text-muted-foreground">
+                Cette personne peut-elle conduire pour l'association ?
+            </p>
+        </div>
+
+        <input type="checkbox" formControlName="hasDrivingLicense" class="h-4 w-4" />
+    </div>
+
+    @if (isEditMode()) {
+    <div class="flex items-center justify-between rounded-lg border p-4">
+
+        <div>
+            <p class="text-sm font-medium">
+                Compte actif
+            </p>
+
+            <p class="text-xs text-muted-foreground">
+                Un compte inactif ne peut plus se connecter.
+            </p>
+        </div>
+
+        <input type="checkbox" formControlName="isActive" class="h-4 w-4" />
+
+    </div>
+    }
+
+    <div class="flex justify-end gap-2 pt-2">
+
+        <button hlmBtn type="submit" [disabled]="isSubmitting()">
+            @if (isSubmitting()) {
+            Enregistrement...
+            } @else {
+            {{ isEditMode() ? 'Enregistrer' : 'Créer l’utilisateur' }}
+            }
+        </button>
+
+    </div>
+</form>
