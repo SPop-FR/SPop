@@ -3,8 +3,14 @@ name: Backend CI
 on:
   push:
     branches: [ "main", "develop" ]
+    paths:
+      - "backend/**"
+      - ".github/workflows/**"
   pull_request:
     branches: [ "main", "develop" ]
+    paths:
+      - "backend/**"
+      - ".github/workflows/**"
 
 env:
   PROJECT_NAME: "Secours Populaire API (CI)"
@@ -16,6 +22,10 @@ env:
 jobs:
   test-and-lint:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
     steps:
       - name: Checkout du code
         uses: actions/checkout@v7
@@ -24,7 +34,8 @@ jobs:
         uses: astral-sh/setup-uv@v10.0.1
         with:
           enable-cache: true
-      
+          cache-dependency-glob: "backend/pyproject.toml"
+
       - name: Configuration de Python
         uses: actions/setup-python@v7
         with:
@@ -32,9 +43,9 @@ jobs:
 
       - name: Installation des dépendances
         run: uv sync
-        
+
       - name: Linting avec Ruff
         run: uv run ruff check .
-        
+
       - name: Tests avec Pytest
         run: uv run pytest
