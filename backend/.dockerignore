@@ -1,0 +1,28 @@
+# Git
+.git/
+.gitignore
+
+# Environnements virtuels Python
+venv/
+env/
+.venv/
+
+# Fichiers de cache et compilés
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Fichiers d'environnement et secrets (CRITIQUE)
+.env
+*.env
+.env.*
+
+# IDEs
+.vscode/
+.idea/
+
+# Fichiers Docker (inutile de les copier dans l'image)
+Dockerfile
+docker-compose.yml

@@ -1,0 +1,124 @@
+<nav class="border-b bg-background">
+    <div class="mx-auto flex min-h-16 max-w-7xl items-center justify-between px-4">
+
+        <!-- Logo -->
+        <a routerLink="/" class="flex shrink-0 items-center" aria-label="Accueil SPop" (click)="closeMobileMenu()">
+            <img src="/logo.png" alt="Logo Secours Populaire" class="h-10 w-auto object-contain" />
+        </a>
+
+        <!-- Desktop navigation -->
+        <div class="hidden md:block">
+            <nav hlmNavigationMenu>
+                <ul hlmNavigationMenuList class="flex-wrap">
+
+                    <!-- Administration -->
+                    @if (hasAnyPermission(adminItems)) {
+                    <li hlmNavigationMenuItem>
+                        <button hlmNavigationMenuTrigger>
+                            Administration
+                        </button>
+
+                        <hlm-navigation-menu-content *hlmNavigationMenuPortal>
+                            <ul class="grid w-[300px] gap-2">
+                                @for (item of adminItems; track item.route) {
+                                @if (hasPermission(item.permission)) {
+                                <li>
+                                    <a hlmNavigationMenuLink [routerLink]="item.route" data-testid="nav-link">
+                                        <div class="flex flex-col gap-1 text-sm">
+                                            <div class="font-medium">
+                                                {{ item.label }}
+                                            </div>
+
+                                            <div class="text-muted-foreground">
+                                                Accéder à la gestion des {{ item.label.toLowerCase() }}.
+                                            </div>
+                                        </div>
+                                    </a>
+                                </li>
+                                }
+                                }
+                            </ul>
+                        </hlm-navigation-menu-content>
+                    </li>
+                    }
+
+                    <!-- Bénéficiaires -->
+                    @if (hasPermission(beneficiaryItem.permission)) {
+                    <li hlmNavigationMenuItem>
+                        <a hlmNavigationMenuLink [routerLink]="beneficiaryItem.route" data-testid="nav-link">
+                            {{ beneficiaryItem.label }}
+                        </a>
+                    </li>
+                    }
+
+                    <!-- Maraudes -->
+                    @if (hasPermission(maraudeItem.permission)) {
+                    <li hlmNavigationMenuItem>
+                        <a hlmNavigationMenuLink [routerLink]="maraudeItem.route" data-testid="nav-link">
+                            {{ maraudeItem.label }}
+                        </a>
+                    </li>
+                    }
+
+                </ul>
+            </nav>
+        </div>
+
+        <!-- Mobile menu button -->
+        <button type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-md border md:hidden"
+            [attr.aria-expanded]="isMobileMenuOpen()" aria-label="Ouvrir le menu" (click)="toggleMobileMenu()">
+            <span class="text-xl leading-none">
+                {{ isMobileMenuOpen() ? '×' : '☰' }}
+            </span>
+        </button>
+
+    </div>
+
+    <!-- Mobile navigation -->
+    @if (isMobileMenuOpen()) {
+    <div class="border-t md:hidden">
+        <div class="mx-auto max-w-7xl px-4 py-4">
+
+            <div class="flex flex-col gap-2">
+
+                <!-- Administration -->
+                @if (hasAnyPermission(adminItems)) {
+                <div class="pb-2">
+                    <p class="px-3 py-2 text-sm font-semibold">
+                        Administration
+                    </p>
+
+                    <div class="flex flex-col">
+                        @for (item of adminItems; track item.route) {
+                        @if (hasPermission(item.permission)) {
+                        <a [routerLink]="item.route" data-testid="nav-link"
+                            class="rounded-md px-3 py-2 text-sm hover:bg-accent" (click)="closeMobileMenu()">
+                            {{ item.label }}
+                        </a>
+                        }
+                        }
+                    </div>
+                </div>
+                }
+
+                <!-- Bénéficiaires -->
+                @if (hasPermission(beneficiaryItem.permission)) {
+                <a [routerLink]="beneficiaryItem.route" data-testid="nav-link"
+                    class="rounded-md px-3 py-2 text-sm font-medium hover:bg-accent" (click)="closeMobileMenu()">
+                    {{ beneficiaryItem.label }}
+                </a>
+                }
+
+                <!-- Maraudes -->
+                @if (hasPermission(maraudeItem.permission)) {
+                <a [routerLink]="maraudeItem.route" data-testid="nav-link"
+                    class="rounded-md px-3 py-2 text-sm font-medium hover:bg-accent" (click)="closeMobileMenu()">
+                    {{ maraudeItem.label }}
+                </a>
+                }
+
+            </div>
+        </div>
+    </div>
+    }
+</nav>

@@ -1,0 +1,27 @@
+services:
+    db:
+        image: postgres:18-alpine
+        container_name: spop_db
+        restart: unless-stopped
+        environment:
+            POSTGRES_USER: spopuser
+            POSTGRES_PASSWORD: spop_password
+            POSTGRES_DB: spop_db
+        ports:
+            - "5432:5432"
+        volumes:
+            - spop_pg_data:/var/lib/postgresql
+
+    pgadmin:
+        image: dpage/pgadmin4
+        container_name: spop-pgadmin
+        restart: unless-stopped
+        environment:
+            PGADMIN_DEFAULT_EMAIL: admin@spop.fr
+            PGADMIN_DEFAULT_PASSWORD: admin
+        ports:
+        - "5050:80"
+        depends_on:
+        - db
+volumes:
+    spop_pg_data:

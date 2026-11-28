@@ -1,0 +1,30 @@
+import { UserDto, UserRole } from './user.model';
+import { UserMapper } from './user.mapper';
+
+describe('mapUserDtoToUser', () => {
+    it('should map a UserDto to a User', () => {
+        const dto: UserDto = {
+            id: 1,
+            email: 'admin@spop.fr',
+            role: UserRole.ADMIN,
+            first_name: 'Jean',
+            last_name: 'Dupont',
+            is_active: true,
+            has_driving_license: true,
+            picture_path: null
+        };
+
+        const result = UserMapper.toDomain(dto);
+
+        expect(result).toEqual({
+            id: 1,
+            email: 'admin@spop.fr',
+            role: UserRole.ADMIN,
+            firstName: 'Jean',
+            lastName: 'Dupont',
+            isActive: true,
+            hasDrivingLicense: true,
+            picturePath: null
+        });
+    });
+});

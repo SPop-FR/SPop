@@ -1,0 +1,186 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-6">
+    @if (error()) {
+    <div class="rounded-md border border-destructive/30
+                   bg-destructive/10 px-4 py-3
+                   text-sm text-destructive">
+        {{ error() }}
+    </div>
+    }
+
+    <div class="grid gap-6 sm:grid-cols-2">
+        <div class="space-y-2">
+            <label hlmLabel for="firstName">
+                Prénom
+            </label>
+
+            <input hlmInput id="firstName" type="text" formControlName="firstName" placeholder="Jean" />
+        </div>
+
+        <div class="space-y-2">
+            <label hlmLabel for="lastName">
+                Nom
+            </label>
+
+            <input hlmInput id="lastName" type="text" formControlName="lastName" placeholder="Dupont" />
+        </div>
+    </div>
+
+    <div class="grid gap-6 sm:grid-cols-2">
+        <div class="space-y-2">
+            <label hlmLabel>
+                Tranche d'âge
+            </label>
+
+            <hlm-select formControlName="ageRange" [itemToString]="ageRangeToString" class="w-full">
+                <hlm-select-trigger class="w-full">
+                    <hlm-select-value />
+                </hlm-select-trigger>
+
+                <hlm-select-content *hlmSelectPortal>
+                    <hlm-select-item [value]="AgeRange.UNDER_18">
+                        Moins de 18 ans
+                    </hlm-select-item>
+
+                    <hlm-select-item [value]="AgeRange.FROM_18_TO_25">
+                        18–25 ans
+                    </hlm-select-item>
+
+                    <hlm-select-item [value]="AgeRange.FROM_26_TO_40">
+                        26–40 ans
+                    </hlm-select-item>
+
+                    <hlm-select-item [value]="AgeRange.FROM_41_TO_60">
+                        41–60 ans
+                    </hlm-select-item>
+
+                    <hlm-select-item [value]="AgeRange.OVER_60">
+                        Plus de 60 ans
+                    </hlm-select-item>
+
+                    <hlm-select-item [value]="AgeRange.UNKNOWN">
+                        Non renseigné
+                    </hlm-select-item>
+                </hlm-select-content>
+            </hlm-select>
+        </div>
+
+        <div class="space-y-2">
+            <label hlmLabel>
+                Genre
+            </label>
+
+            <hlm-select formControlName="gender" [itemToString]="genderToString" class="w-full">
+                <hlm-select-trigger class="w-full">
+                    <hlm-select-value />
+                </hlm-select-trigger>
+
+                <hlm-select-content *hlmSelectPortal>
+                    <hlm-select-item [value]="Gender.MALE">
+                        Homme
+                    </hlm-select-item>
+
+                    <hlm-select-item [value]="Gender.FEMALE">
+                        Femme
+                    </hlm-select-item>
+
+                    <hlm-select-item [value]="Gender.UNKNOWN">
+                        Non renseigné
+                    </hlm-select-item>
+                </hlm-select-content>
+            </hlm-select>
+        </div>
+    </div>
+
+    <div class="space-y-2">
+        <label hlmLabel for="usualLocation">
+            Lieu habituel
+        </label>
+
+        <input hlmInput id="usualLocation" type="text" formControlName="usualLocation" placeholder="Gare du Nord" />
+    </div>
+
+    <div class="space-y-2">
+        <label hlmLabel for="physicalDescription">
+            Description physique
+        </label>
+
+        <textarea id="physicalDescription" formControlName="physicalDescription" rows="3" class="flex min-h-20 w-full rounded-md border
+                   border-input bg-background px-3 py-2
+                   text-sm ring-offset-background
+                   placeholder:text-muted-foreground
+                   focus-visible:outline-none
+                   focus-visible:ring-2
+                   focus-visible:ring-ring"
+            placeholder="Description permettant de reconnaître le bénéficiaire."></textarea>
+    </div>
+
+    <div class="grid gap-6 sm:grid-cols-2">
+        <div class="space-y-2">
+            <label hlmLabel>
+                Niveau d'alerte
+            </label>
+
+            <hlm-select formControlName="alertFlag" [itemToString]="alertLevelToString" class="w-full">
+                <hlm-select-trigger class="w-full">
+                    <hlm-select-value />
+                </hlm-select-trigger>
+
+                <hlm-select-content *hlmSelectPortal>
+                    <hlm-select-item [value]="AlertLevel.NONE">
+                        Aucune
+                    </hlm-select-item>
+
+                    <hlm-select-item [value]="AlertLevel.LOW">
+                        Faible
+                    </hlm-select-item>
+
+                    <hlm-select-item [value]="AlertLevel.MEDIUM">
+                        Moyenne
+                    </hlm-select-item>
+
+                    <hlm-select-item [value]="AlertLevel.HIGH">
+                        Élevée
+                    </hlm-select-item>
+                </hlm-select-content>
+            </hlm-select>
+        </div>
+
+        @if (isEditMode()) {
+        <div class="space-y-2">
+            <label hlmLabel>
+                Statut
+            </label>
+
+            <hlm-select formControlName="status" [itemToString]="statusToString" class="w-full">
+                <hlm-select-trigger class="w-full">
+                    <hlm-select-value />
+                </hlm-select-trigger>
+
+                <hlm-select-content *hlmSelectPortal>
+                    <hlm-select-item [value]="BeneficiaryStatus.ACTIVE">
+                        Actif
+                    </hlm-select-item>
+
+                    <hlm-select-item [value]="BeneficiaryStatus.INACTIVE">
+                        Inactif
+                    </hlm-select-item>
+                </hlm-select-content>
+            </hlm-select>
+        </div>
+        }
+    </div>
+
+    <div class="flex justify-end gap-2 pt-2">
+        <button hlmBtn type="submit" [disabled]="isSubmitting()">
+            @if (isSubmitting()) {
+            Enregistrement...
+            } @else {
+            {{
+            isEditMode()
+            ? 'Enregistrer'
+            : 'Créer le bénéficiaire'
+            }}
+            }
+        </button>
+    </div>
+</form>

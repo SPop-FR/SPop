@@ -1,0 +1,423 @@
+<div class="mx-auto max-w-7xl space-y-8 p-6">
+
+
+    <!-- Header -->
+
+    <header class="flex items-start justify-between gap-4">
+
+        <div>
+            <h1 class="text-3xl font-bold tracking-tight">
+                Bénéficiaires
+            </h1>
+
+            <p class="mt-2 text-muted-foreground">
+                Gérez les profils des bénéficiaires de l'association.
+            </p>
+        </div>
+
+        <!-- Création -->
+
+        <hlm-dialog #beneficiaryDialog>
+
+            <button hlmBtn type="button" hlmDialogTrigger (click)="selectedBeneficiary.set(null)">
+                <ng-icon name="lucidePlus" />
+                Créer un bénéficiaire
+            </button>
+
+            <hlm-dialog-content *hlmDialogPortal="let ctx" class="sm:max-w-[600px]">
+                <hlm-dialog-header>
+
+                    <h3 hlmDialogTitle>
+                        {{
+                        selectedBeneficiary()
+                        ? 'Modifier le bénéficiaire'
+                        : 'Créer un bénéficiaire'
+                        }}
+                    </h3>
+
+                    <p hlmDialogDescription>
+                        {{
+                        selectedBeneficiary()
+                        ? 'Modifiez les informations de ce bénéficiaire.'
+                        : 'Créez le profil d’un nouveau bénéficiaire.'
+                        }}
+                    </p>
+
+                </hlm-dialog-header>
+
+                <app-beneficiary-form [beneficiary]="selectedBeneficiary()" [error]="store.error()"
+                    [isSubmitting]="store.isSubmitting()" (submitBeneficiary)="submitBeneficiary($event)" />
+
+            </hlm-dialog-content>
+
+        </hlm-dialog>
+
+    </header>
+
+
+    <!-- Filters -->
+
+    <section class="rounded-lg border bg-card p-4">
+
+        <div class="grid gap-3 lg:grid-cols-[1fr_auto_auto]">
+
+            <!-- Search -->
+
+            <input hlmInput type="search" placeholder="Rechercher par nom ou lieu..." [value]="store.search()" (input)="
+                store.search.set(
+                    $any($event.target).value
+                )
+            " />
+
+
+            <!-- Status -->
+
+            <select class="h-9 rounded-md border border-input
+                   bg-background px-3 text-sm" [value]="
+                store.statusFilter() ?? 'all'
+            " (change)="
+                store.statusFilter.set(
+                    $any($event.target).value === 'all'
+                        ? null
+                        : $any($event.target).value
+                )
+            ">
+                <option value="all">
+                    Tous les statuts
+                </option>
+
+                <option [value]="BeneficiaryStatus.ACTIVE">
+                    Actifs
+                </option>
+
+                <option [value]="BeneficiaryStatus.INACTIVE">
+                    Inactifs
+                </option>
+
+            </select>
+
+
+            <!-- Alert level -->
+
+            <select class="h-9 rounded-md border border-input
+                   bg-background px-3 text-sm" [value]="
+                store.alertLevelFilter() ?? 'all'
+            " (change)="
+                store.alertLevelFilter.set(
+                    $any($event.target).value === 'all'
+                        ? null
+                        : $any($event.target).value
+                )
+            ">
+                <option value="all">
+                    Tous les niveaux
+                </option>
+
+                <option [value]="AlertLevel.NONE">
+                    Aucune alerte
+                </option>
+
+                <option [value]="AlertLevel.LOW">
+                    Faible
+                </option>
+
+                <option [value]="AlertLevel.MEDIUM">
+                    Moyenne
+                </option>
+
+                <option [value]="AlertLevel.HIGH">
+                    Élevée
+                </option>
+
+            </select>
+
+        </div>
+
+    </section>
+
+
+    <!-- Table -->
+
+    <section class="overflow-hidden rounded-lg border bg-card">
+
+        @if (store.isLoading()) {
+
+        <div class="p-12 text-center text-muted-foreground">
+            Chargement des bénéficiaires...
+        </div>
+
+        } @else if (store.filteredBeneficiaries().length === 0) {
+
+        <div class="p-12 text-center">
+
+            <p class="font-medium">
+                Aucun bénéficiaire trouvé
+            </p>
+
+            <p class="mt-1 text-sm text-muted-foreground">
+                Essayez de modifier vos filtres.
+            </p>
+
+        </div>
+
+        } @else {
+
+        <div hlmTableContainer>
+
+            <table hlmTable>
+
+                <thead hlmTableHeader>
+
+                    <tr hlmTableRow>
+
+                        <th hlmTableHead>
+                            Nom
+                        </th>
+
+                        <th hlmTableHead>
+                            Lieu habituel
+                        </th>
+
+                        <th hlmTableHead>
+                            Tranche d’âge
+                        </th>
+
+                        <th hlmTableHead>
+                            Alerte
+                        </th>
+
+                        <th hlmTableHead>
+                            Statut
+                        </th>
+
+                        <th hlmTableHead class="w-12">
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody hlmTableBody>
+
+                    @for (
+                    beneficiary of store.filteredBeneficiaries();
+                    track beneficiary.id
+                    ) {
+
+                    <tr hlmTableRow>
+
+                        <td hlmTableCell class="font-medium">
+                            {{ beneficiary.firstName }}
+                            {{ beneficiary.lastName }}
+                        </td>
+
+
+                        <td hlmTableCell class="text-muted-foreground">
+                            {{ beneficiary.usualLocation }}
+                        </td>
+
+
+                        <td hlmTableCell>
+                            {{ ageRangeToString(beneficiary.ageRange) }}
+                        </td>
+
+
+                        <td hlmTableCell>
+
+                            @switch (
+                            beneficiary.alertFlag
+                            ) {
+
+                            @case (AlertLevel.NONE) {
+                            <span class="inline-flex items-center
+                                                   rounded-full bg-muted
+                                                   px-2.5 py-0.5
+                                                   text-xs font-medium
+                                                   text-muted-foreground">
+                                Aucune
+                            </span>
+                            }
+
+                            @case (AlertLevel.LOW) {
+                            <span class="inline-flex items-center
+                                                   rounded-full bg-yellow-100
+                                                   px-2.5 py-0.5
+                                                   text-xs font-medium
+                                                   text-yellow-800">
+                                Faible
+                            </span>
+                            }
+
+                            @case (AlertLevel.MEDIUM) {
+                            <span class="inline-flex items-center
+                                                   rounded-full bg-orange-100
+                                                   px-2.5 py-0.5
+                                                   text-xs font-medium
+                                                   text-orange-800">
+                                Moyenne
+                            </span>
+                            }
+
+                            @case (AlertLevel.HIGH) {
+                            <span class="inline-flex items-center
+                                                   rounded-full bg-red-100
+                                                   px-2.5 py-0.5
+                                                   text-xs font-medium
+                                                   text-red-800">
+                                Élevée
+                            </span>
+                            }
+
+                            }
+
+                        </td>
+
+
+                        <td hlmTableCell>
+
+                            @if (
+                            beneficiary.status ===
+                            BeneficiaryStatus.ACTIVE
+                            ) {
+
+                            <span class="inline-flex items-center
+                                               rounded-full bg-green-100
+                                               px-2.5 py-0.5
+                                               text-xs font-medium
+                                               text-green-800">
+                                Actif
+                            </span>
+
+                            } @else {
+
+                            <span class="inline-flex items-center
+                                               rounded-full bg-muted
+                                               px-2.5 py-0.5
+                                               text-xs font-medium
+                                               text-muted-foreground">
+                                Inactif
+                            </span>
+
+                            }
+
+                        </td>
+
+
+                        <!-- Actions -->
+
+                        <td hlmTableCell>
+
+                            <button hlmBtn variant="ghost" size="icon" [hlmDropdownMenuTrigger]="menu">
+                                <ng-icon name="lucideEllipsis" />
+                            </button>
+
+
+                            <ng-template #menu>
+
+                                <hlm-dropdown-menu class="w-44">
+
+                                    <hlm-dropdown-menu-group>
+
+                                        <button hlmDropdownMenuItem (click)="openProfile(beneficiary)">
+                                            Consulter
+                                        </button>
+
+                                        <button hlmDropdownMenuItem (click)="
+                                                    openEdit(
+                                                        beneficiary
+                                                    )
+                                                ">
+                                            Modifier
+                                        </button>
+
+                                    </hlm-dropdown-menu-group>
+
+
+                                    <hlm-dropdown-menu-separator />
+
+
+                                    <hlm-dropdown-menu-group>
+
+                                        <button hlmDropdownMenuItem variant="destructive"
+                                            [hlmAlertDialogTriggerFor]="deleteDialog" (click)="
+                                                    confirmDelete(
+                                                        beneficiary
+                                                    )
+                                                ">
+                                            Supprimer
+                                        </button>
+
+                                    </hlm-dropdown-menu-group>
+
+                                </hlm-dropdown-menu>
+
+                            </ng-template>
+
+                        </td>
+
+                    </tr>
+
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        }
+
+    </section>
+
+
+    <!-- Delete confirmation -->
+
+    <hlm-alert-dialog #deleteDialog="hlmAlertDialog">
+
+        <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx" size="sm">
+
+            <hlm-alert-dialog-header>
+
+                <h2 hlmAlertDialogTitle>
+                    Supprimer ce bénéficiaire ?
+                </h2>
+
+                <p hlmAlertDialogDescription>
+
+                    Êtes-vous sûr de vouloir supprimer
+
+                    <strong>
+                        {{ beneficiaryToDelete()?.firstName }}
+                        {{ beneficiaryToDelete()?.lastName }}
+                    </strong>
+
+                    ?
+
+                    Cette action est irréversible.
+                    Si ce bénéficiaire possède des données associées,
+                    il devra être désactivé plutôt que supprimé.
+
+                </p>
+
+            </hlm-alert-dialog-header>
+
+
+            <hlm-alert-dialog-footer>
+
+                <button hlmAlertDialogCancel>
+                    Annuler
+                </button>
+
+                <button hlmAlertDialogAction variant="destructive" (click)="deleteBeneficiary(ctx)">
+                    Supprimer
+                </button>
+
+            </hlm-alert-dialog-footer>
+
+        </hlm-alert-dialog-content>
+
+    </hlm-alert-dialog>
+
+
+</div>
