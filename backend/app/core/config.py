@@ -1,6 +1,6 @@
 """Configure environment variables for the application."""
 
-from pydantic import PostgresDsn, SecretStr
+from pydantic import Field, PostgresDsn, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     DATABASE_URL: PostgresDsn
 
     # JWT and Security settings
-    SECRET_KEY: SecretStr
+    SECRET_KEY: SecretStr = Field(min_length=32)
     ALGORITHM: str
     ACCESS_TOKEN_EXPIRE_MINUTES: int
 
