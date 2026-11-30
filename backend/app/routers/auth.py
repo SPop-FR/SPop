@@ -34,6 +34,13 @@ async def login(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
+    # Check if user is active
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="The user account has been disabled",
+        )
+
     # The password is correct, we generate the token with the user's ID
     access_token = create_access_token(subject=user.id)
 
