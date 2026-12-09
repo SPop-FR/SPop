@@ -1,6 +1,7 @@
 """Business logic for maraude management."""
 
 from collections.abc import Sequence
+from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -30,7 +31,7 @@ async def get_maraudes(
     return result.scalars().all()
 
 
-async def get_maraude_by_id(db: AsyncSession, maraude_id: int) -> Maraude | None:
+async def get_maraude_by_id(db: AsyncSession, maraude_id: UUID) -> Maraude | None:
     """Fetch a maraude by ID with its participants."""
 
     stmt = (
@@ -44,7 +45,7 @@ async def get_maraude_by_id(db: AsyncSession, maraude_id: int) -> Maraude | None
     return result.scalar_one_or_none()
 
 
-async def get_team_by_id(db: AsyncSession, team_id: int) -> Team | None:
+async def get_team_by_id(db: AsyncSession, team_id: UUID) -> Team | None:
     """Fetch a team by ID."""
 
     result = await db.execute(select(Team).where(Team.id == team_id))
@@ -52,7 +53,7 @@ async def get_team_by_id(db: AsyncSession, team_id: int) -> Team | None:
     return result.scalar_one_or_none()
 
 
-async def get_route_by_id(db: AsyncSession, route_id: int) -> Route | None:
+async def get_route_by_id(db: AsyncSession, route_id: UUID) -> Route | None:
     """Fetch a route by ID."""
 
     result = await db.execute(select(Route).where(Route.id == route_id))
@@ -60,7 +61,7 @@ async def get_route_by_id(db: AsyncSession, route_id: int) -> Route | None:
     return result.scalar_one_or_none()
 
 
-async def get_users_by_ids(db: AsyncSession, user_ids: list[int]) -> Sequence[User]:
+async def get_users_by_ids(db: AsyncSession, user_ids: list[UUID]) -> Sequence[User]:
     """Fetch users matching the provided IDs."""
 
     if not user_ids:
@@ -72,7 +73,7 @@ async def get_users_by_ids(db: AsyncSession, user_ids: list[int]) -> Sequence[Us
 
 
 async def create_maraude(
-    db: AsyncSession, maraude_in: MaraudeCreate, created_by: int | None = None
+    db: AsyncSession, maraude_in: MaraudeCreate, created_by: UUID | None = None
 ) -> Maraude:
     """Create a maraude and its participants atomically."""
 

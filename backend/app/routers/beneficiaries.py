@@ -1,5 +1,7 @@
 """API routes for beneficiary management."""
 
+from uuid import UUID
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -53,7 +55,7 @@ async def read_beneficiaries(
 
 @router.get("/{beneficiary_id}", response_model=BeneficiaryResponse)
 async def read_beneficiary(
-    beneficiary_id: int,
+    beneficiary_id: UUID,
     db: AsyncSession = Depends(get_db),
     current_user=Depends(require_permissions([Permission.READ_BENEFICIARIES])),
 ):
@@ -75,7 +77,7 @@ async def read_beneficiary(
 
 @router.put("/{beneficiary_id}", response_model=BeneficiaryResponse)
 async def update_beneficiary(
-    beneficiary_id: int,
+    beneficiary_id: UUID,
     beneficiary_in: BeneficiaryUpdate,
     db: AsyncSession = Depends(get_db),
     current_user=Depends(require_permissions([Permission.MANAGE_BENEFICIARIES])),
@@ -106,7 +108,7 @@ async def update_beneficiary(
     status_code=status.HTTP_204_NO_CONTENT,
 )
 async def delete_beneficiary(
-    beneficiary_id: int,
+    beneficiary_id: UUID,
     db: AsyncSession = Depends(get_db),
     current_user=Depends(require_permissions([Permission.MANAGE_BENEFICIARIES])),
 ):

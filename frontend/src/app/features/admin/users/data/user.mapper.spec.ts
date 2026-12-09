@@ -5,7 +5,7 @@ describe('UserMapper', () => {
 
     it('should map a UserDto to a User domain object', () => {
         const dto: UserDto = {
-            id: 1,
+            id: '00000000-0000-0000-0000-000000000001',
             email: 'jean@example.com',
             role: UserRole.VOLUNTEER,
             first_name: 'Jean',
@@ -16,7 +16,7 @@ describe('UserMapper', () => {
         };
 
         expect(UserMapper.toDomain(dto)).toEqual({
-            id: 1,
+            id: '00000000-0000-0000-0000-000000000001',
             email: 'jean@example.com',
             role: UserRole.VOLUNTEER,
             firstName: 'Jean',
@@ -29,7 +29,7 @@ describe('UserMapper', () => {
 
     it('should preserve a null picture path', () => {
         const dto: UserDto = {
-            id: 2,
+            id: '00000000-0000-0000-0000-000000000002',
             email: 'marie@example.com',
             role: UserRole.MANAGER,
             first_name: 'Marie',
@@ -44,7 +44,7 @@ describe('UserMapper', () => {
 
     it('should map a UserDto without a picture path', () => {
         const dto: UserDto = {
-            id: 3,
+            id: '00000000-0000-0000-0000-000000000003',
             email: 'paul@example.com',
             role: UserRole.ADMIN,
             first_name: 'Paul',

@@ -1,5 +1,7 @@
 """Encounters, items, and planned beneficiaries models."""
 
+from uuid import uuid4
+
 from sqlalchemy import (
     Boolean,
     Column,
@@ -9,6 +11,7 @@ from sqlalchemy import (
     String,
     Text,
     Time,
+    Uuid,
 )
 from sqlalchemy.sql import func
 
@@ -20,7 +23,7 @@ class Item(Base):
 
     __tablename__ = "sp_item"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Uuid, primary_key=True, default=uuid4, index=True)
     name = Column(String, nullable=False)
     stock_quantity = Column(Integer, nullable=False, default=0)
     is_active = Column(Boolean, nullable=False, default=True)
@@ -31,14 +34,14 @@ class Encounter(Base):
 
     __tablename__ = "sp_encounter"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Uuid, primary_key=True, default=uuid4, index=True)
     maraude_id = Column(
-        Integer, ForeignKey("sp_maraude.id", ondelete="CASCADE"), nullable=False
+        Uuid, ForeignKey("sp_maraude.id", ondelete="CASCADE"), nullable=False
     )
     beneficiary_id = Column(
-        Integer, ForeignKey("sp_beneficiary.id", ondelete="CASCADE"), nullable=False
+        Uuid, ForeignKey("sp_beneficiary.id", ondelete="CASCADE"), nullable=False
     )
-    route_step_id = Column(Integer, ForeignKey("sp_route_step.id"), nullable=True)
+    route_step_id = Column(Uuid, ForeignKey("sp_route_step.id"), nullable=True)
 
     time = Column(Time, nullable=True)
     contact_status = Column(String, nullable=True)
@@ -49,9 +52,9 @@ class Encounter(Base):
     created_at = Column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
-    created_by = Column(Integer, ForeignKey("sp_user.id"), nullable=True)
+    created_by = Column(Uuid, ForeignKey("sp_user.id"), nullable=True)
     updated_at = Column(DateTime(timezone=True), onupdate=func.now(), nullable=True)
-    updated_by = Column(Integer, ForeignKey("sp_user.id"), nullable=True)
+    updated_by = Column(Uuid, ForeignKey("sp_user.id"), nullable=True)
 
 
 class EncounterItem(Base):
@@ -60,9 +63,9 @@ class EncounterItem(Base):
     __tablename__ = "sp_encounter_item"
 
     encounter_id = Column(
-        Integer, ForeignKey("sp_encounter.id", ondelete="CASCADE"), primary_key=True
+        Uuid, ForeignKey("sp_encounter.id", ondelete="CASCADE"), primary_key=True
     )
-    item_id = Column(Integer, ForeignKey("sp_item.id"), primary_key=True)
+    item_id = Column(Uuid, ForeignKey("sp_item.id"), primary_key=True)
     quantity = Column(Integer, nullable=False, default=1)
 
 
@@ -72,8 +75,8 @@ class MaraudePlannedBeneficiary(Base):
     __tablename__ = "sp_maraude_planned_beneficiary"
 
     maraude_id = Column(
-        Integer, ForeignKey("sp_maraude.id", ondelete="CASCADE"), primary_key=True
+        Uuid, ForeignKey("sp_maraude.id", ondelete="CASCADE"), primary_key=True
     )
     beneficiary_id = Column(
-        Integer, ForeignKey("sp_beneficiary.id", ondelete="CASCADE"), primary_key=True
+        Uuid, ForeignKey("sp_beneficiary.id", ondelete="CASCADE"), primary_key=True
     )

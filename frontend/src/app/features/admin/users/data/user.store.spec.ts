@@ -18,7 +18,7 @@ describe('UserStore', () => {
 
     const users = [
         {
-            id: 1,
+            id: '00000000-0000-0000-0000-000000000001',
             email: 'jean@example.com',
             role: UserRole.VOLUNTEER,
             firstName: 'Jean',
@@ -28,7 +28,7 @@ describe('UserStore', () => {
             picturePath: null
         },
         {
-            id: 2,
+            id: '00000000-0000-0000-0000-000000000002',
             email: 'marie@example.com',
             role: UserRole.MANAGER,
             firstName: 'Marie',
@@ -38,7 +38,7 @@ describe('UserStore', () => {
             picturePath: null
         },
         {
-            id: 3,
+            id: '00000000-0000-0000-0000-000000000003',
             email: 'paul@example.com',
             role: UserRole.ADMIN,
             firstName: 'Paul',
@@ -205,7 +205,7 @@ describe('UserStore', () => {
         });
 
         it('should update a user successfully and reload the list', async () => {
-            const result = await store.updateUser(1, updateDto);
+            const result = await store.updateUser('00000000-0000-0000-0000-000000000001', updateDto);
 
             expect(result).toBe(true);
 
@@ -213,7 +213,7 @@ describe('UserStore', () => {
                 .toHaveBeenCalledOnce();
 
             expect(userServiceMock.updateUser)
-                .toHaveBeenCalledWith(1, updateDto);
+                .toHaveBeenCalledWith('00000000-0000-0000-0000-000000000001', updateDto);
 
             TestBed.tick();
 
@@ -225,7 +225,7 @@ describe('UserStore', () => {
         });
 
         it('should delete a user successfully and reload the list', async () => {
-            const result = await store.deleteUser(1);
+            const result = await store.deleteUser('00000000-0000-0000-0000-000000000001');
 
             expect(result).toBe(true);
 
@@ -233,7 +233,7 @@ describe('UserStore', () => {
                 .toHaveBeenCalledOnce();
 
             expect(userServiceMock.deleteUser)
-                .toHaveBeenCalledWith(1);
+                .toHaveBeenCalledWith('00000000-0000-0000-0000-000000000001');
 
             TestBed.tick();
 

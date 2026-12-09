@@ -8,7 +8,7 @@ describe('UserFormComponent', () => {
   let fixture: ComponentFixture<UserFormComponent>;
 
   const existingUser: User = {
-    id: 1,
+    id: '00000000-0000-0000-0000-000000000001',
     email: 'jean@example.com',
     role: UserRole.MANAGER,
     firstName: 'Jean',

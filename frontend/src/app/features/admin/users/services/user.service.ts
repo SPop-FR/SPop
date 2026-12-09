@@ -33,7 +33,7 @@ export class UserService {
             );
     }
 
-    updateUser(id: number, dto: UpdateUserDto): Observable<User> {
+    updateUser(id: string, dto: UpdateUserDto): Observable<User> {
         return this.http
             .put<UserDto>(
                 `${this.api}/${id}`,
@@ -44,7 +44,7 @@ export class UserService {
             );
     }
 
-    deleteUser(id: number): Observable<void> {
+    deleteUser(id: string): Observable<void> {
         return this.http.delete<void>(
             `${this.api}/${id}`
         );

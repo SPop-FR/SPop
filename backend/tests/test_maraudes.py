@@ -1,9 +1,10 @@
 """Tests for maraude management endpoints."""
 
 from unittest.mock import AsyncMock
+from uuid import UUID
 
 from app.services import maraude as maraude_service
-from tests.conftest import client
+from tests.conftest import UUID_1, UUID_2, UUID_3, UUID_4, client
 from tests.factories import admin_headers
 
 
@@ -11,11 +12,11 @@ def sample_maraude() -> dict:
     """Return a valid maraude payload."""
 
     return {
-        "team_id": 1,
-        "route_id": 1,
+        "team_id": UUID_1,
+        "route_id": UUID_2,
         "planned_date": "2026-09-15",
         "brief_notes": "Attention au nouveau point de distribution.",
-        "participant_ids": [2, 3],
+        "participant_ids": [UUID_3, UUID_4],
     }
 
 
@@ -23,18 +24,18 @@ def sample_maraude_response() -> dict:
     """Return a sample maraude response."""
 
     return {
-        "id": 1,
-        "team_id": 1,
-        "route_id": 1,
+        "id": UUID_1,
+        "team_id": UUID_1,
+        "route_id": UUID_2,
         "planned_date": "2026-09-15",
         "brief_notes": "Attention au nouveau point de distribution.",
         "participants": [
             {
-                "user_id": 2,
+                "user_id": UUID_3,
                 "is_leader": False,
             },
             {
-                "user_id": 3,
+                "user_id": UUID_4,
                 "is_leader": False,
             },
         ],
@@ -59,8 +60,8 @@ def test_read_maraudes_success(mocker):
 
     assert response.status_code == 200
     assert len(response.json()) == 1
-    assert response.json()[0]["id"] == 1
-    assert response.json()[0]["team_id"] == 1
+    assert response.json()[0]["id"] == UUID_1
+    assert response.json()[0]["team_id"] == UUID_1
 
 
 def test_read_maraudes_empty(mocker):
@@ -104,8 +105,8 @@ def test_create_maraude_success(mocker):
         "get_users_by_ids",
         new=AsyncMock(
             return_value=[
-                type("User", (), {"id": 2})(),
-                type("User", (), {"id": 3})(),
+                type("User", (), {"id": UUID(UUID_3)})(),
+                type("User", (), {"id": UUID(UUID_4)})(),
             ]
         ),
     )
@@ -123,7 +124,7 @@ def test_create_maraude_success(mocker):
     )
 
     assert response.status_code == 201
-    assert response.json()["id"] == 1
+    assert response.json()["id"] == UUID_1
     assert response.json()["team_id"] == payload["team_id"]
     assert response.json()["planned_date"] == payload["planned_date"]
     assert len(response.json()["participants"]) == 2
@@ -149,8 +150,8 @@ def test_create_maraude_without_route(mocker):
         "get_users_by_ids",
         new=AsyncMock(
             return_value=[
-                type("User", (), {"id": 2})(),
-                type("User", (), {"id": 3})(),
+                type("User", (), {"id": UUID(UUID_3)})(),
+                type("User", (), {"id": UUID(UUID_4)})(),
             ]
         ),
     )
@@ -235,7 +236,7 @@ def test_create_maraude_user_not_found(mocker):
         "get_users_by_ids",
         new=AsyncMock(
             return_value=[
-                type("User", (), {"id": 2})(),
+                type("User", (), {"id": UUID(UUID_3)})(),
             ]
         ),
     )
@@ -248,7 +249,7 @@ def test_create_maraude_user_not_found(mocker):
 
     assert response.status_code == 404
     assert response.json()["detail"] == (
-        "Un ou plusieurs utilisateurs sont introuvables : [3]."
+        f"Un ou plusieurs utilisateurs sont introuvables : ['{UUID_4}']."
     )
 
 

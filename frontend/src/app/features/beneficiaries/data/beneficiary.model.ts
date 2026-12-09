@@ -26,7 +26,7 @@ export enum AgeRange {
 }
 
 export interface BeneficiaryDto {
-    id: number;
+    id: string;
     firstname: string;
     lastname: string;
     age_range: AgeRange;
@@ -36,13 +36,13 @@ export interface BeneficiaryDto {
     alert_flag: AlertLevel;
     status: BeneficiaryStatus;
     created_at: string;
-    created_by: number | null;
+    created_by: string | null;
     updated_at: string | null;
-    updated_by: number | null;
+    updated_by: string | null;
 }
 
 export interface Beneficiary {
-    id: number;
+    id: string;
     firstName: string;
     lastName: string;
     ageRange: AgeRange;
@@ -52,9 +52,9 @@ export interface Beneficiary {
     alertFlag: AlertLevel;
     status: BeneficiaryStatus;
     createdAt: string;
-    createdBy: number | null;
+    createdBy: string | null;
     updatedAt: string | null;
-    updatedBy: number | null;
+    updatedBy: string | null;
 }
 
 export interface CreateBeneficiaryDto {

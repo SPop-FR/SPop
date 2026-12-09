@@ -25,7 +25,7 @@ describe('BeneficiaryStore', () => {
     };
 
     const activeBeneficiary: Beneficiary = {
-        id: 1,
+        id: '00000000-0000-0000-0000-000000000001',
         firstName: 'Jean',
         lastName: 'Dupont',
         ageRange: AgeRange.FROM_41_TO_60,
@@ -35,13 +35,13 @@ describe('BeneficiaryStore', () => {
         alertFlag: AlertLevel.MEDIUM,
         status: BeneficiaryStatus.ACTIVE,
         createdAt: '2026-09-10T10:00:00Z',
-        createdBy: 5,
+        createdBy: '00000000-0000-0000-0000-000000000005',
         updatedAt: null,
         updatedBy: null
     };
 
     const inactiveBeneficiary: Beneficiary = {
-        id: 2,
+        id: '00000000-0000-0000-0000-000000000002',
         firstName: 'Marie',
         lastName: 'Martin',
         ageRange: AgeRange.FROM_26_TO_40,
@@ -51,13 +51,13 @@ describe('BeneficiaryStore', () => {
         alertFlag: AlertLevel.NONE,
         status: BeneficiaryStatus.INACTIVE,
         createdAt: '2026-09-10T11:00:00Z',
-        createdBy: 5,
+        createdBy: '00000000-0000-0000-0000-000000000005',
         updatedAt: '2026-09-10T12:00:00Z',
-        updatedBy: 5
+        updatedBy: '00000000-0000-0000-0000-000000000005'
     };
 
     const highAlertBeneficiary: Beneficiary = {
-        id: 3,
+        id: '00000000-0000-0000-0000-000000000003',
         firstName: 'Paul',
         lastName: 'Durand',
         ageRange: AgeRange.OVER_60,
@@ -67,7 +67,7 @@ describe('BeneficiaryStore', () => {
         alertFlag: AlertLevel.HIGH,
         status: BeneficiaryStatus.ACTIVE,
         createdAt: '2026-09-10T13:00:00Z',
-        createdBy: 5,
+        createdBy: '00000000-0000-0000-0000-000000000005',
         updatedAt: null,
         updatedBy: null
     };
@@ -258,7 +258,7 @@ describe('BeneficiaryStore', () => {
         });
 
         it('should load a beneficiary by id', () => {
-            store.loadBeneficiary(1);
+            store.loadBeneficiary('00000000-0000-0000-0000-000000000001');
 
             TestBed.tick();
 
@@ -268,9 +268,9 @@ describe('BeneficiaryStore', () => {
 
             expect(
                 beneficiaryService.getBeneficiary
-            ).toHaveBeenCalledWith(1);
+            ).toHaveBeenCalledWith('00000000-0000-0000-0000-000000000001');
 
-            expect(store.selectedBeneficiaryId()).toBe(1);
+            expect(store.selectedBeneficiaryId()).toBe('00000000-0000-0000-0000-000000000001');
             expect(store.selectedBeneficiary()).toEqual(
                 activeBeneficiary
             );
@@ -281,7 +281,7 @@ describe('BeneficiaryStore', () => {
         });
 
         it('should clear the selected beneficiary', () => {
-            store.loadBeneficiary(1);
+            store.loadBeneficiary('00000000-0000-0000-0000-000000000001');
 
             TestBed.tick();
 
@@ -298,7 +298,7 @@ describe('BeneficiaryStore', () => {
         });
 
         it('should reload the selected beneficiary', () => {
-            store.loadBeneficiary(1);
+            store.loadBeneficiary('00000000-0000-0000-0000-000000000001');
 
             TestBed.tick();
 
@@ -316,7 +316,7 @@ describe('BeneficiaryStore', () => {
 
             expect(
                 beneficiaryService.getBeneficiary
-            ).toHaveBeenLastCalledWith(1);
+            ).toHaveBeenLastCalledWith('00000000-0000-0000-0000-000000000001');
         });
 
         it('should not reload when no beneficiary is selected', () => {
@@ -378,7 +378,7 @@ describe('BeneficiaryStore', () => {
 
             const result =
                 await store.updateBeneficiary(
-                    1,
+                    '00000000-0000-0000-0000-000000000001',
                     updateDto
                 );
 
@@ -387,7 +387,7 @@ describe('BeneficiaryStore', () => {
             expect(
                 beneficiaryService.updateBeneficiary
             ).toHaveBeenCalledWith(
-                1,
+                '00000000-0000-0000-0000-000000000001',
                 updateDto
             );
 
@@ -397,7 +397,7 @@ describe('BeneficiaryStore', () => {
         });
 
         it('should reload the selected beneficiary after update', async () => {
-            store.loadBeneficiary(1);
+            store.loadBeneficiary('00000000-0000-0000-0000-000000000001');
 
             TestBed.tick();
 
@@ -413,7 +413,7 @@ describe('BeneficiaryStore', () => {
 
             const result =
                 await store.updateBeneficiary(
-                    1,
+                    '00000000-0000-0000-0000-000000000001',
                     updateDto
                 );
 
@@ -431,7 +431,7 @@ describe('BeneficiaryStore', () => {
         });
 
         it('should not reload the selected beneficiary when updating another beneficiary', async () => {
-            store.loadBeneficiary(1);
+            store.loadBeneficiary('00000000-0000-0000-0000-000000000001');
 
             TestBed.tick();
 
@@ -443,7 +443,7 @@ describe('BeneficiaryStore', () => {
 
             const result =
                 await store.updateBeneficiary(
-                    2,
+                    '00000000-0000-0000-0000-000000000002',
                     updateDto
                 );
 
@@ -468,7 +468,7 @@ describe('BeneficiaryStore', () => {
 
             const result =
                 await store.updateBeneficiary(
-                    1,
+                    '00000000-0000-0000-0000-000000000001',
                     updateDto
                 );
 
@@ -489,13 +489,13 @@ describe('BeneficiaryStore', () => {
                 vi.spyOn(store, 'reload');
 
             const result =
-                await store.deleteBeneficiary(1);
+                await store.deleteBeneficiary('00000000-0000-0000-0000-000000000001');
 
             expect(result).toBe(true);
 
             expect(
                 beneficiaryService.deleteBeneficiary
-            ).toHaveBeenCalledWith(1);
+            ).toHaveBeenCalledWith('00000000-0000-0000-0000-000000000001');
 
             expect(reloadSpy).toHaveBeenCalledTimes(1);
             expect(store.error()).toBeNull();
@@ -503,16 +503,16 @@ describe('BeneficiaryStore', () => {
         });
 
         it('should clear the selected beneficiary after deletion', async () => {
-            store.loadBeneficiary(1);
+            store.loadBeneficiary('00000000-0000-0000-0000-000000000001');
 
             TestBed.tick();
 
             expect(
                 store.selectedBeneficiaryId()
-            ).toBe(1);
+            ).toBe('00000000-0000-0000-0000-000000000001');
 
             const result =
-                await store.deleteBeneficiary(1);
+                await store.deleteBeneficiary('00000000-0000-0000-0000-000000000001');
 
             expect(result).toBe(true);
             expect(
@@ -536,7 +536,7 @@ describe('BeneficiaryStore', () => {
                 );
 
             const result =
-                await store.deleteBeneficiary(1);
+                await store.deleteBeneficiary('00000000-0000-0000-0000-000000000001');
 
             expect(result).toBe(false);
 
@@ -561,7 +561,7 @@ describe('BeneficiaryStore', () => {
                 );
 
             const result =
-                await store.deleteBeneficiary(1);
+                await store.deleteBeneficiary('00000000-0000-0000-0000-000000000001');
 
             expect(result).toBe(false);
 
@@ -588,7 +588,7 @@ describe('BeneficiaryStore', () => {
                 );
 
             const result =
-                await store.deleteBeneficiary(1);
+                await store.deleteBeneficiary('00000000-0000-0000-0000-000000000001');
 
             expect(result).toBe(false);
 
@@ -612,7 +612,7 @@ describe('BeneficiaryStore', () => {
                 );
 
             const result =
-                await store.deleteBeneficiary(1);
+                await store.deleteBeneficiary('00000000-0000-0000-0000-000000000001');
 
             expect(result).toBe(false);
 

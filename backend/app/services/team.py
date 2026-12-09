@@ -1,6 +1,7 @@
 """Business logic for team management."""
 
 from collections.abc import Sequence
+from uuid import UUID
 
 from sqlalchemy import delete, insert, select
 from sqlalchemy.exc import IntegrityError
@@ -27,7 +28,7 @@ async def get_teams(
 
 async def get_team_by_id(
     db: AsyncSession,
-    team_id: int,
+    team_id: UUID,
 ) -> Team | None:
     """Fetch a team by its ID with its members."""
 
@@ -100,8 +101,8 @@ async def delete_team(
 
 async def assign_users_to_team(
     db: AsyncSession,
-    user_ids: list[int],
-    team_id: int,
+    user_ids: list[UUID],
+    team_id: UUID,
 ) -> bool:
     """Assign multiple users to a team.
 
@@ -133,8 +134,8 @@ async def assign_users_to_team(
 
 async def remove_user_from_team(
     db: AsyncSession,
-    user_id: int,
-    team_id: int,
+    user_id: UUID,
+    team_id: UUID,
 ) -> bool:
     """Remove a user from a team.
 

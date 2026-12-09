@@ -1,5 +1,7 @@
 """Pydantic schemas for Team models."""
 
+from uuid import UUID
+
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.core.enums import TeamDay, UserRole
@@ -24,7 +26,7 @@ class TeamUpdate(TeamBase):
 class TeamMemberResponse(BaseModel):
     """Schema for a user assigned to a team."""
 
-    id: int
+    id: UUID
     email: EmailStr
     role: UserRole
     first_name: str
@@ -36,7 +38,7 @@ class TeamMemberResponse(BaseModel):
 class TeamResponse(TeamBase):
     """Schema for returning a team with its members."""
 
-    id: int
+    id: UUID
     members: list[TeamMemberResponse] = Field(default_factory=list)
 
     model_config = ConfigDict(from_attributes=True)
@@ -45,7 +47,7 @@ class TeamResponse(TeamBase):
 class UsersAssign(BaseModel):
     """Schema for assigning multiple users to a team."""
 
-    user_ids: list[int] = Field(
+    user_ids: list[UUID] = Field(
         ...,
         min_length=1,
         description="IDs des utilisateurs à assigner",

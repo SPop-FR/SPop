@@ -6,7 +6,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.services import team as team_service
 from app.services import user as user_service
-from tests.conftest import client
+from tests.conftest import UUID_1, UUID_2, UUID_3, UUID_4, UUID_999, client
 from tests.factories import admin_headers
 
 
@@ -25,7 +25,7 @@ def test_read_teams_success(mocker):
 
     teams = [
         {
-            "id": 1,
+            "id": UUID_1,
             "name": "Maraude lundi",
             "description": "Équipe du lundi",
             "day": "monday",
@@ -72,7 +72,7 @@ def test_read_team_success(mocker):
     """GET /teams/{id} returns a team."""
 
     team = {
-        "id": 1,
+        "id": UUID_1,
         "name": "Maraude lundi",
         "description": "Équipe du lundi",
         "day": "monday",
@@ -86,12 +86,12 @@ def test_read_team_success(mocker):
     )
 
     response = client.get(
-        "/api/teams/1",
+        f"/api/teams/{UUID_1}",
         headers=admin_headers(),
     )
 
     assert response.status_code == 200
-    assert response.json()["id"] == 1
+    assert response.json()["id"] == UUID_1
     assert response.json()["name"] == "Maraude lundi"
 
 
@@ -105,7 +105,7 @@ def test_read_team_not_found(mocker):
     )
 
     response = client.get(
-        "/api/teams/999",
+        f"/api/teams/{UUID_999}",
         headers=admin_headers(),
     )
 
@@ -120,7 +120,7 @@ def test_create_team_success(mocker):
     created = payload.copy()
     created.update(
         {
-            "id": 1,
+            "id": UUID_1,
             "members": [],
         }
     )
@@ -226,7 +226,7 @@ def test_update_team_success(mocker):
     }
 
     team = {
-        "id": 1,
+        "id": UUID_1,
         "name": "Maraude lundi modifiée",
         "description": "Nouvelle description",
         "day": "monday",
@@ -246,7 +246,7 @@ def test_update_team_success(mocker):
     )
 
     response = client.put(
-        "/api/teams/1",
+        f"/api/teams/{UUID_1}",
         json=payload,
         headers=admin_headers(),
     )
@@ -266,7 +266,7 @@ def test_update_team_not_found(mocker):
     )
 
     response = client.put(
-        "/api/teams/999",
+        f"/api/teams/{UUID_999}",
         json=sample_team(),
         headers=admin_headers(),
     )
@@ -290,7 +290,7 @@ def test_delete_team_success(mocker):
     )
 
     response = client.delete(
-        "/api/teams/1",
+        f"/api/teams/{UUID_1}",
         headers=admin_headers(),
     )
 
@@ -307,7 +307,7 @@ def test_delete_team_not_found(mocker):
     )
 
     response = client.delete(
-        "/api/teams/999",
+        f"/api/teams/{UUID_999}",
         headers=admin_headers(),
     )
 
@@ -350,7 +350,7 @@ def test_manager_cannot_update_team(set_current_user):
     set_current_user("manager")
 
     response = client.put(
-        "/api/teams/1",
+        f"/api/teams/{UUID_1}",
         json=sample_team(),
     )
 
@@ -362,7 +362,7 @@ def test_manager_cannot_delete_team(set_current_user):
 
     set_current_user("manager")
 
-    response = client.delete("/api/teams/1")
+    response = client.delete(f"/api/teams/{UUID_1}")
 
     assert response.status_code == 403
 
@@ -396,7 +396,7 @@ def test_volunteer_cannot_update_team(set_current_user):
     set_current_user("volunteer")
 
     response = client.put(
-        "/api/teams/1",
+        f"/api/teams/{UUID_1}",
         json=sample_team(),
     )
 
@@ -408,7 +408,7 @@ def test_volunteer_cannot_delete_team(set_current_user):
 
     set_current_user("volunteer")
 
-    response = client.delete("/api/teams/1")
+    response = client.delete(f"/api/teams/{UUID_1}")
 
     assert response.status_code == 403
 
@@ -435,7 +435,7 @@ def test_remove_user_from_team_success(mocker):
     )
 
     response = client.delete(
-        "/api/teams/1/users/2",
+        f"/api/teams/{UUID_1}/users/{UUID_2}",
         headers=admin_headers(),
     )
 
@@ -464,7 +464,7 @@ def test_remove_user_from_team_not_assigned(mocker):
     )
 
     response = client.delete(
-        "/api/teams/1/users/2",
+        f"/api/teams/{UUID_1}/users/{UUID_2}",
         headers=admin_headers(),
     )
 
@@ -479,7 +479,7 @@ def test_manager_cannot_remove_user_from_team(set_current_user):
 
     set_current_user("manager")
 
-    response = client.delete("/api/teams/1/users/2")
+    response = client.delete(f"/api/teams/{UUID_1}/users/{UUID_2}")
 
     assert response.status_code == 403
 
@@ -489,7 +489,7 @@ def test_volunteer_cannot_remove_user_from_team(set_current_user):
 
     set_current_user("volunteer")
 
-    response = client.delete("/api/teams/1/users/2")
+    response = client.delete(f"/api/teams/{UUID_1}/users/{UUID_2}")
 
     assert response.status_code == 403
 
@@ -516,8 +516,8 @@ def test_assign_users_to_team_success(mocker):
     )
 
     response = client.post(
-        "/api/teams/1/users/bulk",
-        json={"user_ids": [2, 3, 4]},
+        f"/api/teams/{UUID_1}/users/bulk",
+        json={"user_ids": [UUID_2, UUID_3, UUID_4]},
         headers=admin_headers(),
     )
 
@@ -537,8 +537,8 @@ def test_assign_users_to_team_team_not_found(mocker):
     )
 
     response = client.post(
-        "/api/teams/999/users/bulk",
-        json={"user_ids": [2, 3]},
+        f"/api/teams/{UUID_999}/users/bulk",
+        json={"user_ids": [UUID_2, UUID_3]},
         headers=admin_headers(),
     )
 
@@ -562,13 +562,13 @@ def test_assign_users_to_team_user_not_found(mocker):
     )
 
     response = client.post(
-        "/api/teams/1/users/bulk",
-        json={"user_ids": [2, 999]},
+        f"/api/teams/{UUID_1}/users/bulk",
+        json={"user_ids": [UUID_2, UUID_999]},
         headers=admin_headers(),
     )
 
     assert response.status_code == 404
-    assert response.json()["detail"] == "Utilisateur 999 introuvable."
+    assert response.json()["detail"] == f"Utilisateur {UUID_999} introuvable."
 
 
 def test_assign_users_to_team_duplicate(mocker):
@@ -593,8 +593,8 @@ def test_assign_users_to_team_duplicate(mocker):
     )
 
     response = client.post(
-        "/api/teams/1/users/bulk",
-        json={"user_ids": [2, 3]},
+        f"/api/teams/{UUID_1}/users/bulk",
+        json={"user_ids": [UUID_2, UUID_3]},
         headers=admin_headers(),
     )
 
@@ -608,7 +608,7 @@ def test_assign_users_to_team_empty_list():
     """An empty user list returns 422."""
 
     response = client.post(
-        "/api/teams/1/users/bulk",
+        f"/api/teams/{UUID_1}/users/bulk",
         json={"user_ids": []},
         headers=admin_headers(),
     )
@@ -622,8 +622,8 @@ def test_manager_cannot_assign_users_to_team(set_current_user):
     set_current_user("manager")
 
     response = client.post(
-        "/api/teams/1/users/bulk",
-        json={"user_ids": [2, 3]},
+        f"/api/teams/{UUID_1}/users/bulk",
+        json={"user_ids": [UUID_2, UUID_3]},
     )
 
     assert response.status_code == 403
@@ -635,8 +635,8 @@ def test_volunteer_cannot_assign_users_to_team(set_current_user):
     set_current_user("volunteer")
 
     response = client.post(
-        "/api/teams/1/users/bulk",
-        json={"user_ids": [2, 3]},
+        f"/api/teams/{UUID_1}/users/bulk",
+        json={"user_ids": [UUID_2, UUID_3]},
     )
 
     assert response.status_code == 403

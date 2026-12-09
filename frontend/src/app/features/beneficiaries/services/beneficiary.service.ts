@@ -26,7 +26,7 @@ export class BeneficiaryService {
             );
     }
 
-    getBeneficiary(id: number): Observable<Beneficiary> {
+    getBeneficiary(id: string): Observable<Beneficiary> {
         return this.http
             .get<BeneficiaryDto>(`${this.api}/${id}`)
             .pipe(
@@ -48,7 +48,7 @@ export class BeneficiaryService {
     }
 
     updateBeneficiary(
-        id: number,
+        id: string,
         dto: UpdateBeneficiaryDto
     ): Observable<Beneficiary> {
         return this.http
@@ -61,7 +61,7 @@ export class BeneficiaryService {
             );
     }
 
-    deleteBeneficiary(id: number): Observable<void> {
+    deleteBeneficiary(id: string): Observable<void> {
         return this.http.delete<void>(
             `${this.api}/${id}`
         );

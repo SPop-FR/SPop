@@ -5,7 +5,7 @@ export enum UserRole {
 }
 
 export interface UserDto {
-    id: number;
+    id: string;
     email: string;
     role: UserRole;
     first_name: string;
@@ -16,7 +16,7 @@ export interface UserDto {
 }
 
 export interface User {
-    id: number;
+    id: string;
     email: string;
     role: UserRole;
     firstName: string;

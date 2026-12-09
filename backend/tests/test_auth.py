@@ -7,11 +7,12 @@ from fastapi.testclient import TestClient
 from app.core.security import get_password_hash
 from app.main import app
 from app.models.user import User
+from tests.conftest import UUID_1
 
 client = TestClient(app)
 
 MOCK_USER = User(
-    id=1,
+    id=UUID_1,
     email="test@spop.fr",
     hashed_password=get_password_hash("test_password"),
 )

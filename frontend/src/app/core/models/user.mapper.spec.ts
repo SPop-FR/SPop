@@ -4,7 +4,7 @@ import { UserMapper } from './user.mapper';
 describe('mapUserDtoToUser', () => {
     it('should map a UserDto to a User', () => {
         const dto: UserDto = {
-            id: 1,
+            id: '00000000-0000-0000-0000-000000000001',
             email: 'admin@spop.fr',
             role: UserRole.ADMIN,
             first_name: 'Jean',
@@ -17,7 +17,7 @@ describe('mapUserDtoToUser', () => {
         const result = UserMapper.toDomain(dto);
 
         expect(result).toEqual({
-            id: 1,
+            id: '00000000-0000-0000-0000-000000000001',
             email: 'admin@spop.fr',
             role: UserRole.ADMIN,
             firstName: 'Jean',

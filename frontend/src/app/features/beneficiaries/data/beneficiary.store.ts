@@ -17,7 +17,7 @@ export class BeneficiaryStore {
     readonly statusFilter = signal<BeneficiaryStatus | null>(null);
     readonly alertLevelFilter = signal<AlertLevel | null>(null);
 
-    readonly selectedBeneficiaryId = signal<number | null>(null);
+    readonly selectedBeneficiaryId = signal<string | null>(null);
 
     private readonly beneficiariesResource = rxResource({
         stream: () => this.beneficiaryService.getBeneficiaries(),
@@ -87,7 +87,7 @@ export class BeneficiaryStore {
         this.beneficiariesResource.reload();
     }
 
-    loadBeneficiary(id: number): void {
+    loadBeneficiary(id: string): void {
         this.selectedBeneficiaryId.set(id);
     }
 
@@ -126,7 +126,7 @@ export class BeneficiaryStore {
     }
 
     async updateBeneficiary(
-        id: number,
+        id: string,
         dto: UpdateBeneficiaryDto
     ): Promise<boolean> {
         this.isSubmitting.set(true);
@@ -155,7 +155,7 @@ export class BeneficiaryStore {
         }
     }
 
-    async deleteBeneficiary(id: number): Promise<boolean> {
+    async deleteBeneficiary(id: string): Promise<boolean> {
         this.isSubmitting.set(true);
         this.error.set(null);
 

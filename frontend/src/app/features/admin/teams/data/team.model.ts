@@ -9,7 +9,7 @@ export enum TeamDay {
 }
 
 export interface TeamMemberDto {
-    id: number;
+    id: string;
     email: string;
     role: string;
     first_name: string;
@@ -17,7 +17,7 @@ export interface TeamMemberDto {
 }
 
 export interface TeamDto {
-    id: number;
+    id: string;
     name: string;
     description?: string | null;
     day: TeamDay;
@@ -25,7 +25,7 @@ export interface TeamDto {
 }
 
 export interface TeamMember {
-    id: number;
+    id: string;
     email: string;
     role: string;
     firstName: string;
@@ -33,7 +33,7 @@ export interface TeamMember {
 }
 
 export interface Team {
-    id: number;
+    id: string;
     name: string;
     description?: string | null;
     day: TeamDay;
@@ -53,5 +53,5 @@ export interface UpdateTeamDto {
 }
 
 export interface AssignUsersDto {
-    userIds: number[];
+    userIds: string[];
 }

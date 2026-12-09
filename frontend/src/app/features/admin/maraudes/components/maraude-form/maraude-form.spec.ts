@@ -13,12 +13,12 @@ describe('MaraudeFormComponent', () => {
 
     const teams = signal([
         {
-            id: 1,
+            id: '00000000-0000-0000-0000-000000000001',
             name: 'Équipe Nord',
             description: 'Maraudes du secteur Nord'
         },
         {
-            id: 2,
+            id: '00000000-0000-0000-0000-000000000002',
             name: 'Équipe Sud',
             description: 'Maraudes du secteur Sud'
         }
@@ -26,13 +26,13 @@ describe('MaraudeFormComponent', () => {
 
     const users = signal<User[]>([
         {
-            id: 10,
+            id: '00000000-0000-0000-0000-000000000010',
             firstName: 'Jean',
             lastName: 'Dupont',
             email: 'jean@example.com'
         } as User,
         {
-            id: 20,
+            id: '00000000-0000-0000-0000-000000000020',
             firstName: 'Marie',
             lastName: 'Martin',
             email: 'marie@example.com'
@@ -100,13 +100,13 @@ describe('MaraudeFormComponent', () => {
     });
 
     it('should expose the selected team name', () => {
-        component.selectedTeam.set(1);
+        component.selectedTeam.set('00000000-0000-0000-0000-000000000001');
 
         expect(component.selectedTeamName()).toBe('Équipe Nord');
     });
 
     it('should return null when the selected team does not exist', () => {
-        component.selectedTeam.set(999);
+        component.selectedTeam.set('00000000-0000-0000-0000-000000000999');
 
         expect(component.selectedTeamName()).toBeNull();
     });
@@ -116,7 +116,7 @@ describe('MaraudeFormComponent', () => {
 
         component.submitMaraude.subscribe(submitSpy);
 
-        component.selectedTeam.set(1);
+        component.selectedTeam.set('00000000-0000-0000-0000-000000000001');
         component.selectedUsers.set([
             users()[0],
             users()[1]
@@ -133,10 +133,10 @@ describe('MaraudeFormComponent', () => {
 
         expect(submitSpy).toHaveBeenCalledOnce();
         expect(submitSpy).toHaveBeenCalledWith({
-            teamId: 1,
+            teamId: '00000000-0000-0000-0000-000000000001',
             plannedDate: '2026-09-15',
             briefNotes: 'Prévoir des couvertures et des boissons.',
-            participantIds: [10, 20]
+            participantIds: ['00000000-0000-0000-0000-000000000010', '00000000-0000-0000-0000-000000000020']
         });
     });
 
@@ -145,7 +145,7 @@ describe('MaraudeFormComponent', () => {
 
         component.submitMaraude.subscribe(submitSpy);
 
-        component.selectedTeam.set(1);
+        component.selectedTeam.set('00000000-0000-0000-0000-000000000001');
 
         component.form.setValue({
             plannedDate: '2026-09-15',
@@ -155,7 +155,7 @@ describe('MaraudeFormComponent', () => {
         component.submit();
 
         expect(submitSpy).toHaveBeenCalledWith({
-            teamId: 1,
+            teamId: '00000000-0000-0000-0000-000000000001',
             plannedDate: '2026-09-15',
             briefNotes: null,
             participantIds: []
@@ -164,13 +164,13 @@ describe('MaraudeFormComponent', () => {
 
     it('should load an existing maraude', () => {
         const maraude: Maraude = {
-            id: 100,
-            teamId: 2,
+            id: '00000000-0000-0000-0000-000000000100',
+            teamId: '00000000-0000-0000-0000-000000000002',
             plannedDate: '2026-09-20',
             briefNotes: 'Brief existant',
             participants: [
                 {
-                    userId: 20,
+                    userId: '00000000-0000-0000-0000-000000000020',
                     isLeader: false
                 }
             ]
@@ -184,7 +184,7 @@ describe('MaraudeFormComponent', () => {
             briefNotes: 'Brief existant'
         });
 
-        expect(component.selectedTeam()).toBe(2);
+        expect(component.selectedTeam()).toBe('00000000-0000-0000-0000-000000000002');
         expect(component.selectedUsers()).toEqual([
             users()[1]
         ]);
@@ -192,13 +192,13 @@ describe('MaraudeFormComponent', () => {
 
     it('should reset the form when the maraude input becomes null', () => {
         const maraude: Maraude = {
-            id: 100,
-            teamId: 2,
+            id: '00000000-0000-0000-0000-000000000100',
+            teamId: '00000000-0000-0000-0000-000000000002',
             plannedDate: '2026-09-20',
             briefNotes: 'Brief existant',
             participants: [
                 {
-                    userId: 20,
+                    userId: '00000000-0000-0000-0000-000000000020',
                     isLeader: false
                 }
             ]

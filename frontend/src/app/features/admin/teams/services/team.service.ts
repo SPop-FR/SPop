@@ -24,7 +24,7 @@ export class TeamService {
             );
     }
 
-    getTeam(id: number): Observable<Team> {
+    getTeam(id: string): Observable<Team> {
         return this.http
             .get<TeamDto>(`${this.api}/${id}`)
             .pipe(
@@ -43,7 +43,7 @@ export class TeamService {
             );
     }
 
-    updateTeam(id: number, dto: UpdateTeamDto): Observable<Team> {
+    updateTeam(id: string, dto: UpdateTeamDto): Observable<Team> {
         return this.http
             .put<TeamDto>(
                 `${this.api}/${id}`,
@@ -54,14 +54,14 @@ export class TeamService {
             );
     }
 
-    deleteTeam(id: number): Observable<void> {
+    deleteTeam(id: string): Observable<void> {
         return this.http.delete<void>(
             `${this.api}/${id}`
         );
     }
 
     assignUsers(
-        teamId: number,
+        teamId: string,
         dto: AssignUsersDto
     ): Observable<void> {
         return this.http.post<void>(
@@ -70,7 +70,7 @@ export class TeamService {
         );
     }
 
-    removeUser(teamId: number, userId: number): Observable<void> {
+    removeUser(teamId: string, userId: string): Observable<void> {
         return this.http.delete<void>(
             `${this.api}/${teamId}/users/${userId}`
         );

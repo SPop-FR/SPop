@@ -98,7 +98,7 @@ describe('PermissionService', () => {
 
 function createUser(role: UserRole): User {
     return {
-        id: 1,
+        id: '00000000-0000-0000-0000-000000000001',
         email: 'user@spop.fr',
         role,
         firstName: 'Jean',

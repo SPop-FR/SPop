@@ -4,11 +4,17 @@ from fastapi.testclient import TestClient
 from app.core.deps import get_current_user
 from app.main import app
 
+UUID_1 = "00000000-0000-0000-0000-000000000001"
+UUID_2 = "00000000-0000-0000-0000-000000000002"
+UUID_3 = "00000000-0000-0000-0000-000000000003"
+UUID_4 = "00000000-0000-0000-0000-000000000004"
+UUID_999 = "00000000-0000-0000-0000-000000000999"
+
 
 class FakeAdmin:
     """Fake admin user for testing purposes."""
 
-    id = 1
+    id = UUID_1
     email = "admin@test.fr"
     role = "admin"
     is_active = True
@@ -21,7 +27,7 @@ class FakeAdmin:
 class FakeManager:
     """Fake manager user for testing purposes."""
 
-    id = 2
+    id = UUID_2
     email = "manager@test.fr"
     role = "manager"
     is_active = True
@@ -34,7 +40,7 @@ class FakeManager:
 class FakeVolunteer:
     """Fake volunteer user for testing purposes."""
 
-    id = 3
+    id = UUID_3
     email = "volunteer@test.fr"
     role = "volunteer"
     is_active = True

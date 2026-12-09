@@ -33,14 +33,14 @@ describe('MaraudeService', () => {
         it('should get maraudes and map the response to the domain model', () => {
             const response: MaraudeDto[] = [
                 {
-                    id: 1,
-                    team_id: 10,
+                    id: '00000000-0000-0000-0000-000000000001',
+                    team_id: '00000000-0000-0000-0000-000000000010',
                     route_id: null,
                     planned_date: '2026-09-15',
                     brief_notes: 'Brief de la maraude',
                     participants: [
                         {
-                            user_id: 42,
+                            user_id: '00000000-0000-0000-0000-000000000042',
                             is_leader: true
                         }
                     ]
@@ -50,14 +50,14 @@ describe('MaraudeService', () => {
             service.getMaraudes().subscribe(maraudes => {
                 expect(maraudes).toEqual([
                     {
-                        id: 1,
-                        teamId: 10,
+                        id: '00000000-0000-0000-0000-000000000001',
+                        teamId: '00000000-0000-0000-0000-000000000010',
                         routeId: null,
                         plannedDate: '2026-09-15',
                         briefNotes: 'Brief de la maraude',
                         participants: [
                             {
-                                userId: 42,
+                                userId: '00000000-0000-0000-0000-000000000042',
                                 isLeader: true
                             }
                         ]
@@ -88,26 +88,26 @@ describe('MaraudeService', () => {
     describe('createMaraude', () => {
         it('should create a maraude with the expected API payload', () => {
             const dto: CreateMaraudeDto = {
-                teamId: 10,
-                routeId: 20,
+                teamId: '00000000-0000-0000-0000-000000000010',
+                routeId: '00000000-0000-0000-0000-000000000020',
                 plannedDate: '2026-09-15',
                 briefNotes: 'Informations importantes',
-                participantIds: [42, 43]
+                participantIds: ['00000000-0000-0000-0000-000000000042', '00000000-0000-0000-0000-000000000043']
             };
 
             const response: MaraudeDto = {
-                id: 1,
-                team_id: 10,
-                route_id: 20,
+                id: '00000000-0000-0000-0000-000000000001',
+                team_id: '00000000-0000-0000-0000-000000000010',
+                route_id: '00000000-0000-0000-0000-000000000020',
                 planned_date: '2026-09-15',
                 brief_notes: 'Informations importantes',
                 participants: [
                     {
-                        user_id: 42,
+                        user_id: '00000000-0000-0000-0000-000000000042',
                         is_leader: false
                     },
                     {
-                        user_id: 43,
+                        user_id: '00000000-0000-0000-0000-000000000043',
                         is_leader: false
                     }
                 ]
@@ -115,18 +115,18 @@ describe('MaraudeService', () => {
 
             service.createMaraude(dto).subscribe(maraude => {
                 expect(maraude).toEqual({
-                    id: 1,
-                    teamId: 10,
-                    routeId: 20,
+                    id: '00000000-0000-0000-0000-000000000001',
+                    teamId: '00000000-0000-0000-0000-000000000010',
+                    routeId: '00000000-0000-0000-0000-000000000020',
                     plannedDate: '2026-09-15',
                     briefNotes: 'Informations importantes',
                     participants: [
                         {
-                            userId: 42,
+                            userId: '00000000-0000-0000-0000-000000000042',
                             isLeader: false
                         },
                         {
-                            userId: 43,
+                            userId: '00000000-0000-0000-0000-000000000043',
                             isLeader: false
                         }
                     ]
@@ -138,11 +138,11 @@ describe('MaraudeService', () => {
             expect(request.request.method).toBe('POST');
 
             expect(request.request.body).toEqual({
-                team_id: 10,
-                route_id: 20,
+                team_id: '00000000-0000-0000-0000-000000000010',
+                route_id: '00000000-0000-0000-0000-000000000020',
                 planned_date: '2026-09-15',
                 brief_notes: 'Informations importantes',
-                participant_ids: [42, 43]
+                participant_ids: ['00000000-0000-0000-0000-000000000042', '00000000-0000-0000-0000-000000000043']
             });
 
             request.flush(response);
@@ -150,7 +150,7 @@ describe('MaraudeService', () => {
 
         it('should preserve null optional values when creating a maraude', () => {
             const dto: CreateMaraudeDto = {
-                teamId: 10,
+                teamId: '00000000-0000-0000-0000-000000000010',
                 routeId: null,
                 plannedDate: '2026-09-15',
                 briefNotes: null,
@@ -158,8 +158,8 @@ describe('MaraudeService', () => {
             };
 
             const response: MaraudeDto = {
-                id: 1,
-                team_id: 10,
+                id: '00000000-0000-0000-0000-000000000001',
+                team_id: '00000000-0000-0000-0000-000000000010',
                 route_id: null,
                 planned_date: '2026-09-15',
                 brief_notes: null,
@@ -168,8 +168,8 @@ describe('MaraudeService', () => {
 
             service.createMaraude(dto).subscribe(maraude => {
                 expect(maraude).toEqual({
-                    id: 1,
-                    teamId: 10,
+                    id: '00000000-0000-0000-0000-000000000001',
+                    teamId: '00000000-0000-0000-0000-000000000010',
                     routeId: null,
                     plannedDate: '2026-09-15',
                     briefNotes: null,
@@ -182,7 +182,7 @@ describe('MaraudeService', () => {
             expect(request.request.method).toBe('POST');
 
             expect(request.request.body).toEqual({
-                team_id: 10,
+                team_id: '00000000-0000-0000-0000-000000000010',
                 route_id: null,
                 planned_date: '2026-09-15',
                 brief_notes: null,

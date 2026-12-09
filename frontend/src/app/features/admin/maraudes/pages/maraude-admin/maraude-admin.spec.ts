@@ -23,12 +23,12 @@ describe('MaraudeAdminComponent', () => {
 
     const teams = signal([
         {
-            id: 1,
+            id: '00000000-0000-0000-0000-000000000001',
             name: 'Équipe Nord',
             description: 'Maraudes du secteur Nord'
         },
         {
-            id: 2,
+            id: '00000000-0000-0000-0000-000000000002',
             name: 'Équipe Sud',
             description: 'Maraudes du secteur Sud'
         }
@@ -65,8 +65,8 @@ describe('MaraudeAdminComponent', () => {
     describe('openCreate', () => {
         it('should reset the selected maraude', () => {
             const maraude: Maraude = {
-                id: 100,
-                teamId: 1,
+                id: '00000000-0000-0000-0000-000000000100',
+                teamId: '00000000-0000-0000-0000-000000000001',
                 plannedDate: '2026-09-15',
                 briefNotes: 'Brief existant',
                 participants: []
@@ -83,10 +83,10 @@ describe('MaraudeAdminComponent', () => {
     describe('submitMaraude', () => {
         it('should create the maraude successfully', async () => {
             const data = {
-                teamId: 1,
+                teamId: '00000000-0000-0000-0000-000000000001',
                 plannedDate: '2026-09-15',
                 briefNotes: 'Nouveau brief',
-                participantIds: [10, 20]
+                participantIds: ['00000000-0000-0000-0000-000000000010', '00000000-0000-0000-0000-000000000020']
             };
 
             await component.submitMaraude(data);
@@ -102,8 +102,8 @@ describe('MaraudeAdminComponent', () => {
 
         it('should not reset the selection when creation fails', async () => {
             const existingMaraude: Maraude = {
-                id: 100,
-                teamId: 1,
+                id: '00000000-0000-0000-0000-000000000100',
+                teamId: '00000000-0000-0000-0000-000000000001',
                 plannedDate: '2026-09-15',
                 briefNotes: 'Brief existant',
                 participants: []
@@ -114,7 +114,7 @@ describe('MaraudeAdminComponent', () => {
             maraudeStoreMock.createMaraude.mockResolvedValueOnce(false);
 
             await component.submitMaraude({
-                teamId: 1,
+                teamId: '00000000-0000-0000-0000-000000000001',
                 plannedDate: '2026-09-20',
                 briefNotes: null,
                 participantIds: []
@@ -126,12 +126,12 @@ describe('MaraudeAdminComponent', () => {
 
     describe('getTeamName', () => {
         it('should return the team name', () => {
-            expect(component.getTeamName(1))
+            expect(component.getTeamName('00000000-0000-0000-0000-000000000001'))
                 .toBe('Équipe Nord');
         });
 
         it('should return a fallback when the team does not exist', () => {
-            expect(component.getTeamName(999))
+            expect(component.getTeamName('00000000-0000-0000-0000-000000000999'))
                 .toBe('Équipe inconnue');
         });
     });

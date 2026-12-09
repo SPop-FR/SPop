@@ -1,6 +1,7 @@
 """Dependencies for FastAPI routes (Database, Security, etc.)."""
 
 from typing import Annotated
+from uuid import UUID
 
 import jwt
 from fastapi import Depends, HTTPException, status
@@ -39,7 +40,7 @@ async def get_current_user(
         if user_id_str is None:
             raise credentials_exception
 
-        user_id = int(user_id_str)
+        user_id = UUID(user_id_str)
     except (jwt.InvalidTokenError, ValueError):
         raise credentials_exception
 

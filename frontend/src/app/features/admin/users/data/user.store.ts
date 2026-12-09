@@ -129,7 +129,7 @@ export class UserStore {
         }
     }
 
-    async updateUser(id: number, dto: UpdateUserDto): Promise<boolean> {
+    async updateUser(id: string, dto: UpdateUserDto): Promise<boolean> {
         this.isSubmitting.set(true);
         this.error.set(null);
 
@@ -149,7 +149,7 @@ export class UserStore {
         }
     }
 
-    async deleteUser(id: number): Promise<boolean> {
+    async deleteUser(id: string): Promise<boolean> {
         this.isSubmitting.set(true);
         this.error.set(null);
 

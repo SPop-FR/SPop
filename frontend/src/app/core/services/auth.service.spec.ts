@@ -143,7 +143,7 @@ describe('AuthService', () => {
     const service = TestBed.inject(AuthService);
 
     const response = {
-      id: 1,
+      id: '00000000-0000-0000-0000-000000000001',
       email: 'admin@spop.fr',
       role: 'admin',
       first_name: 'Jean',
@@ -155,7 +155,7 @@ describe('AuthService', () => {
 
     service.loadCurrentUser().subscribe(user => {
       expect(user).toEqual({
-        id: 1,
+        id: '00000000-0000-0000-0000-000000000001',
         email: 'admin@spop.fr',
         role: 'admin',
         firstName: 'Jean',
@@ -175,7 +175,7 @@ describe('AuthService', () => {
     request.flush(response);
 
     expect(service.currentUser()).toEqual({
-      id: 1,
+      id: '00000000-0000-0000-0000-000000000001',
       email: 'admin@spop.fr',
       role: 'admin',
       firstName: 'Jean',
@@ -218,7 +218,7 @@ describe('AuthService', () => {
     );
 
     request.flush({
-      id: 1,
+      id: '00000000-0000-0000-0000-000000000001',
       email: 'admin@spop.fr',
       role: 'admin',
       first_name: 'Jean',
@@ -229,7 +229,7 @@ describe('AuthService', () => {
     });
 
     expect(service.currentUser()).toEqual({
-      id: 1,
+      id: '00000000-0000-0000-0000-000000000001',
       email: 'admin@spop.fr',
       role: 'admin',
       firstName: 'Jean',

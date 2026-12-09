@@ -65,7 +65,7 @@ export class TeamAdminComponent {
 
     readonly memberToRemove = signal<{
         team: Team;
-        userId: number;
+        userId: string;
         userName: string;
     } | null>(null);
 
@@ -212,7 +212,7 @@ export class TeamAdminComponent {
         }
     }
 
-    removeUser(team: Team, userId: number): void {
+    removeUser(team: Team, userId: string): void {
         const member = team.members.find(
             member => member.id === userId
         );
