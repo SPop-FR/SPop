@@ -1,7 +1,7 @@
 services:
     db:
         image: postgres:18-alpine
-        container_name: spop_db
+        container_name: spop-db
         restart: unless-stopped
         environment:
             POSTGRES_USER: spopuser
@@ -20,8 +20,52 @@ services:
             PGADMIN_DEFAULT_EMAIL: admin@spop.fr
             PGADMIN_DEFAULT_PASSWORD: admin
         ports:
-        - "5050:80"
+            - "5050:80"
         depends_on:
-        - db
+            - db
+
+    # Keycloak database (isolated from the main application database)
+    keycloak_db:
+        image: postgres:18-alpine
+        container_name: spop-keycloak_db
+        restart: unless-stopped
+        environment:
+            POSTGRES_USER: keycloak
+            POSTGRES_PASSWORD: keycloak_password
+            POSTGRES_DB: keycloak
+        ports:
+            - "5434:5432"
+        volumes:
+            - spop_keycloak_pg_data:/var/lib/postgresql
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U keycloak -d keycloak"]
+            interval: 5s
+            timeout: 5s
+            retries: 10
+
+    keycloak:
+        image: quay.io/keycloak/keycloak:26.8.2
+        container_name: spop-keycloak
+        restart: unless-stopped
+        command: start-dev
+        environment:
+            KC_BOOTSTRAP_ADMIN_USERNAME: admin
+            KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+
+            KC_DB: postgres
+            KC_DB_URL: jdbc:postgresql://keycloak_db:5432/keycloak
+            KC_DB_USERNAME: keycloak
+            KC_DB_PASSWORD: keycloak_password
+
+            KC_HTTP_PORT: 8080
+            KC_HOSTNAME_STRICT: "false"
+            KC_HEALTH_ENABLED: "true"
+        ports:
+            - "8080:8080"
+        depends_on:
+            keycloak_db:
+                condition: service_healthy
+
 volumes:
     spop_pg_data:
+    spop_keycloak_pg_data:

@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.deps import get_current_user
 from app.core.security import Permission, require_permissions
 from app.db.database import get_db
-from app.schemas.user import UserCreateAdmin, UserResponse, UserUpdate
+from app.schemas.user import UserResponse, UserUpdate
 from app.services import user as user_service
 
 router = APIRouter(prefix="/users", tags=["Users"])
@@ -20,22 +20,6 @@ async def read_current_user(
 ):
     """Return the currently authenticated user."""
     return current_user
-
-
-@router.post("", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
-async def create_user(
-    user_in: UserCreateAdmin,
-    db: AsyncSession = Depends(get_db),
-    # Vérification granulaire de la permission
-    current_user=Depends(require_permissions([Permission.CREATE_USER])),
-):
-    user = await user_service.get_user_by_email(db, email=user_in.email)
-    if user:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT, detail="Cet email est déjà utilisé."
-        )
-    # Le hachage via pwd_context.hash() doit être fait ici ou dans le CRUD
-    return await user_service.create_user(db=db, user_in=user_in)
 
 
 @router.get("", response_model=list[UserResponse])

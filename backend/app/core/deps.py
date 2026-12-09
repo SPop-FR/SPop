@@ -5,15 +5,24 @@ from uuid import UUID
 
 import jwt
 from fastapi import Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordBearer
+from fastapi.security import OAuth2AuthorizationCodeBearer
+from jwt import PyJWKClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.db.database import get_db
 from app.models.user import User
-from app.services.user import get_user_by_id  # Doit être la version async !
+from app.schemas.user import UserCreateAdmin
+from app.services import user as user_service
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
+ISSUER = f"{settings.KEYCLOAK_URL}/realms/{settings.REALM}"
+JWKS_URL = f"{ISSUER}/protocol/openid-connect/certs"
+
+jwks_client = PyJWKClient(JWKS_URL)
+oauth2_scheme = OAuth2AuthorizationCodeBearer(
+    authorizationUrl=f"{ISSUER}/protocol/openid-connect/auth",
+    tokenUrl=f"{ISSUER}/protocol/openid-connect/token",
+)
 
 
 async def get_current_user(
@@ -31,25 +40,35 @@ async def get_current_user(
     )
 
     try:
+        signing_key = jwks_client.get_signing_key_from_jwt(token)
         payload = jwt.decode(
             token,
-            settings.SECRET_KEY.get_secret_value(),
-            algorithms=[settings.ALGORITHM],
+            signing_key.key,
+            algorithms=settings.JWT_ALGORITHMS,
+            audience=settings.AUDIENCE,
+            issuer=ISSUER,
         )
         user_id_str: str | None = payload.get("sub")
         if user_id_str is None:
             raise credentials_exception
 
         user_id = UUID(user_id_str)
-    except (jwt.InvalidTokenError, ValueError):
-        raise credentials_exception
+    except (jwt.InvalidTokenError, ValueError) as exc:
+        raise credentials_exception from exc
 
     # Appel asynchrone du service
-    user = await get_user_by_id(db, user_id=user_id)
+    user = await user_service.get_user_by_id(db, user_id=user_id)
     if user is None:
-        raise credentials_exception
-
-    if not user.is_active:
+        user = await user_service.create_user(
+            db=db,
+            user_in=UserCreateAdmin(
+                id=user_id,
+                email=payload.get("email"),
+                first_name=payload.get("given_name"),
+                last_name=payload.get("family_name"),
+            ),
+        )
+    elif not user.is_active:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="The user account has been disabled",

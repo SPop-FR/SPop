@@ -10,8 +10,8 @@ from app.core.enums import UserRole
 class UserCreateAdmin(BaseModel):
     """Schema for creating a new user with admin privileges."""
 
+    id: UUID
     email: EmailStr
-    password: str = Field(min_length=12, max_length=128)
     role: UserRole = Field(default=UserRole.VOLUNTEER)
     first_name: str = Field(min_length=2, max_length=50)
     last_name: str = Field(min_length=2, max_length=50)
@@ -19,7 +19,7 @@ class UserCreateAdmin(BaseModel):
 
 
 class UserResponse(BaseModel):
-    """Schema for returning user data securely (password explicitly excluded)."""
+    """Schema for returning user data securely."""
 
     id: UUID
     email: EmailStr

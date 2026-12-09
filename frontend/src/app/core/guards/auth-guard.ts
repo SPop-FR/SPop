@@ -1,20 +1,37 @@
 import { inject } from '@angular/core';
-import { Router, ActivatedRouteSnapshot, RouterStateSnapshot, CanActivateFn } from '@angular/router';
+import {
+  ActivatedRouteSnapshot,
+  RouterStateSnapshot,
+  CanActivateFn,
+  UrlTree,
+} from '@angular/router';
 import { AuthService } from '../services/auth.service';
+import { AuthGuardData, createAuthGuard } from 'keycloak-angular';
 
-export const authGuard: CanActivateFn = (
+const isAccessAllowed = async (
   route: ActivatedRouteSnapshot,
-  state: RouterStateSnapshot
-) => {
+  state: RouterStateSnapshot,
+  authData: AuthGuardData,
+): Promise<boolean | UrlTree> => {
   const authService = inject(AuthService);
-  const router = inject(Router);
+  const { authenticated, grantedRoles } = authData;
 
-  if (authService.isAuthenticated()) {
+  // TODO: Implement roles from keycloak
+  // const requiredRole = route.data['role'];
+  // if (!requiredRole) {
+  //   return false;
+  // }
+
+  // const hasRequiredRole = (role: string): boolean =>
+  //   Object.values(grantedRoles.resourceRoles).some((roles) => roles.includes(role));
+
+  // if (authenticated && hasRequiredRole(requiredRole)) {
+  //   return true;
+  // }
+  if (authenticated) {
     return true;
   }
-
-  // Sécurité UX et conformité stricte avec la documentation Angular (UrlTree au lieu de redirection impérative)
-  return router.createUrlTree(['/login'], {
-    queryParams: { returnUrl: state.url }
-  });
+  authService.login();
+  return false;
 };
+export const authGuard = createAuthGuard<CanActivateFn>(isAccessAllowed);

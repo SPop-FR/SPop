@@ -1,19 +1,11 @@
 from collections.abc import Sequence
 from uuid import UUID
 
-import bcrypt
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.user import User
 from app.schemas.user import UserCreateAdmin, UserUpdate
-
-
-def hash_password(password: str) -> str:
-    """Abstraction pour la génération du hash de mot de passe."""
-    pwd_bytes = password.encode("utf-8")
-    salt = bcrypt.gensalt()
-    return bcrypt.hashpw(pwd_bytes, salt).decode("utf-8")
 
 
 async def get_user_by_email(db: AsyncSession, email: str) -> User | None:
@@ -35,10 +27,7 @@ async def get_users(db: AsyncSession, skip: int = 0, limit: int = 50) -> Sequenc
 
 
 async def create_user(db: AsyncSession, user_in: UserCreateAdmin) -> User:
-    hashed_pwd = hash_password(user_in.password)
-
-    user_data = user_in.model_dump(exclude={"password"})
-    user_data["hashed_password"] = hashed_pwd
+    user_data = user_in.model_dump()
 
     db_user = User(**user_data)
     db.add(db_user)

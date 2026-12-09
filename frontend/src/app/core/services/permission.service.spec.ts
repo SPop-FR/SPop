@@ -8,9 +8,11 @@ import { User, UserRole } from '../models/user.model';
 describe('PermissionService', () => {
     let service: PermissionService;
     let currentUser: User | null;
+    let login: ReturnType<typeof vi.fn>;
 
     beforeEach(() => {
         currentUser = null;
+        login = vi.fn();
 
         TestBed.configureTestingModule({
             providers: [
@@ -18,7 +20,8 @@ describe('PermissionService', () => {
                 {
                     provide: AuthService,
                     useValue: {
-                        currentUser: () => currentUser
+                        currentUser: () => currentUser,
+                        login
                     }
                 }
             ]
@@ -91,8 +94,9 @@ describe('PermissionService', () => {
         expect(service.getDefaultRoute()).toBe('/beneficiaries');
     });
 
-    it('should return login as the default route when no user is authenticated', () => {
-        expect(service.getDefaultRoute()).toBe('/login');
+    it('should start login when no user is authenticated', () => {
+        expect(service.getDefaultRoute()).toBe('');
+        expect(login).toHaveBeenCalledOnce();
     });
 });
 

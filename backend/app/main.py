@@ -3,7 +3,7 @@
 from fastapi import FastAPI
 
 from app.core.config import settings
-from app.routers import auth, beneficiaries, maraudes, teams, users
+from app.routers import beneficiaries, maraudes, teams, users
 
 # Initialisation de l'application FastAPI
 app = FastAPI(
@@ -12,7 +12,6 @@ app = FastAPI(
     version="1.0.0",
 )
 
-app.include_router(auth.router, prefix="/api")
 app.include_router(users.router, prefix="/api")
 app.include_router(teams.router, prefix="/api")
 app.include_router(maraudes.router, prefix="/api")

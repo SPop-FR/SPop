@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { AppShell } from './app-shell';
+import { AuthService } from '../../services/auth.service';
 
 describe('AppShell', () => {
   let component: AppShell;
@@ -11,7 +12,14 @@ describe('AppShell', () => {
     await TestBed.configureTestingModule({
       imports: [AppShell],
       providers: [
-        provideRouter([])
+        provideRouter([]),
+        {
+          provide: AuthService,
+          useValue: {
+            currentUser: () => null,
+            login: vi.fn()
+          }
+        }
       ]
     }).compileComponents();
 

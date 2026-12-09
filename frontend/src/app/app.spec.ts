@@ -5,6 +5,7 @@ import {
 } from '@angular/core/testing';
 
 import { of } from 'rxjs';
+import Keycloak from 'keycloak-js';
 
 import { App } from './app';
 import { appConfig } from './app.config';
@@ -16,11 +17,21 @@ describe('App', () => {
 
   let authServiceMock: {
     initializeSession: ReturnType<typeof vi.fn>;
+    currentUser: ReturnType<typeof vi.fn>;
+    login: ReturnType<typeof vi.fn>;
+  };
+  let keycloakMock: {
+    init: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(async () => {
     authServiceMock = {
-      initializeSession: vi.fn().mockReturnValue(of(undefined))
+      initializeSession: vi.fn().mockReturnValue(of(undefined)),
+      currentUser: vi.fn().mockReturnValue(null),
+      login: vi.fn()
+    };
+    keycloakMock = {
+      init: vi.fn().mockResolvedValue(false)
     };
 
     await TestBed.configureTestingModule({
@@ -30,6 +41,10 @@ describe('App', () => {
         {
           provide: AuthService,
           useValue: authServiceMock
+        },
+        {
+          provide: Keycloak,
+          useValue: keycloakMock
         }
       ]
     }).compileComponents();
