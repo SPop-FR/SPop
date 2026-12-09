@@ -1,5 +1,7 @@
 """Router for user-related endpoints."""
 
+from uuid import UUID
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -48,7 +50,7 @@ async def read_users(
 
 @router.put("/{user_id}", response_model=UserResponse)
 async def update_user(
-    user_id: int,
+    user_id: UUID,
     user_in: UserUpdate,
     db: AsyncSession = Depends(get_db),
     current_user=Depends(require_permissions([Permission.UPDATE_USER])),
@@ -78,7 +80,7 @@ async def update_user(
 
 @router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_user(
-    user_id: int,
+    user_id: UUID,
     db: AsyncSession = Depends(get_db),
     current_user=Depends(require_permissions([Permission.DELETE_USER])),
 ):

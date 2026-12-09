@@ -1,6 +1,7 @@
 from typing import TYPE_CHECKING
+from uuid import UUID, uuid4
 
-from sqlalchemy import Column, ForeignKey, Integer, String, Table
+from sqlalchemy import Column, ForeignKey, String, Table, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.enums import TeamDay
@@ -16,13 +17,13 @@ user_team_association = Table(
     Base.metadata,
     Column(
         "user_id",
-        Integer,
+        Uuid,
         ForeignKey("sp_user.id", ondelete="CASCADE"),
         primary_key=True,
     ),
     Column(
         "team_id",
-        Integer,
+        Uuid,
         ForeignKey("sp_team.id", ondelete="CASCADE"),
         primary_key=True,
     ),
@@ -34,7 +35,7 @@ class Team(Base):
 
     __tablename__ = "sp_team"
 
-    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4, index=True)
 
     name: Mapped[str] = mapped_column(
         String(100),

@@ -1,7 +1,7 @@
 from unittest.mock import AsyncMock
 
 from app.services import user as user_service
-from tests.conftest import client
+from tests.conftest import UUID_1, UUID_2, UUID_3, UUID_999, client
 from tests.factories import admin_headers, sample_user
 
 
@@ -10,7 +10,7 @@ def test_read_users_success(mocker):
 
     users = [
         {
-            "id": 1,
+            "id": UUID_1,
             "email": "john@example.com",
             "first_name": "John",
             "last_name": "Doe",
@@ -63,7 +63,7 @@ def test_read_current_user_success(set_current_user):
     response = client.get("/api/users/me")
 
     assert response.status_code == 200
-    assert response.json()["id"] == 1
+    assert response.json()["id"] == UUID_1
     assert response.json()["email"] == "admin@test.fr"
     assert response.json()["role"] == "admin"
 
@@ -76,7 +76,7 @@ def test_manager_can_read_current_user(set_current_user):
     response = client.get("/api/users/me")
 
     assert response.status_code == 200
-    assert response.json()["id"] == 2
+    assert response.json()["id"] == UUID_2
     assert response.json()["email"] == "manager@test.fr"
     assert response.json()["role"] == "manager"
 
@@ -89,7 +89,7 @@ def test_volunteer_can_read_current_user(set_current_user):
     response = client.get("/api/users/me")
 
     assert response.status_code == 200
-    assert response.json()["id"] == 3
+    assert response.json()["id"] == UUID_3
     assert response.json()["email"] == "volunteer@test.fr"
     assert response.json()["role"] == "volunteer"
 
@@ -102,7 +102,7 @@ def test_create_user_success(mocker):
     created = payload.copy()
     created.update(
         {
-            "id": 1,
+            "id": UUID_1,
             "is_active": True,
             "picture_path": None,
         }
@@ -184,7 +184,7 @@ def test_delete_user_success(mocker):
         new=AsyncMock(return_value=None),
     )
 
-    response = client.delete("/api/users/1")
+    response = client.delete(f"/api/users/{UUID_1}")
 
     assert response.status_code == 204
 
@@ -198,7 +198,7 @@ def test_delete_user_not_found(mocker):
         new=AsyncMock(return_value=None),
     )
 
-    response = client.delete("/api/users/999")
+    response = client.delete(f"/api/users/{UUID_999}")
 
     assert response.status_code == 404
 
@@ -239,7 +239,7 @@ def test_manager_cannot_update_user(set_current_user):
     set_current_user("manager")
 
     response = client.put(
-        "/api/users/1",
+        f"/api/users/{UUID_1}",
         json={
             "email": "updated@example.com",
             "first_name": "Updated",
@@ -258,7 +258,7 @@ def test_manager_cannot_delete_user(set_current_user):
 
     set_current_user("manager")
 
-    response = client.delete("/api/users/1")
+    response = client.delete(f"/api/users/{UUID_1}")
 
     assert response.status_code == 403
 
@@ -292,7 +292,7 @@ def test_volunteer_cannot_update_user(set_current_user):
     set_current_user("volunteer")
 
     response = client.put(
-        "/api/users/1",
+        f"/api/users/{UUID_1}",
         json={
             "email": "updated@example.com",
             "first_name": "Updated",
@@ -311,6 +311,6 @@ def test_volunteer_cannot_delete_user(set_current_user):
 
     set_current_user("volunteer")
 
-    response = client.delete("/api/users/1")
+    response = client.delete(f"/api/users/{UUID_1}")
 
     assert response.status_code == 403

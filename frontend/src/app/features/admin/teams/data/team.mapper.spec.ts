@@ -6,7 +6,7 @@ describe('TeamMapper', () => {
     describe('toMemberDomain', () => {
         it('should map a member DTO to domain', () => {
             const dto: TeamMemberDto = {
-                id: 1,
+                id: '00000000-0000-0000-0000-000000000001',
                 email: 'jean@example.com',
                 role: 'volunteer',
                 first_name: 'Jean',
@@ -16,7 +16,7 @@ describe('TeamMapper', () => {
             const result = TeamMapper.toMemberDomain(dto);
 
             expect(result).toEqual({
-                id: 1,
+                id: '00000000-0000-0000-0000-000000000001',
                 email: 'jean@example.com',
                 role: 'volunteer',
                 firstName: 'Jean',
@@ -28,20 +28,20 @@ describe('TeamMapper', () => {
     describe('toDomain', () => {
         it('should map a team DTO with its members to domain', () => {
             const dto: TeamDto = {
-                id: 1,
+                id: '00000000-0000-0000-0000-000000000001',
                 name: 'Équipe Nord',
                 description: 'Équipe de maraude du nord',
                 day: TeamDay.MONDAY,
                 members: [
                     {
-                        id: 10,
+                        id: '00000000-0000-0000-0000-000000000010',
                         email: 'jean@example.com',
                         role: 'volunteer',
                         first_name: 'Jean',
                         last_name: 'Dupont'
                     },
                     {
-                        id: 11,
+                        id: '00000000-0000-0000-0000-000000000011',
                         email: 'marie@example.com',
                         role: 'manager',
                         first_name: 'Marie',
@@ -53,20 +53,20 @@ describe('TeamMapper', () => {
             const result = TeamMapper.toDomain(dto);
 
             expect(result).toEqual({
-                id: 1,
+                id: '00000000-0000-0000-0000-000000000001',
                 name: 'Équipe Nord',
                 description: 'Équipe de maraude du nord',
                 day: TeamDay.MONDAY,
                 members: [
                     {
-                        id: 10,
+                        id: '00000000-0000-0000-0000-000000000010',
                         email: 'jean@example.com',
                         role: 'volunteer',
                         firstName: 'Jean',
                         lastName: 'Dupont'
                     },
                     {
-                        id: 11,
+                        id: '00000000-0000-0000-0000-000000000011',
                         email: 'marie@example.com',
                         role: 'manager',
                         firstName: 'Marie',
@@ -78,7 +78,7 @@ describe('TeamMapper', () => {
 
         it('should map a team with no members', () => {
             const dto: TeamDto = {
-                id: 1,
+                id: '00000000-0000-0000-0000-000000000001',
                 name: 'Équipe Nord',
                 description: null,
                 day: TeamDay.MONDAY,
@@ -88,7 +88,7 @@ describe('TeamMapper', () => {
             const result = TeamMapper.toDomain(dto);
 
             expect(result).toEqual({
-                id: 1,
+                id: '00000000-0000-0000-0000-000000000001',
                 name: 'Équipe Nord',
                 description: null,
                 day: TeamDay.MONDAY,
@@ -152,13 +152,13 @@ describe('TeamMapper', () => {
     describe('toAssignUsersPayload', () => {
         it('should map user IDs to the API payload', () => {
             const dto: AssignUsersDto = {
-                userIds: [1, 5, 12]
+                userIds: ['00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-000000000012']
             };
 
             const result = TeamMapper.toAssignUsersPayload(dto);
 
             expect(result).toEqual({
-                user_ids: [1, 5, 12]
+                user_ids: ['00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-000000000012']
             });
         });
 

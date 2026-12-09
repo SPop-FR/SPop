@@ -25,7 +25,7 @@ describe('BeneficiaryProfileComponent', () => {
     let fixture: ComponentFixture<BeneficiaryProfileComponent>;
 
     const beneficiary: Beneficiary = {
-        id: 1,
+        id: '00000000-0000-0000-0000-000000000001',
         firstName: 'Jean',
         lastName: 'Dupont',
         ageRange: AgeRange.FROM_41_TO_60,
@@ -35,7 +35,7 @@ describe('BeneficiaryProfileComponent', () => {
         alertFlag: AlertLevel.MEDIUM,
         status: BeneficiaryStatus.ACTIVE,
         createdAt: '2026-01-01T10:00:00Z',
-        createdBy: 1,
+        createdBy: '00000000-0000-0000-0000-000000000001',
         updatedAt: null,
         updatedBy: null
     };
@@ -79,7 +79,7 @@ describe('BeneficiaryProfileComponent', () => {
     const activatedRouteMock = {
         snapshot: {
             paramMap: {
-                get: vi.fn(() => '1')
+                get: vi.fn(() => '00000000-0000-0000-0000-000000000001')
             }
         }
     };
@@ -100,7 +100,7 @@ describe('BeneficiaryProfileComponent', () => {
         beneficiaryStoreMock.isSubmitting.set(false);
 
         activatedRouteMock.snapshot.paramMap.get
-            .mockReturnValue('1');
+            .mockReturnValue('00000000-0000-0000-0000-000000000001');
 
         await TestBed.configureTestingModule({
             imports: [
@@ -272,7 +272,7 @@ describe('BeneficiaryProfileComponent', () => {
 
             expect(
                 beneficiaryStoreMock.loadBeneficiary
-            ).toHaveBeenCalledWith(1);
+            ).toHaveBeenCalledWith('00000000-0000-0000-0000-000000000001');
         });
 
         it('should not load a beneficiary with an invalid id', async () => {

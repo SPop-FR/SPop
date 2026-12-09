@@ -32,7 +32,7 @@ describe('UserService', () => {
     it('should get users with the correct pagination parameters', () => {
         const response = [
             {
-                id: 1,
+                id: '00000000-0000-0000-0000-000000000001',
                 email: 'jean@example.com',
                 role: UserRole.VOLUNTEER,
                 first_name: 'Jean',
@@ -49,7 +49,7 @@ describe('UserService', () => {
         }).subscribe(users => {
             expect(users).toEqual([
                 {
-                    id: 1,
+                    id: '00000000-0000-0000-0000-000000000001',
                     email: 'jean@example.com',
                     role: UserRole.VOLUNTEER,
                     firstName: 'Jean',
@@ -104,7 +104,7 @@ describe('UserService', () => {
         };
 
         const response = {
-            id: 1,
+            id: '00000000-0000-0000-0000-000000000001',
             email: 'jean@example.com',
             role: UserRole.VOLUNTEER,
             first_name: 'Jean',
@@ -116,7 +116,7 @@ describe('UserService', () => {
 
         service.createUser(dto).subscribe(user => {
             expect(user).toEqual({
-                id: 1,
+                id: '00000000-0000-0000-0000-000000000001',
                 email: 'jean@example.com',
                 role: UserRole.VOLUNTEER,
                 firstName: 'Jean',
@@ -153,7 +153,7 @@ describe('UserService', () => {
         };
 
         const response = {
-            id: 1,
+            id: '00000000-0000-0000-0000-000000000001',
             email: 'jean.updated@example.com',
             role: UserRole.MANAGER,
             first_name: 'Jean',
@@ -163,9 +163,9 @@ describe('UserService', () => {
             picture_path: null
         };
 
-        service.updateUser(1, dto).subscribe(user => {
+        service.updateUser('00000000-0000-0000-0000-000000000001', dto).subscribe(user => {
             expect(user).toEqual({
-                id: 1,
+                id: '00000000-0000-0000-0000-000000000001',
                 email: 'jean.updated@example.com',
                 role: UserRole.MANAGER,
                 firstName: 'Jean',
@@ -176,7 +176,7 @@ describe('UserService', () => {
             });
         });
 
-        const request = httpTesting.expectOne(`${api}/1`);
+        const request = httpTesting.expectOne(`${api}/00000000-0000-0000-0000-000000000001`);
 
         expect(request.request.method).toBe('PUT');
         expect(request.request.body).toEqual({
@@ -192,11 +192,11 @@ describe('UserService', () => {
     });
 
     it('should delete a user', () => {
-        service.deleteUser(1).subscribe(result => {
+        service.deleteUser('00000000-0000-0000-0000-000000000001').subscribe(result => {
             expect(result).toBeNull();
         });
 
-        const request = httpTesting.expectOne(`${api}/1`);
+        const request = httpTesting.expectOne(`${api}/00000000-0000-0000-0000-000000000001`);
 
         expect(request.request.method).toBe('DELETE');
 

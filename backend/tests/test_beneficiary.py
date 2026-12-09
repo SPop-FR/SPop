@@ -7,7 +7,7 @@ from app.core.enums import (
     Gender,
 )
 from app.services import beneficiary as beneficiary_service
-from tests.conftest import client
+from tests.conftest import UUID_1, UUID_999, client
 
 
 def sample_beneficiary():
@@ -26,7 +26,7 @@ def sample_beneficiary():
 def beneficiary_response():
     """Return a sample beneficiary response."""
     return {
-        "id": 1,
+        "id": UUID_1,
         "firstname": "Jean",
         "lastname": "Dupont",
         "age_range": AgeRange.FROM_41_TO_60.value,
@@ -36,7 +36,7 @@ def beneficiary_response():
         "alert_flag": AlertLevel.LOW.value,
         "status": BeneficiaryStatus.ACTIVE.value,
         "created_at": "2026-09-10T10:00:00Z",
-        "created_by": 1,
+        "created_by": UUID_1,
         "updated_at": None,
         "updated_by": None,
     }
@@ -140,10 +140,10 @@ def test_read_beneficiary_success(mocker):
         new=AsyncMock(return_value=beneficiary),
     )
 
-    response = client.get("/api/beneficiaries/1")
+    response = client.get(f"/api/beneficiaries/{UUID_1}")
 
     assert response.status_code == 200
-    assert response.json()["id"] == 1
+    assert response.json()["id"] == UUID_1
     assert response.json()["firstname"] == "Jean"
     assert response.json()["age_range"] == AgeRange.FROM_41_TO_60.value
     assert response.json()["gender"] == Gender.MALE.value
@@ -158,7 +158,7 @@ def test_read_beneficiary_not_found(mocker):
         new=AsyncMock(return_value=None),
     )
 
-    response = client.get("/api/beneficiaries/999")
+    response = client.get(f"/api/beneficiaries/{UUID_999}")
 
     assert response.status_code == 404
 
@@ -198,7 +198,7 @@ def test_update_beneficiary_success(mocker):
     )
 
     response = client.put(
-        "/api/beneficiaries/1",
+        f"/api/beneficiaries/{UUID_1}",
         json=payload,
     )
 
@@ -219,7 +219,7 @@ def test_update_beneficiary_not_found(mocker):
     )
 
     response = client.put(
-        "/api/beneficiaries/999",
+        f"/api/beneficiaries/{UUID_999}",
         json=sample_beneficiary(),
     )
 
@@ -247,7 +247,7 @@ def test_delete_beneficiary_success(mocker):
         new=AsyncMock(return_value=None),
     )
 
-    response = client.delete("/api/beneficiaries/1")
+    response = client.delete(f"/api/beneficiaries/{UUID_1}")
 
     assert response.status_code == 204
 
@@ -261,7 +261,7 @@ def test_delete_beneficiary_not_found(mocker):
         new=AsyncMock(return_value=None),
     )
 
-    response = client.delete("/api/beneficiaries/999")
+    response = client.delete(f"/api/beneficiaries/{UUID_999}")
 
     assert response.status_code == 404
 
@@ -281,7 +281,7 @@ def test_delete_beneficiary_with_related_records_returns_409(mocker):
         new=AsyncMock(return_value=True),
     )
 
-    response = client.delete("/api/beneficiaries/1")
+    response = client.delete(f"/api/beneficiaries/{UUID_1}")
 
     assert response.status_code == 409
 
@@ -357,7 +357,7 @@ def test_volunteer_cannot_update_beneficiary(set_current_user):
     set_current_user("volunteer")
 
     response = client.put(
-        "/api/beneficiaries/1",
+        f"/api/beneficiaries/{UUID_1}",
         json=sample_beneficiary(),
     )
 
@@ -369,6 +369,6 @@ def test_volunteer_cannot_delete_beneficiary(set_current_user):
 
     set_current_user("volunteer")
 
-    response = client.delete("/api/beneficiaries/1")
+    response = client.delete(f"/api/beneficiaries/{UUID_1}")
 
     assert response.status_code == 403

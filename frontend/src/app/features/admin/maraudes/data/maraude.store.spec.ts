@@ -15,15 +15,15 @@ describe('MaraudeStore', () => {
 
     const maraudes = [
         {
-            id: 1,
-            teamId: 10,
+            id: '00000000-0000-0000-0000-000000000001',
+            teamId: '00000000-0000-0000-0000-000000000010',
             plannedDate: '2026-09-15',
             briefNotes: 'Premier brief',
             participants: []
         },
         {
-            id: 2,
-            teamId: 20,
+            id: '00000000-0000-0000-0000-000000000002',
+            teamId: '00000000-0000-0000-0000-000000000020',
             plannedDate: '2026-09-10',
             briefNotes: 'Deuxième brief',
             participants: []
@@ -31,10 +31,10 @@ describe('MaraudeStore', () => {
     ];
 
     const createDto: CreateMaraudeDto = {
-        teamId: 10,
+        teamId: '00000000-0000-0000-0000-000000000010',
         plannedDate: '2026-09-20',
         briefNotes: 'Nouveau brief',
-        participantIds: [1, 2]
+        participantIds: ['00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000002']
     };
 
     beforeEach(() => {
@@ -65,7 +65,10 @@ describe('MaraudeStore', () => {
 
         it('should sort maraudes by planned date', () => {
             expect(store.sortedMaraudes().map(maraude => maraude.id))
-                .toEqual([2, 1]);
+                .toEqual([
+                    '00000000-0000-0000-0000-000000000002',
+                    '00000000-0000-0000-0000-000000000001'
+                ]);
         });
 
         it('should start with no error and no submission in progress', () => {

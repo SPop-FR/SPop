@@ -13,13 +13,13 @@ describe('TeamService', () => {
     const api = `${environment.apiUrl}/teams`;
 
     const teamDto: TeamDto = {
-        id: 1,
+        id: '00000000-0000-0000-0000-000000000001',
         name: 'Équipe Nord',
         description: 'Équipe de maraude du nord',
         day: TeamDay.MONDAY,
         members: [
             {
-                id: 10,
+                id: '00000000-0000-0000-0000-000000000010',
                 email: 'jean@example.com',
                 role: 'volunteer',
                 first_name: 'Jean',
@@ -29,7 +29,7 @@ describe('TeamService', () => {
     };
 
     const secondTeamDto: TeamDto = {
-        id: 2,
+        id: '00000000-0000-0000-0000-000000000002',
         name: 'Équipe Sud',
         description: null,
         day: TeamDay.FRIDAY,
@@ -69,13 +69,13 @@ describe('TeamService', () => {
 
             expect(result).toEqual([
                 {
-                    id: 1,
+                    id: '00000000-0000-0000-0000-000000000001',
                     name: 'Équipe Nord',
                     description: 'Équipe de maraude du nord',
                     day: TeamDay.MONDAY,
                     members: [
                         {
-                            id: 10,
+                            id: '00000000-0000-0000-0000-000000000010',
                             email: 'jean@example.com',
                             role: 'volunteer',
                             firstName: 'Jean',
@@ -84,7 +84,7 @@ describe('TeamService', () => {
                     ]
                 },
                 {
-                    id: 2,
+                    id: '00000000-0000-0000-0000-000000000002',
                     name: 'Équipe Sud',
                     description: null,
                     day: TeamDay.FRIDAY,
@@ -98,24 +98,24 @@ describe('TeamService', () => {
         it('should get and map a team', () => {
             let result: import('../data/team.model').Team | undefined;
 
-            service.getTeam(1).subscribe(team => {
+            service.getTeam('00000000-0000-0000-0000-000000000001').subscribe(team => {
                 result = team;
             });
 
-            const request = httpMock.expectOne(`${api}/1`);
+            const request = httpMock.expectOne(`${api}/00000000-0000-0000-0000-000000000001`);
 
             expect(request.request.method).toBe('GET');
 
             request.flush(teamDto);
 
             expect(result).toEqual({
-                id: 1,
+                id: '00000000-0000-0000-0000-000000000001',
                 name: 'Équipe Nord',
                 description: 'Équipe de maraude du nord',
                 day: TeamDay.MONDAY,
                 members: [
                     {
-                        id: 10,
+                        id: '00000000-0000-0000-0000-000000000010',
                         email: 'jean@example.com',
                         role: 'volunteer',
                         firstName: 'Jean',
@@ -152,13 +152,13 @@ describe('TeamService', () => {
             request.flush(teamDto);
 
             expect(result).toEqual({
-                id: 1,
+                id: '00000000-0000-0000-0000-000000000001',
                 name: 'Équipe Nord',
                 description: 'Équipe de maraude du nord',
                 day: TeamDay.MONDAY,
                 members: [
                     {
-                        id: 10,
+                        id: '00000000-0000-0000-0000-000000000010',
                         email: 'jean@example.com',
                         role: 'volunteer',
                         firstName: 'Jean',
@@ -179,11 +179,11 @@ describe('TeamService', () => {
 
             let result: import('../data/team.model').Team | undefined;
 
-            service.updateTeam(1, dto).subscribe(team => {
+            service.updateTeam('00000000-0000-0000-0000-000000000001', dto).subscribe(team => {
                 result = team;
             });
 
-            const request = httpMock.expectOne(`${api}/1`);
+            const request = httpMock.expectOne(`${api}/00000000-0000-0000-0000-000000000001`);
 
             expect(request.request.method).toBe('PUT');
             expect(request.request.body).toEqual({
@@ -195,7 +195,7 @@ describe('TeamService', () => {
             request.flush(secondTeamDto);
 
             expect(result).toEqual({
-                id: 2,
+                id: '00000000-0000-0000-0000-000000000002',
                 name: 'Équipe Sud',
                 description: null,
                 day: TeamDay.FRIDAY,
@@ -208,11 +208,11 @@ describe('TeamService', () => {
         it('should delete a team', () => {
             let result: void | null = null;
 
-            service.deleteTeam(1).subscribe(value => {
+            service.deleteTeam('00000000-0000-0000-0000-000000000001').subscribe(value => {
                 result = value;
             });
 
-            const request = httpMock.expectOne(`${api}/1`);
+            const request = httpMock.expectOne(`${api}/00000000-0000-0000-0000-000000000001`);
 
             expect(request.request.method).toBe('DELETE');
 
@@ -225,22 +225,22 @@ describe('TeamService', () => {
     describe('assignUsers', () => {
         it('should assign users to a team', () => {
             const dto: AssignUsersDto = {
-                userIds: [10, 11, 12]
+                userIds: ['00000000-0000-0000-0000-000000000010', '00000000-0000-0000-0000-000000000011', '00000000-0000-0000-0000-000000000012']
             };
 
             let result: void | null = null;
 
-            service.assignUsers(1, dto).subscribe(value => {
+            service.assignUsers('00000000-0000-0000-0000-000000000001', dto).subscribe(value => {
                 result = value;
             });
 
             const request = httpMock.expectOne(
-                `${api}/1/users/bulk`
+                `${api}/00000000-0000-0000-0000-000000000001/users/bulk`
             );
 
             expect(request.request.method).toBe('POST');
             expect(request.request.body).toEqual({
-                user_ids: [10, 11, 12]
+                user_ids: ['00000000-0000-0000-0000-000000000010', '00000000-0000-0000-0000-000000000011', '00000000-0000-0000-0000-000000000012']
             });
 
             request.flush(null);
@@ -253,12 +253,12 @@ describe('TeamService', () => {
         it('should remove a user from a team', () => {
             let result: void | null = null;
 
-            service.removeUser(1, 10).subscribe(value => {
+            service.removeUser('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000010').subscribe(value => {
                 result = value;
             });
 
             const request = httpMock.expectOne(
-                `${api}/1/users/10`
+                `${api}/00000000-0000-0000-0000-000000000001/users/00000000-0000-0000-0000-000000000010`
             );
 
             expect(request.request.method).toBe('DELETE');

@@ -66,7 +66,7 @@ export class TeamStore {
         }
     }
 
-    async updateTeam(id: number, dto: UpdateTeamDto): Promise<boolean> {
+    async updateTeam(id: string, dto: UpdateTeamDto): Promise<boolean> {
         this.isSubmitting.set(true);
         this.error.set(null);
 
@@ -84,7 +84,7 @@ export class TeamStore {
         }
     }
 
-    async deleteTeam(id: number): Promise<boolean> {
+    async deleteTeam(id: string): Promise<boolean> {
         this.isSubmitting.set(true);
         this.error.set(null);
 
@@ -103,7 +103,7 @@ export class TeamStore {
     }
 
     async assignUsers(
-        teamId: number,
+        teamId: string,
         dto: AssignUsersDto
     ): Promise<boolean> {
         this.isSubmitting.set(true);
@@ -127,7 +127,7 @@ export class TeamStore {
         }
     }
 
-    async removeUser(teamId: number, userId: number): Promise<boolean> {
+    async removeUser(teamId: string, userId: string): Promise<boolean> {
         this.isSubmitting.set(true);
         this.error.set(null);
 

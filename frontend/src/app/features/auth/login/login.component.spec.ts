@@ -85,7 +85,7 @@ describe('LoginComponent', () => {
     }));
 
     authService.loadCurrentUser.mockReturnValue(of({
-      id: 1,
+      id: '00000000-0000-0000-0000-000000000001',
       email: 'admin@spop.fr',
       role: UserRole.ADMIN,
       firstName: 'Jean',
@@ -115,7 +115,7 @@ describe('LoginComponent', () => {
     }));
 
     authService.loadCurrentUser.mockReturnValue(of({
-      id: 1,
+      id: '00000000-0000-0000-0000-000000000001',
       email: 'admin@spop.fr',
       role: UserRole.ADMIN,
       firstName: 'Jean',
@@ -141,7 +141,7 @@ describe('LoginComponent', () => {
     }));
 
     authService.loadCurrentUser.mockReturnValue(of({
-      id: 1,
+      id: '00000000-0000-0000-0000-000000000001',
       email: 'admin@spop.fr',
       role: UserRole.ADMIN,
       firstName: 'Jean',
@@ -170,7 +170,7 @@ describe('LoginComponent', () => {
     }));
 
     authService.loadCurrentUser.mockReturnValue(of({
-      id: 2,
+      id: '00000000-0000-0000-0000-000000000002',
       email: 'manager@spop.fr',
       role: UserRole.MANAGER,
       firstName: 'Marie',
@@ -199,7 +199,7 @@ describe('LoginComponent', () => {
     }));
 
     authService.loadCurrentUser.mockReturnValue(of({
-      id: 3,
+      id: '00000000-0000-0000-0000-000000000003',
       email: 'volunteer@spop.fr',
       role: UserRole.VOLUNTEER,
       firstName: 'Paul',

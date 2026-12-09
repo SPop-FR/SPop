@@ -29,7 +29,7 @@ describe('TeamAdminComponent', () => {
     };
 
     const user1: User = {
-        id: 10,
+        id: '00000000-0000-0000-0000-000000000010',
         email: 'jean@example.com',
         role: UserRole.VOLUNTEER,
         firstName: 'Jean',
@@ -39,7 +39,7 @@ describe('TeamAdminComponent', () => {
     };
 
     const user2: User = {
-        id: 11,
+        id: '00000000-0000-0000-0000-000000000011',
         email: 'marie@example.com',
         role: UserRole.VOLUNTEER,
         firstName: 'Marie',
@@ -49,7 +49,7 @@ describe('TeamAdminComponent', () => {
     };
 
     const user3: User = {
-        id: 12,
+        id: '00000000-0000-0000-0000-000000000012',
         email: 'paul@example.com',
         role: UserRole.MANAGER,
         firstName: 'Paul',
@@ -59,7 +59,7 @@ describe('TeamAdminComponent', () => {
     };
 
     const team: Team = {
-        id: 1,
+        id: '00000000-0000-0000-0000-000000000001',
         name: 'Équipe Nord',
         description: 'Équipe de maraude du nord',
         day: TeamDay.MONDAY,
@@ -75,7 +75,7 @@ describe('TeamAdminComponent', () => {
     };
 
     const secondTeam: Team = {
-        id: 2,
+        id: '00000000-0000-0000-0000-000000000002',
         name: 'Équipe Sud',
         description: null,
         day: TeamDay.FRIDAY,

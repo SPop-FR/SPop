@@ -61,7 +61,7 @@ export class MaraudeAdminComponent {
         }
     }
 
-    getTeamName(teamId: number): string {
+    getTeamName(teamId: string): string {
         return this.teamStore.teams().find(
             team => team.id === teamId
         )?.name ?? 'Équipe inconnue';

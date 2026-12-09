@@ -22,11 +22,11 @@ export class MaraudeMapper {
     }
 
     static toCreatePayload(dto: CreateMaraudeDto): {
-        team_id: number;
-        route_id?: number | null;
+        team_id: string;
+        route_id?: string | null;
         planned_date: string;
         brief_notes?: string | null;
-        participant_ids: number[];
+        participant_ids: string[];
     } {
         return {
             team_id: dto.teamId,

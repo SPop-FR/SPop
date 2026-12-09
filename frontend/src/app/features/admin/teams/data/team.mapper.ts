@@ -48,7 +48,7 @@ export class TeamMapper {
     }
 
     static toAssignUsersPayload(dto: AssignUsersDto): {
-        user_ids: number[];
+        user_ids: string[];
     } {
         return {
             user_ids: dto.userIds

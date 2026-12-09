@@ -1,8 +1,9 @@
 """Maraude and participant database models."""
 
 from datetime import date, datetime
+from uuid import UUID, uuid4
 
-from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, Text
+from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
 
@@ -14,12 +15,14 @@ class MaraudeParticipant(Base):
 
     __tablename__ = "sp_maraude_participant"
 
-    maraude_id: Mapped[int] = mapped_column(
+    maraude_id: Mapped[UUID] = mapped_column(
+        Uuid,
         ForeignKey("sp_maraude.id", ondelete="CASCADE"),
         primary_key=True,
     )
 
-    user_id: Mapped[int] = mapped_column(
+    user_id: Mapped[UUID] = mapped_column(
+        Uuid,
         ForeignKey("sp_user.id", ondelete="CASCADE"),
         primary_key=True,
     )
@@ -40,18 +43,21 @@ class Maraude(Base):
 
     __tablename__ = "sp_maraude"
 
-    id: Mapped[int] = mapped_column(
-        Integer,
+    id: Mapped[UUID] = mapped_column(
+        Uuid,
         primary_key=True,
+        default=uuid4,
         index=True,
     )
 
-    team_id: Mapped[int] = mapped_column(
+    team_id: Mapped[UUID] = mapped_column(
+        Uuid,
         ForeignKey("sp_team.id", ondelete="CASCADE"),
         nullable=False,
     )
 
-    route_id: Mapped[int | None] = mapped_column(
+    route_id: Mapped[UUID | None] = mapped_column(
+        Uuid,
         ForeignKey("sp_route.id"),
         nullable=True,
     )
@@ -77,7 +83,8 @@ class Maraude(Base):
         nullable=False,
     )
 
-    created_by: Mapped[int | None] = mapped_column(
+    created_by: Mapped[UUID | None] = mapped_column(
+        Uuid,
         ForeignKey("sp_user.id"),
         nullable=True,
     )
@@ -88,7 +95,8 @@ class Maraude(Base):
         nullable=True,
     )
 
-    updated_by: Mapped[int | None] = mapped_column(
+    updated_by: Mapped[UUID | None] = mapped_column(
+        Uuid,
         ForeignKey("sp_user.id"),
         nullable=True,
     )

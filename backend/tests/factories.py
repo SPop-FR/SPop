@@ -1,8 +1,9 @@
 from app.core.security import create_access_token
+from tests.conftest import UUID_1
 
 
 def admin_headers():
-    token = create_access_token(subject="1")
+    token = create_access_token(subject=UUID_1)
 
     return {"Authorization": f"Bearer {token}"}
 

@@ -1,5 +1,7 @@
 """Pydantic schemas for User models."""
 
+from uuid import UUID
+
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.core.enums import UserRole
@@ -19,7 +21,7 @@ class UserCreateAdmin(BaseModel):
 class UserResponse(BaseModel):
     """Schema for returning user data securely (password explicitly excluded)."""
 
-    id: int
+    id: UUID
     email: EmailStr
     role: UserRole
     first_name: str

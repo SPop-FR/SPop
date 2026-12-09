@@ -15,7 +15,7 @@ describe('BeneficiaryFormComponent', () => {
 
 
     const beneficiary: Beneficiary = {
-        id: 1,
+        id: '00000000-0000-0000-0000-000000000001',
         firstName: 'Jean',
         lastName: 'Dupont',
         ageRange: AgeRange.FROM_41_TO_60,
@@ -25,7 +25,7 @@ describe('BeneficiaryFormComponent', () => {
         alertFlag: AlertLevel.MEDIUM,
         status: BeneficiaryStatus.ACTIVE,
         createdAt: '2026-01-01T10:00:00Z',
-        createdBy: 1,
+        createdBy: '00000000-0000-0000-0000-000000000001',
         updatedAt: null,
         updatedBy: null
     };

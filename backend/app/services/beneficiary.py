@@ -1,6 +1,7 @@
 """Business logic for beneficiary management."""
 
 from collections.abc import Sequence
+from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -23,7 +24,7 @@ async def get_beneficiaries(
 
 
 async def get_beneficiary_by_id(
-    db: AsyncSession, beneficiary_id: int
+    db: AsyncSession, beneficiary_id: UUID
 ) -> Beneficiary | None:
     """Fetch a beneficiary by ID."""
 
@@ -37,7 +38,7 @@ async def get_beneficiary_by_id(
 async def create_beneficiary(
     db: AsyncSession,
     beneficiary_in: BeneficiaryCreate,
-    created_by: int | None = None,
+    created_by: UUID | None = None,
 ) -> Beneficiary:
     """Create a new beneficiary."""
 
@@ -64,7 +65,7 @@ async def update_beneficiary(
     db: AsyncSession,
     beneficiary: Beneficiary,
     beneficiary_in: BeneficiaryUpdate,
-    updated_by: int | None = None,
+    updated_by: UUID | None = None,
 ) -> Beneficiary:
     """Update an existing beneficiary."""
 
@@ -84,7 +85,7 @@ async def update_beneficiary(
     return beneficiary
 
 
-async def has_related_records(db: AsyncSession, beneficiary_id: int) -> bool:
+async def has_related_records(db: AsyncSession, beneficiary_id: UUID) -> bool:
     """Check whether a beneficiary has records preventing physical deletion."""
 
     encounter_result = await db.execute(

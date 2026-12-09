@@ -18,7 +18,7 @@ describe('TeamStore', () => {
     };
 
     const mondayTeam: Team = {
-        id: 1,
+        id: '00000000-0000-0000-0000-000000000001',
         name: 'Équipe Nord',
         description: 'Équipe du nord',
         day: TeamDay.MONDAY,
@@ -26,7 +26,7 @@ describe('TeamStore', () => {
     };
 
     const wednesdayTeam: Team = {
-        id: 2,
+        id: '00000000-0000-0000-0000-000000000002',
         name: 'Équipe Centre',
         description: null,
         day: TeamDay.WEDNESDAY,
@@ -34,7 +34,7 @@ describe('TeamStore', () => {
     };
 
     const fridayTeam: Team = {
-        id: 3,
+        id: '00000000-0000-0000-0000-000000000003',
         name: 'Équipe Sud',
         description: 'Équipe du sud',
         day: TeamDay.FRIDAY,
@@ -54,7 +54,7 @@ describe('TeamStore', () => {
     };
 
     const assignUsersDto: AssignUsersDto = {
-        userIds: [10, 11, 12]
+        userIds: ['00000000-0000-0000-0000-000000000010', '00000000-0000-0000-0000-000000000011', '00000000-0000-0000-0000-000000000012']
     };
 
     beforeEach(() => {
@@ -168,11 +168,11 @@ describe('TeamStore', () => {
         it('should update a team and reload teams', async () => {
             const reloadSpy = vi.spyOn(store, 'reload');
 
-            const result = await store.updateTeam(1, updateDto);
+            const result = await store.updateTeam('00000000-0000-0000-0000-000000000001', updateDto);
 
             expect(result).toBe(true);
             expect(teamService.updateTeam).toHaveBeenCalledWith(
-                1,
+                '00000000-0000-0000-0000-000000000001',
                 updateDto
             );
             expect(reloadSpy).toHaveBeenCalledTimes(1);
@@ -188,7 +188,7 @@ describe('TeamStore', () => {
                 throwError(() => error)
             );
 
-            const result = await store.updateTeam(1, updateDto);
+            const result = await store.updateTeam('00000000-0000-0000-0000-000000000001', updateDto);
 
             expect(result).toBe(false);
             expect(store.error()).toBe(
@@ -203,10 +203,10 @@ describe('TeamStore', () => {
         it('should delete a team and reload teams', async () => {
             const reloadSpy = vi.spyOn(store, 'reload');
 
-            const result = await store.deleteTeam(1);
+            const result = await store.deleteTeam('00000000-0000-0000-0000-000000000001');
 
             expect(result).toBe(true);
-            expect(teamService.deleteTeam).toHaveBeenCalledWith(1);
+            expect(teamService.deleteTeam).toHaveBeenCalledWith('00000000-0000-0000-0000-000000000001');
             expect(reloadSpy).toHaveBeenCalledTimes(1);
             expect(store.error()).toBeNull();
             expect(store.isSubmitting()).toBe(false);
@@ -220,7 +220,7 @@ describe('TeamStore', () => {
                 throwError(() => error)
             );
 
-            const result = await store.deleteTeam(1);
+            const result = await store.deleteTeam('00000000-0000-0000-0000-000000000001');
 
             expect(result).toBe(false);
             expect(store.error()).toBe(
@@ -236,13 +236,13 @@ describe('TeamStore', () => {
             const reloadSpy = vi.spyOn(store, 'reload');
 
             const result = await store.assignUsers(
-                1,
+                '00000000-0000-0000-0000-000000000001',
                 assignUsersDto
             );
 
             expect(result).toBe(true);
             expect(teamService.assignUsers).toHaveBeenCalledWith(
-                1,
+                '00000000-0000-0000-0000-000000000001',
                 assignUsersDto
             );
             expect(reloadSpy).toHaveBeenCalledTimes(1);
@@ -259,7 +259,7 @@ describe('TeamStore', () => {
             );
 
             const result = await store.assignUsers(
-                1,
+                '00000000-0000-0000-0000-000000000001',
                 assignUsersDto
             );
 
@@ -276,12 +276,12 @@ describe('TeamStore', () => {
         it('should remove a user and reload teams', async () => {
             const reloadSpy = vi.spyOn(store, 'reload');
 
-            const result = await store.removeUser(1, 10);
+            const result = await store.removeUser('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000010');
 
             expect(result).toBe(true);
             expect(teamService.removeUser).toHaveBeenCalledWith(
-                1,
-                10
+                '00000000-0000-0000-0000-000000000001',
+                '00000000-0000-0000-0000-000000000010'
             );
             expect(reloadSpy).toHaveBeenCalledTimes(1);
             expect(store.error()).toBeNull();
@@ -296,7 +296,7 @@ describe('TeamStore', () => {
                 throwError(() => error)
             );
 
-            const result = await store.removeUser(1, 10);
+            const result = await store.removeUser('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000010');
 
             expect(result).toBe(false);
             expect(store.error()).toBe(
@@ -316,7 +316,7 @@ describe('TeamStore', () => {
                 throwError(() => error)
             );
 
-            const result = await store.deleteTeam(1);
+            const result = await store.deleteTeam('00000000-0000-0000-0000-000000000001');
 
             expect(result).toBe(false);
             expect(store.error()).toBe(
@@ -333,7 +333,7 @@ describe('TeamStore', () => {
                 throwError(() => new Error('Network failure'))
             );
 
-            const result = await store.deleteTeam(1);
+            const result = await store.deleteTeam('00000000-0000-0000-0000-000000000001');
 
             expect(result).toBe(false);
             expect(store.error()).toBe(

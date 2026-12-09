@@ -24,7 +24,7 @@ describe('BeneficiaryService', () => {
     const api = `${environment.apiUrl}/beneficiaries`;
 
     const beneficiaryDto: BeneficiaryDto = {
-        id: 1,
+        id: '00000000-0000-0000-0000-000000000001',
         firstname: 'Jean',
         lastname: 'Dupont',
         age_range: AgeRange.FROM_41_TO_60,
@@ -34,13 +34,13 @@ describe('BeneficiaryService', () => {
         alert_flag: AlertLevel.MEDIUM,
         status: BeneficiaryStatus.ACTIVE,
         created_at: '2026-09-10T10:00:00Z',
-        created_by: 5,
+        created_by: '00000000-0000-0000-0000-000000000005',
         updated_at: '2026-09-10T12:00:00Z',
-        updated_by: 5
+        updated_by: '00000000-0000-0000-0000-000000000005'
     };
 
     const secondBeneficiaryDto: BeneficiaryDto = {
-        id: 2,
+        id: '00000000-0000-0000-0000-000000000002',
         firstname: 'Marie',
         lastname: 'Martin',
         age_range: AgeRange.UNKNOWN,
@@ -50,7 +50,7 @@ describe('BeneficiaryService', () => {
         alert_flag: AlertLevel.NONE,
         status: BeneficiaryStatus.ACTIVE,
         created_at: '2026-09-10T11:00:00Z',
-        created_by: 5,
+        created_by: '00000000-0000-0000-0000-000000000005',
         updated_at: null,
         updated_by: null
     };
@@ -91,7 +91,7 @@ describe('BeneficiaryService', () => {
 
             expect(result).toEqual([
                 {
-                    id: 1,
+                    id: '00000000-0000-0000-0000-000000000001',
                     firstName: 'Jean',
                     lastName: 'Dupont',
                     ageRange: AgeRange.FROM_41_TO_60,
@@ -101,12 +101,12 @@ describe('BeneficiaryService', () => {
                     alertFlag: AlertLevel.MEDIUM,
                     status: BeneficiaryStatus.ACTIVE,
                     createdAt: '2026-09-10T10:00:00Z',
-                    createdBy: 5,
+                    createdBy: '00000000-0000-0000-0000-000000000005',
                     updatedAt: '2026-09-10T12:00:00Z',
-                    updatedBy: 5
+                    updatedBy: '00000000-0000-0000-0000-000000000005'
                 },
                 {
-                    id: 2,
+                    id: '00000000-0000-0000-0000-000000000002',
                     firstName: 'Marie',
                     lastName: 'Martin',
                     ageRange: AgeRange.UNKNOWN,
@@ -116,7 +116,7 @@ describe('BeneficiaryService', () => {
                     alertFlag: AlertLevel.NONE,
                     status: BeneficiaryStatus.ACTIVE,
                     createdAt: '2026-09-10T11:00:00Z',
-                    createdBy: 5,
+                    createdBy: '00000000-0000-0000-0000-000000000005',
                     updatedAt: null,
                     updatedBy: null
                 }
@@ -130,18 +130,18 @@ describe('BeneficiaryService', () => {
                 import('../data/beneficiary.model').Beneficiary
                 | undefined;
 
-            service.getBeneficiary(1).subscribe(beneficiary => {
+            service.getBeneficiary('00000000-0000-0000-0000-000000000001').subscribe(beneficiary => {
                 result = beneficiary;
             });
 
-            const request = httpMock.expectOne(`${api}/1`);
+            const request = httpMock.expectOne(`${api}/00000000-0000-0000-0000-000000000001`);
 
             expect(request.request.method).toBe('GET');
 
             request.flush(beneficiaryDto);
 
             expect(result).toEqual({
-                id: 1,
+                id: '00000000-0000-0000-0000-000000000001',
                 firstName: 'Jean',
                 lastName: 'Dupont',
                 ageRange: AgeRange.FROM_41_TO_60,
@@ -151,9 +151,9 @@ describe('BeneficiaryService', () => {
                 alertFlag: AlertLevel.MEDIUM,
                 status: BeneficiaryStatus.ACTIVE,
                 createdAt: '2026-09-10T10:00:00Z',
-                createdBy: 5,
+                createdBy: '00000000-0000-0000-0000-000000000005',
                 updatedAt: '2026-09-10T12:00:00Z',
-                updatedBy: 5
+                updatedBy: '00000000-0000-0000-0000-000000000005'
             });
         });
     });
@@ -195,7 +195,7 @@ describe('BeneficiaryService', () => {
             request.flush(beneficiaryDto);
 
             expect(result).toEqual({
-                id: 1,
+                id: '00000000-0000-0000-0000-000000000001',
                 firstName: 'Jean',
                 lastName: 'Dupont',
                 ageRange: AgeRange.FROM_41_TO_60,
@@ -205,9 +205,9 @@ describe('BeneficiaryService', () => {
                 alertFlag: AlertLevel.MEDIUM,
                 status: BeneficiaryStatus.ACTIVE,
                 createdAt: '2026-09-10T10:00:00Z',
-                createdBy: 5,
+                createdBy: '00000000-0000-0000-0000-000000000005',
                 updatedAt: '2026-09-10T12:00:00Z',
-                updatedBy: 5
+                updatedBy: '00000000-0000-0000-0000-000000000005'
             });
         });
     });
@@ -229,11 +229,11 @@ describe('BeneficiaryService', () => {
                 import('../data/beneficiary.model').Beneficiary
                 | undefined;
 
-            service.updateBeneficiary(1, dto).subscribe(beneficiary => {
+            service.updateBeneficiary('00000000-0000-0000-0000-000000000001', dto).subscribe(beneficiary => {
                 result = beneficiary;
             });
 
-            const request = httpMock.expectOne(`${api}/1`);
+            const request = httpMock.expectOne(`${api}/00000000-0000-0000-0000-000000000001`);
 
             expect(request.request.method).toBe('PUT');
 
@@ -251,7 +251,7 @@ describe('BeneficiaryService', () => {
             request.flush(secondBeneficiaryDto);
 
             expect(result).toEqual({
-                id: 2,
+                id: '00000000-0000-0000-0000-000000000002',
                 firstName: 'Marie',
                 lastName: 'Martin',
                 ageRange: AgeRange.UNKNOWN,
@@ -261,7 +261,7 @@ describe('BeneficiaryService', () => {
                 alertFlag: AlertLevel.NONE,
                 status: BeneficiaryStatus.ACTIVE,
                 createdAt: '2026-09-10T11:00:00Z',
-                createdBy: 5,
+                createdBy: '00000000-0000-0000-0000-000000000005',
                 updatedAt: null,
                 updatedBy: null
             });
@@ -272,11 +272,11 @@ describe('BeneficiaryService', () => {
         it('should delete a beneficiary', () => {
             let result: void | null = null;
 
-            service.deleteBeneficiary(1).subscribe(value => {
+            service.deleteBeneficiary('00000000-0000-0000-0000-000000000001').subscribe(value => {
                 result = value;
             });
 
-            const request = httpMock.expectOne(`${api}/1`);
+            const request = httpMock.expectOne(`${api}/00000000-0000-0000-0000-000000000001`);
 
             expect(request.request.method).toBe('DELETE');
 

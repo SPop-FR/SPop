@@ -8,7 +8,7 @@ describe('TeamFormComponent', () => {
     let fixture: ComponentFixture<TeamFormComponent>;
 
     const team: Team = {
-        id: 1,
+        id: '00000000-0000-0000-0000-000000000001',
         name: 'Équipe Nord',
         description: 'Équipe de maraude du nord',
         day: TeamDay.MONDAY,

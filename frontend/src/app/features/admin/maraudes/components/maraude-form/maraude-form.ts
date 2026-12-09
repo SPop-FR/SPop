@@ -40,7 +40,7 @@ export class MaraudeFormComponent {
 
     readonly submitMaraude = output<MaraudeFormSubmit>();
 
-    readonly selectedTeam = signal<number | null | undefined>(null);
+    readonly selectedTeam = signal<string | null | undefined>(null);
     readonly selectedUsers = signal<User[]>([]);
 
     readonly availableUsers = computed(() => this.userStore.users());

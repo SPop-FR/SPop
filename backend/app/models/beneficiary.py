@@ -1,5 +1,7 @@
 """Beneficiary and social evaluation database models."""
 
+from uuid import uuid4
+
 from sqlalchemy import (
     Boolean,
     Column,
@@ -9,6 +11,7 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
+    Uuid,
 )
 from sqlalchemy.sql import func
 
@@ -21,7 +24,7 @@ class Beneficiary(Base):
 
     __tablename__ = "sp_beneficiary"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Uuid, primary_key=True, default=uuid4, index=True)
     firstname = Column(String, nullable=False)
     lastname = Column(String, nullable=False)
     age_range = Column(
@@ -73,9 +76,9 @@ class Beneficiary(Base):
     created_at = Column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
-    created_by = Column(Integer, ForeignKey("sp_user.id"), nullable=True)
+    created_by = Column(Uuid, ForeignKey("sp_user.id"), nullable=True)
     updated_at = Column(DateTime(timezone=True), onupdate=func.now(), nullable=True)
-    updated_by = Column(Integer, ForeignKey("sp_user.id"), nullable=True)
+    updated_by = Column(Uuid, ForeignKey("sp_user.id"), nullable=True)
 
 
 class EvaluationCriterion(Base):
@@ -83,7 +86,7 @@ class EvaluationCriterion(Base):
 
     __tablename__ = "sp_evaluation_criterion"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Uuid, primary_key=True, default=uuid4, index=True)
     name = Column(String, nullable=False)
     field_type = Column(String, nullable=False)
     options = Column(Text, nullable=True)
@@ -96,16 +99,16 @@ class Evaluation(Base):
 
     __tablename__ = "sp_evaluation"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Uuid, primary_key=True, default=uuid4, index=True)
     beneficiary_id = Column(
-        Integer, ForeignKey("sp_beneficiary.id", ondelete="CASCADE"), nullable=False
+        Uuid, ForeignKey("sp_beneficiary.id", ondelete="CASCADE"), nullable=False
     )
     permanent_team_notes = Column(Text, nullable=True)
 
     created_at = Column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
-    created_by = Column(Integer, ForeignKey("sp_user.id"), nullable=True)
+    created_by = Column(Uuid, ForeignKey("sp_user.id"), nullable=True)
 
 
 class EvaluationAnswer(Base):
@@ -114,10 +117,10 @@ class EvaluationAnswer(Base):
     __tablename__ = "sp_evaluation_answer"
 
     evaluation_id = Column(
-        Integer, ForeignKey("sp_evaluation.id", ondelete="CASCADE"), primary_key=True
+        Uuid, ForeignKey("sp_evaluation.id", ondelete="CASCADE"), primary_key=True
     )
     criterion_id = Column(
-        Integer,
+        Uuid,
         ForeignKey("sp_evaluation_criterion.id", ondelete="CASCADE"),
         primary_key=True,
     )

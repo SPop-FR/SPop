@@ -1,6 +1,8 @@
 """API routes for team management."""
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -33,7 +35,7 @@ async def read_teams(
 
 @router.get("/{team_id}", response_model=TeamResponse)
 async def read_team(
-    team_id: int = Path(..., gt=0),
+    team_id: UUID,
     db: AsyncSession = Depends(get_db),
     current_user=Depends(require_permissions([Permission.READ_TEAMS])),
 ):
@@ -79,7 +81,7 @@ async def create_team(
 @router.put("/{team_id}", response_model=TeamResponse)
 async def update_team(
     team_in: TeamUpdate,
-    team_id: int = Path(..., gt=0),
+    team_id: UUID,
     db: AsyncSession = Depends(get_db),
     current_user=Depends(require_permissions([Permission.MANAGE_TEAMS])),
 ):
@@ -107,7 +109,7 @@ async def update_team(
 
 @router.delete("/{team_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_team(
-    team_id: int = Path(..., gt=0),
+    team_id: UUID,
     db: AsyncSession = Depends(get_db),
     current_user=Depends(require_permissions([Permission.MANAGE_TEAMS])),
 ):
@@ -127,7 +129,7 @@ async def delete_team(
 @router.post("/{team_id}/users/bulk", status_code=status.HTTP_200_OK)
 async def assign_users_to_team(
     users_assign: UsersAssign,
-    team_id: int = Path(..., gt=0),
+    team_id: UUID,
     db: AsyncSession = Depends(get_db),
     current_user=Depends(require_permissions([Permission.MANAGE_TEAMS])),
 ):
@@ -173,8 +175,8 @@ async def assign_users_to_team(
 
 @router.delete("/{team_id}/users/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def remove_user_from_team(
-    team_id: int = Path(..., gt=0),
-    user_id: int = Path(..., gt=0),
+    team_id: UUID,
+    user_id: UUID,
     db: AsyncSession = Depends(get_db),
     current_user=Depends(require_permissions([Permission.MANAGE_TEAMS])),
 ):

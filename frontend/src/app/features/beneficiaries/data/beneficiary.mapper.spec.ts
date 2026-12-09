@@ -12,7 +12,7 @@ import { BeneficiaryMapper } from './beneficiary.mapper';
 describe('BeneficiaryMapper', () => {
     it('should map a BeneficiaryDto to a Beneficiary domain object', () => {
         const dto: BeneficiaryDto = {
-            id: 1,
+            id: '00000000-0000-0000-0000-000000000001',
             firstname: 'Jean',
             lastname: 'Dupont',
             age_range: AgeRange.FROM_41_TO_60,
@@ -22,13 +22,13 @@ describe('BeneficiaryMapper', () => {
             alert_flag: AlertLevel.MEDIUM,
             status: BeneficiaryStatus.ACTIVE,
             created_at: '2026-09-10T10:00:00Z',
-            created_by: 5,
+            created_by: '00000000-0000-0000-0000-000000000005',
             updated_at: '2026-09-10T12:00:00Z',
-            updated_by: 5
+            updated_by: '00000000-0000-0000-0000-000000000005'
         };
 
         expect(BeneficiaryMapper.toDomain(dto)).toEqual({
-            id: 1,
+            id: '00000000-0000-0000-0000-000000000001',
             firstName: 'Jean',
             lastName: 'Dupont',
             ageRange: AgeRange.FROM_41_TO_60,
@@ -38,15 +38,15 @@ describe('BeneficiaryMapper', () => {
             alertFlag: AlertLevel.MEDIUM,
             status: BeneficiaryStatus.ACTIVE,
             createdAt: '2026-09-10T10:00:00Z',
-            createdBy: 5,
+            createdBy: '00000000-0000-0000-0000-000000000005',
             updatedAt: '2026-09-10T12:00:00Z',
-            updatedBy: 5
+            updatedBy: '00000000-0000-0000-0000-000000000005'
         });
     });
 
     it('should preserve unknown age range and gender', () => {
         const dto: BeneficiaryDto = {
-            id: 2,
+            id: '00000000-0000-0000-0000-000000000002',
             firstname: 'Marie',
             lastname: 'Martin',
             age_range: AgeRange.UNKNOWN,
@@ -62,7 +62,7 @@ describe('BeneficiaryMapper', () => {
         };
 
         expect(BeneficiaryMapper.toDomain(dto)).toEqual({
-            id: 2,
+            id: '00000000-0000-0000-0000-000000000002',
             firstName: 'Marie',
             lastName: 'Martin',
             ageRange: AgeRange.UNKNOWN,

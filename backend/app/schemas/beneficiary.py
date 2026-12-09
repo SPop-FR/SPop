@@ -1,6 +1,7 @@
 """Pydantic schemas for Beneficiary models."""
 
 from datetime import datetime
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -35,7 +36,7 @@ class BeneficiaryUpdate(BaseModel):
 class BeneficiaryResponse(BaseModel):
     """Schema for returning beneficiary data."""
 
-    id: int
+    id: UUID
     firstname: str
     lastname: str
     age_range: AgeRange
@@ -45,8 +46,8 @@ class BeneficiaryResponse(BaseModel):
     alert_flag: AlertLevel
     status: BeneficiaryStatus
     created_at: datetime
-    created_by: int | None
+    created_by: UUID | None
     updated_at: datetime | None
-    updated_by: int | None
+    updated_by: UUID | None
 
     model_config = ConfigDict(from_attributes=True)

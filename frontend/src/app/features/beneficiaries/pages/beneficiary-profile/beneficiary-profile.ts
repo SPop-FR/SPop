@@ -79,11 +79,12 @@ export class BeneficiaryProfileComponent {
         this.genderLabels[gender] ?? 'Non renseigné';
 
     constructor() {
-        const id = Number(
-            this.route.snapshot.paramMap.get('id')
-        );
+        const id = this.route.snapshot.paramMap.get('id');
 
-        if (!Number.isInteger(id) || id <= 0) {
+        if (
+            id === null ||
+            !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
+        ) {
             return;
         }
 

@@ -1,6 +1,8 @@
 """Route and RouteStep database models."""
 
-from sqlalchemy import Boolean, Column, ForeignKey, Integer, String
+from uuid import uuid4
+
+from sqlalchemy import Boolean, Column, ForeignKey, Integer, String, Uuid
 from sqlalchemy.orm import relationship
 
 from app.db.database import Base
@@ -11,7 +13,7 @@ class Route(Base):
 
     __tablename__ = "sp_route"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Uuid, primary_key=True, default=uuid4, index=True)
     name = Column(String, nullable=False)
     is_active = Column(Boolean, nullable=False, default=True)
 
@@ -26,9 +28,9 @@ class RouteStep(Base):
 
     __tablename__ = "sp_route_step"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Uuid, primary_key=True, default=uuid4, index=True)
     route_id = Column(
-        Integer, ForeignKey("sp_route.id", ondelete="CASCADE"), nullable=False
+        Uuid, ForeignKey("sp_route.id", ondelete="CASCADE"), nullable=False
     )
     name = Column(String, nullable=False)
     order_index = Column(Integer, nullable=False)
