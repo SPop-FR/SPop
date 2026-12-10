@@ -22,15 +22,13 @@ class User(Base):
     email: Mapped[str] = mapped_column(String, unique=True, index=True)
     first_name: Mapped[str] = mapped_column(String)
     last_name: Mapped[str] = mapped_column(String)
+    role: Mapped[str] = mapped_column(String, default=UserRole.VOLUNTEER.value)
 
     # Optional[] et nullable=True pour autoriser les valeurs nulles
     picture_path: Mapped[str | None] = mapped_column(String, nullable=True)
     has_driving_license: Mapped[bool] = mapped_column(default=False)
 
     is_active: Mapped[bool] = mapped_column(default=True)
-
-    # Remplacement de is_admin par le système de rôles PBAC
-    role: Mapped[str] = mapped_column(String, default=UserRole.VOLUNTEER.value)
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()

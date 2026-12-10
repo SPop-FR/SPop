@@ -1,10 +1,11 @@
 """Pydantic schemas for User models."""
 
+from datetime import datetime
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
-from app.core.enums import UserRole
+from app.core.enums import Permission, UserRole
 
 
 class UserCreateAdmin(BaseModel):
@@ -12,7 +13,7 @@ class UserCreateAdmin(BaseModel):
 
     id: UUID
     email: EmailStr
-    role: UserRole = Field(default=UserRole.VOLUNTEER)
+    role: UserRole
     first_name: str = Field(min_length=2, max_length=50)
     last_name: str = Field(min_length=2, max_length=50)
     has_driving_license: bool = False
@@ -20,6 +21,9 @@ class UserCreateAdmin(BaseModel):
 
 class UserResponse(BaseModel):
     """Schema for returning user data securely."""
+
+    # Indicate that this model can be populated from ORM objects
+    model_config = ConfigDict(from_attributes=True)
 
     id: UUID
     email: EmailStr
@@ -29,8 +33,12 @@ class UserResponse(BaseModel):
     is_active: bool
     has_driving_license: bool
     picture_path: str | None = None
-    # Indicate that this model can be populated from ORM objects
-    model_config = ConfigDict(from_attributes=True)
+    created_at: datetime | None = None
+
+
+class CurrentUserResponse(UserResponse):
+    """Schema for returning the current authenticated user's data."""
+    permissions: list[Permission]
 
 
 class UserUpdate(BaseModel):

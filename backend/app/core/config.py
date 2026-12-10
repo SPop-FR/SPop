@@ -1,6 +1,6 @@
 """Configure environment variables for the application."""
 
-from pydantic import PostgresDsn
+from pydantic import PostgresDsn, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -13,11 +13,15 @@ class Settings(BaseSettings):
     # Database configuration (PostgreSQL)
     DATABASE_URL: PostgresDsn
 
-    # JWT and Security settings
+    # Keycloak settings
     KEYCLOAK_URL: str = "http://localhost:8080"
-    REALM: str = "spop"
-    AUDIENCE: str = "spop"
-    JWT_ALGORITHMS: list[str] = ["RS256"]
+    KEYCLOAK_REALM: str = "spop"
+    KEYCLOAK_AUDIENCE: str = "spop"
+    KEYCLOAK_CLIENT_ID: str = "spop"
+    KEYCLOAK_CLIENT_UUID: str
+    KEYCLOAK_ADMIN_CLIENT_ID: str
+    KEYCLOAK_ADMIN_CLIENT_SECRET: SecretStr
+    KEYCLOAK_JWT_ALGORITHMS: list[str] = ["RS256"]
 
     # Ignore extra environment variables not defined in this class
     model_config = SettingsConfigDict(

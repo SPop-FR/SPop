@@ -9,6 +9,7 @@ import Keycloak from 'keycloak-js';
 
 import { AuthService } from './auth.service';
 import { environment } from '../../../environments/environment';
+import { Permission } from '../models/permission.model';
 import { User, UserDto, UserRole } from '../models/user.model';
 
 describe('AuthService', () => {
@@ -28,7 +29,8 @@ describe('AuthService', () => {
         last_name: 'Dupont',
         is_active: true,
         has_driving_license: true,
-        picture_path: null
+        picture_path: null,
+        permissions: Object.values(Permission)
     };
 
     const user: User = {
@@ -39,7 +41,8 @@ describe('AuthService', () => {
         lastName: 'Dupont',
         isActive: true,
         hasDrivingLicense: true,
-        picturePath: null
+        picturePath: null,
+        permissions: Object.values(Permission)
     };
 
     beforeEach(() => {

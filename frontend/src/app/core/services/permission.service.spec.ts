@@ -41,15 +41,28 @@ describe('PermissionService', () => {
     });
 
     it('should grant all permissions to an admin', () => {
-        currentUser = createUser(UserRole.ADMIN);
+        currentUser = createUser(UserRole.ADMIN, Object.values(Permission));
 
         for (const permission of Object.values(Permission)) {
             expect(service.has(permission)).toBe(true);
         }
     });
 
+    it('should not infer permissions from the mirrored role', () => {
+        currentUser = createUser(UserRole.ADMIN, []);
+
+        expect(service.has(Permission.UPDATE_USER)).toBe(false);
+    });
+
     it('should grant only the expected permissions to a manager', () => {
-        currentUser = createUser(UserRole.MANAGER);
+        currentUser = createUser(UserRole.MANAGER, [
+            Permission.READ_USERS,
+            Permission.READ_TEAMS,
+            Permission.READ_MARAUDES,
+            Permission.MANAGE_MARAUDES,
+            Permission.READ_BENEFICIARIES,
+            Permission.MANAGE_BENEFICIARIES
+        ]);
 
         expect(service.has(Permission.READ_USERS)).toBe(true);
         expect(service.has(Permission.READ_TEAMS)).toBe(true);
@@ -65,7 +78,10 @@ describe('PermissionService', () => {
     });
 
     it('should grant only the expected permissions to a volunteer', () => {
-        currentUser = createUser(UserRole.VOLUNTEER);
+        currentUser = createUser(UserRole.VOLUNTEER, [
+            Permission.READ_MARAUDES,
+            Permission.READ_BENEFICIARIES
+        ]);
 
         expect(service.has(Permission.READ_MARAUDES)).toBe(true);
         expect(service.has(Permission.READ_BENEFICIARIES)).toBe(true);
@@ -77,19 +93,21 @@ describe('PermissionService', () => {
     });
 
     it('should return admin users as the default route for an admin', () => {
-        currentUser = createUser(UserRole.ADMIN);
+        currentUser = createUser(UserRole.ADMIN, [Permission.READ_USERS]);
 
         expect(service.getDefaultRoute()).toBe('/admin/users');
     });
 
     it('should return admin users as the default route for a manager', () => {
-        currentUser = createUser(UserRole.MANAGER);
+        currentUser = createUser(UserRole.MANAGER, [Permission.READ_USERS]);
 
         expect(service.getDefaultRoute()).toBe('/admin/users');
     });
 
     it('should return beneficiaries as the default route for a volunteer', () => {
-        currentUser = createUser(UserRole.VOLUNTEER);
+        currentUser = createUser(UserRole.VOLUNTEER, [
+            Permission.READ_BENEFICIARIES
+        ]);
 
         expect(service.getDefaultRoute()).toBe('/beneficiaries');
     });
@@ -100,7 +118,7 @@ describe('PermissionService', () => {
     });
 });
 
-function createUser(role: UserRole): User {
+function createUser(role: UserRole, permissions: Permission[]): User {
     return {
         id: '00000000-0000-0000-0000-000000000001',
         email: 'user@spop.fr',
@@ -109,6 +127,7 @@ function createUser(role: UserRole): User {
         lastName: 'Dupont',
         isActive: true,
         hasDrivingLicense: false,
-        picturePath: null
+        picturePath: null,
+        permissions
     };
 }

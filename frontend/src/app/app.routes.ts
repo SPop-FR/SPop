@@ -7,13 +7,6 @@ import { Permission } from './core/models/permission.model';
 
 export const routes: Routes = [
     {
-        path: 'login',
-        loadComponent: () =>
-            import('./features/auth/login/login.component')
-                .then(m => m.LoginComponent)
-    },
-
-    {
         path: '',
         canActivate: [authGuard],
         loadComponent: () =>

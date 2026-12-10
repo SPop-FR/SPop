@@ -14,20 +14,7 @@ const isAccessAllowed = async (
   authData: AuthGuardData,
 ): Promise<boolean | UrlTree> => {
   const authService = inject(AuthService);
-  const { authenticated, grantedRoles } = authData;
-
-  // TODO: Implement roles from keycloak
-  // const requiredRole = route.data['role'];
-  // if (!requiredRole) {
-  //   return false;
-  // }
-
-  // const hasRequiredRole = (role: string): boolean =>
-  //   Object.values(grantedRoles.resourceRoles).some((roles) => roles.includes(role));
-
-  // if (authenticated && hasRequiredRole(requiredRole)) {
-  //   return true;
-  // }
+  const { authenticated } = authData;
   if (authenticated) {
     return true;
   }

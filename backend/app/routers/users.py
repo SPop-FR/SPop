@@ -3,18 +3,21 @@
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import get_current_user
-from app.core.security import Permission, require_permissions
+from app.core.enums import Permission
+from app.core.security import require_permissions
 from app.db.database import get_db
-from app.schemas.user import UserResponse, UserUpdate
+from app.schemas.user import CurrentUserResponse, UserResponse, UserUpdate
+from app.services import keycloak_admin
 from app.services import user as user_service
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
 
-@router.get("/me", response_model=UserResponse)
+@router.get("/me", response_model=CurrentUserResponse)
 async def read_current_user(
     current_user=Depends(get_current_user),
 ):
@@ -55,11 +58,39 @@ async def update_user(
             detail="Cet email est déjà utilisé.",
         )
 
-    return await user_service.update_user(
-        db=db,
-        user=user,
-        user_in=user_in,
-    )
+    previous_roles = None
+    if user.role != user_in.role.value:
+        try:
+            previous_roles = await keycloak_admin.replace_user_role(
+                user_id=user.id,
+                role=user_in.role,
+            )
+        except keycloak_admin.KeycloakAdminError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail="Could not update the user's Keycloak role.",
+            ) from exc
+
+    try:
+        return await user_service.update_user(
+            db=db,
+            user=user,
+            user_in=user_in,
+        )
+    except SQLAlchemyError:
+        await db.rollback()
+        if previous_roles is not None:
+            try:
+                await keycloak_admin.restore_user_roles(user.id, previous_roles)
+            except keycloak_admin.KeycloakAdminError as rollback_error:
+                raise HTTPException(
+                    status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                    detail=(
+                        "The local user update failed and the Keycloak role could "
+                        "not be restored; manual reconciliation is required."
+                    ),
+                ) from rollback_error
+        raise
 
 
 @router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)

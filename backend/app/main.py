@@ -10,6 +10,7 @@ app = FastAPI(
     title=settings.PROJECT_NAME,
     description="API Back-end for the Secours Populaire project",
     version="1.0.0",
+    swagger_ui_init_oauth={"usePkceWithAuthorizationCodeGrant": True},
 )
 
 app.include_router(users.router, prefix="/api")

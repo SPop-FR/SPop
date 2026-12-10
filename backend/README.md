@@ -24,6 +24,18 @@ uv add fastapi uvicorn pydantic sqlalchemy psycopg2-binary
 ## Lancer le serveur de développement
 uvicorn app.main:app --reload
 
+## Keycloak role management
+The `spop` client must provide one application role per user: `role:admin`,
+`role:manager`, or `role:volunteer`. Assign the matching permission roles as
+composites so access tokens include the permissions used by the API.
+
+Configure a separate confidential client with service accounts enabled for the
+backend. Grant its service account the Keycloak `realm-management` permissions
+`query-users`, `manage-users`, `query-clients`, and `view-clients`, then set
+`KEYCLOAK_ADMIN_CLIENT_ID` and `KEYCLOAK_ADMIN_CLIENT_SECRET` in `.env`.
+`KEYCLOAK_CLIENT_ID` selects the client in JWT claims, and
+`KEYCLOAK_CLIENT_UUID` is its internal Keycloak UUID for role-mapping requests.
+
 ## Install libraries to dev
 uv add --dev httpx2
 

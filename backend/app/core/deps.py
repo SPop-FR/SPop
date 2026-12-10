@@ -11,11 +11,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.db.database import get_db
-from app.models.user import User
-from app.schemas.user import UserCreateAdmin
+from app.schemas.user import CurrentUserResponse, UserCreateAdmin, UserResponse
+from app.services import keycloak_admin
 from app.services import user as user_service
 
-ISSUER = f"{settings.KEYCLOAK_URL}/realms/{settings.REALM}"
+ISSUER = f"{settings.KEYCLOAK_URL}/realms/{settings.KEYCLOAK_REALM}"
 JWKS_URL = f"{ISSUER}/protocol/openid-connect/certs"
 
 jwks_client = PyJWKClient(JWKS_URL)
@@ -28,7 +28,7 @@ oauth2_scheme = OAuth2AuthorizationCodeBearer(
 async def get_current_user(
     token: Annotated[str, Depends(oauth2_scheme)],
     db: Annotated[AsyncSession, Depends(get_db)],
-) -> User:
+) -> CurrentUserResponse:
     """
     Validate the JWT token and return the current user asynchronously.
     Enforces strict security checks (expiration, signature, user status).
@@ -44,8 +44,8 @@ async def get_current_user(
         payload = jwt.decode(
             token,
             signing_key.key,
-            algorithms=settings.JWT_ALGORITHMS,
-            audience=settings.AUDIENCE,
+            algorithms=settings.KEYCLOAK_JWT_ALGORITHMS,
+            audience=settings.KEYCLOAK_AUDIENCE,
             issuer=ISSUER,
         )
         user_id_str: str | None = payload.get("sub")
@@ -56,6 +56,7 @@ async def get_current_user(
     except (jwt.InvalidTokenError, ValueError) as exc:
         raise credentials_exception from exc
 
+    role, permissions = keycloak_admin.extract_role_and_permissions(payload)
     # Appel asynchrone du service
     user = await user_service.get_user_by_id(db, user_id=user_id)
     if user is None:
@@ -63,9 +64,10 @@ async def get_current_user(
             db=db,
             user_in=UserCreateAdmin(
                 id=user_id,
-                email=payload.get("email"),
-                first_name=payload.get("given_name"),
-                last_name=payload.get("family_name"),
+                email=str(payload.get("email")),
+                role=role,
+                first_name=str(payload.get("given_name")),
+                last_name=str(payload.get("family_name")),
             ),
         )
     elif not user.is_active:
@@ -74,4 +76,7 @@ async def get_current_user(
             detail="The user account has been disabled",
         )
 
-    return user
+    profile = UserResponse.model_validate(user)
+    return CurrentUserResponse.model_validate(
+        {**profile.model_dump(), "permissions": permissions}
+    )

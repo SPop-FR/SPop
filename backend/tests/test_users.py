@@ -1,5 +1,8 @@
+from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
+from app.core.enums import UserRole
+from app.services import keycloak_admin
 from app.services import user as user_service
 from tests.conftest import UUID_1, UUID_2, UUID_3, UUID_999, client
 from tests.factories import admin_headers
@@ -128,6 +131,227 @@ def test_delete_user_not_found(mocker):
     assert response.status_code == 404
 
 
+def test_update_user_changes_keycloak_role_before_local_mirror(mocker):
+    user = SimpleNamespace(
+        id=UUID_1,
+        email="user@example.com",
+        role="volunteer",
+        first_name="User",
+        last_name="Example",
+        is_active=True,
+        has_driving_license=False,
+        picture_path=None,
+        created_at=None,
+        teams=[],
+    )
+    updated_user = SimpleNamespace(
+        **{
+            **user.__dict__,
+            "role": "manager",
+            "email": "updated@example.com",
+            "first_name": "Updated",
+        }
+    )
+    mocker.patch.object(
+        user_service,
+        "get_user_by_id",
+        new=AsyncMock(return_value=user),
+    )
+    mocker.patch.object(
+        user_service,
+        "get_user_by_email",
+        new=AsyncMock(return_value=None),
+    )
+    replace_role = mocker.patch.object(
+        keycloak_admin,
+        "replace_user_role",
+        new=AsyncMock(return_value=[{"id": "volunteer", "name": "role:volunteer"}]),
+    )
+    update_user = mocker.patch.object(
+        user_service,
+        "update_user",
+        new=AsyncMock(return_value=updated_user),
+    )
+
+    response = client.put(
+        f"/api/users/{UUID_1}",
+        json={
+            "email": "updated@example.com",
+            "first_name": "Updated",
+            "last_name": "Example",
+            "role": "manager",
+            "is_active": True,
+            "has_driving_license": False,
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json()["role"] == "manager"
+    replace_role.assert_awaited_once_with(
+        user_id=user.id,
+        role=UserRole.MANAGER,
+    )
+    update_user.assert_awaited_once()
+
+
+def test_update_user_does_not_change_local_role_when_keycloak_fails(mocker):
+    user = SimpleNamespace(
+        id=UUID_1,
+        email="user@example.com",
+        role="volunteer",
+        first_name="User",
+        last_name="Example",
+        is_active=True,
+        has_driving_license=False,
+        picture_path=None,
+        created_at=None,
+        teams=[],
+    )
+    mocker.patch.object(
+        user_service,
+        "get_user_by_id",
+        new=AsyncMock(return_value=user),
+    )
+    mocker.patch.object(
+        user_service,
+        "get_user_by_email",
+        new=AsyncMock(return_value=None),
+    )
+    mocker.patch.object(
+        keycloak_admin,
+        "replace_user_role",
+        new=AsyncMock(
+            side_effect=keycloak_admin.KeycloakAdminError(
+                "Could not resolve internal role_name role:manager"
+            )
+        ),
+    )
+    update_user = mocker.patch.object(
+        user_service,
+        "update_user",
+        new=AsyncMock(),
+    )
+
+    response = client.put(
+        f"/api/users/{UUID_1}",
+        json={
+            "email": "updated@example.com",
+            "first_name": "Updated",
+            "last_name": "Example",
+            "role": "manager",
+            "is_active": True,
+            "has_driving_license": False,
+        },
+    )
+
+    assert response.status_code == 502
+    assert "KEYCLOAK_CLIENT_UUID" not in response.text
+    assert "role_name" not in response.text
+    assert "role:manager" not in response.text
+    assert response.json() == {"detail": "Could not update the user's Keycloak role."}
+    update_user.assert_not_awaited()
+
+
+def test_update_user_does_not_expose_keycloak_configuration_error(mocker):
+    user = SimpleNamespace(
+        id=UUID_1,
+        email="user@example.com",
+        role="volunteer",
+        first_name="User",
+        last_name="Example",
+        is_active=True,
+        has_driving_license=False,
+        picture_path=None,
+        created_at=None,
+        teams=[],
+    )
+    mocker.patch.object(
+        user_service,
+        "get_user_by_id",
+        new=AsyncMock(return_value=user),
+    )
+    mocker.patch.object(
+        user_service,
+        "get_user_by_email",
+        new=AsyncMock(return_value=None),
+    )
+    mocker.patch.object(
+        keycloak_admin,
+        "replace_user_role",
+        new=AsyncMock(
+            side_effect=keycloak_admin.KeycloakAdminNotConfigured(
+                "KEYCLOAK_CLIENT_UUID is not configured"
+            )
+        ),
+    )
+
+    response = client.put(
+        f"/api/users/{UUID_1}",
+        json={
+            "email": "updated@example.com",
+            "first_name": "Updated",
+            "last_name": "Example",
+            "role": "manager",
+            "is_active": True,
+            "has_driving_license": False,
+        },
+    )
+
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Keycloak admin client is not configured."}
+    assert "KEYCLOAK_CLIENT_UUID" not in response.text
+
+
+def test_update_user_skips_keycloak_when_role_is_unchanged(mocker):
+    user = SimpleNamespace(
+        id=UUID_1,
+        email="user@example.com",
+        role="volunteer",
+        first_name="User",
+        last_name="Example",
+        is_active=True,
+        has_driving_license=False,
+        picture_path=None,
+        created_at=None,
+        teams=[],
+    )
+    mocker.patch.object(
+        user_service,
+        "get_user_by_id",
+        new=AsyncMock(return_value=user),
+    )
+    mocker.patch.object(
+        user_service,
+        "get_user_by_email",
+        new=AsyncMock(return_value=None),
+    )
+    replace_role = mocker.patch.object(
+        keycloak_admin,
+        "replace_user_role",
+        new=AsyncMock(),
+    )
+    mocker.patch.object(
+        user_service,
+        "update_user",
+        new=AsyncMock(return_value=user),
+    )
+
+    response = client.put(
+        f"/api/users/{UUID_1}",
+        json={
+            "email": "user@example.com",
+            "first_name": "User",
+            "last_name": "Example",
+            "role": "volunteer",
+            "is_active": True,
+            "has_driving_license": False,
+        },
+    )
+
+    assert response.status_code == 200
+    replace_role.assert_not_awaited()
+
+
 def test_manager_can_read_users(mocker, set_current_user):
     """A manager can read users."""
 
@@ -145,10 +369,15 @@ def test_manager_can_read_users(mocker, set_current_user):
     assert response.json() == []
 
 
-def test_manager_cannot_update_user(set_current_user):
+def test_manager_cannot_update_user(mocker, set_current_user):
     """A manager cannot update users."""
 
     set_current_user("manager")
+    replace_role = mocker.patch.object(
+        keycloak_admin,
+        "replace_user_role",
+        new=AsyncMock(),
+    )
 
     response = client.put(
         f"/api/users/{UUID_1}",
@@ -163,6 +392,8 @@ def test_manager_cannot_update_user(set_current_user):
     )
 
     assert response.status_code == 403
+    assert "KEYCLOAK_CLIENT_UUID" not in response.text
+    replace_role.assert_not_awaited()
 
 
 def test_manager_cannot_delete_user(set_current_user):

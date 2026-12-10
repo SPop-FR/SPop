@@ -1,3 +1,5 @@
+import { Permission } from './permission.model';
+
 export enum UserRole {
     ADMIN = 'admin',
     MANAGER = 'manager',
@@ -13,6 +15,7 @@ export interface UserDto {
     is_active: boolean;
     has_driving_license: boolean;
     picture_path: string | null;
+    permissions: Permission[];
 }
 
 export interface User {
@@ -24,4 +27,5 @@ export interface User {
     isActive: boolean;
     hasDrivingLicense: boolean;
     picturePath: string | null;
+    permissions: Permission[];
 }

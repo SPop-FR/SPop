@@ -4,7 +4,7 @@ from enum import StrEnum
 
 
 class UserRole(StrEnum):
-    """Enum for user roles, used for access control in the application."""
+    """Application roles mirrored from Keycloak."""
 
     ADMIN = "admin"
     MANAGER = "manager"
