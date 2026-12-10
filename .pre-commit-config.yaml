@@ -1,0 +1,34 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.16.3
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: check-merge-conflict
+
+  - repo: https://github.com/pre-commit/mirrors-prettier
+    rev: v3.8.1
+    hooks:
+      - id: prettier
+        types_or: [typescript, json, yaml, markdown, css, scss]
+        args: [--write]
+        additional_dependencies: [prettier@3.8.1]
+
+  - repo: local
+    hooks:
+      - id: map-links
+        name: Validate ICM Map Links
+        entry: python -I map/_tools/links.py .
+        language: system
+        pass_filenames: false
+        always_run: true

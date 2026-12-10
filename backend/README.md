@@ -5,15 +5,8 @@ Backend : Python 3.13, FastAPI, PostgreSQL 18, gestionnaire de paquets uv.
 
 API Backend pour l'application de maraude SPop (FastAPI / PostgreSQL).
 
-## Créer l'environnement virtuel et installer les dépendances
-### 1. Créer et activer le .venv avec Python 3.13
-py -3.13 -m venv .venv
-.venv\Scripts\activate
-
-### 2. Se placer dans le dossier API et installer uv + les dépendances
-cd SPop-api
-pip install uv
-uv pip install -r pyproject.toml
+## Installer les dépendances
+uv sync --group dev
 
 ## Base de données & Migrations (PostgreSQL)
 alembic upgrade head
