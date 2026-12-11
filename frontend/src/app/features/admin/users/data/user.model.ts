@@ -1,8 +1,4 @@
-export enum UserRole {
-    ADMIN = 'admin',
-    MANAGER = 'manager',
-    VOLUNTEER = 'volunteer'
-}
+export type UserRole = string;
 
 export interface UserDto {
     id: string;

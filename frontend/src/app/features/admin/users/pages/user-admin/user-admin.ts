@@ -8,7 +8,7 @@ import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { BrnDialog } from '@spartan-ng/brain/dialog';
 import { UserStore } from '../../data/user.store';
-import { User, UserRole } from '../../data/user.model';
+import { User } from '../../data/user.model';
 import { UserFormComponent, UserFormSubmit } from '../../components/user-form/user-form';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { toast } from '@spartan-ng/brain/sonner';
@@ -45,7 +45,6 @@ export class UserAdminComponent {
   readonly store = inject(UserStore);
   readonly selectedUser = signal<User | null>(null);
   readonly userToDelete = signal<User | null>(null);
-  readonly UserRole = UserRole;
 
   openEdit(user: User): void {
     this.selectedUser.set(user);

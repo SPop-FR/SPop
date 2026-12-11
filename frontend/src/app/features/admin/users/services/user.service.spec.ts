@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideHttpClient } from '@angular/common/http';
 
 import { UserService } from './user.service';
-import { CreateUserDto, UpdateUserDto, UserRole } from '../data/user.model';
+import { CreateUserDto, UpdateUserDto } from '../data/user.model';
 import { environment } from '../../../../../environments/environment';
 
 describe('UserService', () => {
@@ -34,7 +34,7 @@ describe('UserService', () => {
             {
                 id: '00000000-0000-0000-0000-000000000001',
                 email: 'jean@example.com',
-                role: UserRole.VOLUNTEER,
+                role: 'volunteer',
                 first_name: 'Jean',
                 last_name: 'Dupont',
                 is_active: true,
@@ -51,7 +51,7 @@ describe('UserService', () => {
                 {
                     id: '00000000-0000-0000-0000-000000000001',
                     email: 'jean@example.com',
-                    role: UserRole.VOLUNTEER,
+                    role: 'volunteer',
                     firstName: 'Jean',
                     lastName: 'Dupont',
                     isActive: true,
@@ -93,11 +93,23 @@ describe('UserService', () => {
         request.flush([]);
     });
 
+    it('should load role names without prefixes or labels', () => {
+        const roles = ['volunteer', 'admin'];
+
+        service.getRoles().subscribe(result => {
+            expect(result).toEqual(roles);
+        });
+
+        const request = httpTesting.expectOne(`${api}/roles`);
+        expect(request.request.method).toBe('GET');
+        request.flush(roles);
+    });
+
     it('should create a user with the correct payload and map the response', () => {
         const dto: CreateUserDto = {
             email: 'jean@example.com',
             password: 'password123',
-            role: UserRole.VOLUNTEER,
+            role: 'volunteer',
             firstName: 'Jean',
             lastName: 'Dupont',
             hasDrivingLicense: true
@@ -106,7 +118,7 @@ describe('UserService', () => {
         const response = {
             id: '00000000-0000-0000-0000-000000000001',
             email: 'jean@example.com',
-            role: UserRole.VOLUNTEER,
+            role: 'volunteer',
             first_name: 'Jean',
             last_name: 'Dupont',
             is_active: true,
@@ -118,7 +130,7 @@ describe('UserService', () => {
             expect(user).toEqual({
                 id: '00000000-0000-0000-0000-000000000001',
                 email: 'jean@example.com',
-                role: UserRole.VOLUNTEER,
+                role: 'volunteer',
                 firstName: 'Jean',
                 lastName: 'Dupont',
                 isActive: true,
@@ -133,7 +145,7 @@ describe('UserService', () => {
         expect(request.request.body).toEqual({
             email: 'jean@example.com',
             password: 'password123',
-            role: UserRole.VOLUNTEER,
+            role: 'volunteer',
             first_name: 'Jean',
             last_name: 'Dupont',
             has_driving_license: true
@@ -145,7 +157,7 @@ describe('UserService', () => {
     it('should update a user with the correct payload and map the response', () => {
         const dto: UpdateUserDto = {
             email: 'jean.updated@example.com',
-            role: UserRole.MANAGER,
+            role: 'manager',
             firstName: 'Jean',
             lastName: 'Dupont',
             hasDrivingLicense: false,
@@ -155,7 +167,7 @@ describe('UserService', () => {
         const response = {
             id: '00000000-0000-0000-0000-000000000001',
             email: 'jean.updated@example.com',
-            role: UserRole.MANAGER,
+            role: 'manager',
             first_name: 'Jean',
             last_name: 'Dupont',
             is_active: false,
@@ -167,7 +179,7 @@ describe('UserService', () => {
             expect(user).toEqual({
                 id: '00000000-0000-0000-0000-000000000001',
                 email: 'jean.updated@example.com',
-                role: UserRole.MANAGER,
+                role: 'manager',
                 firstName: 'Jean',
                 lastName: 'Dupont',
                 isActive: false,
@@ -181,7 +193,7 @@ describe('UserService', () => {
         expect(request.request.method).toBe('PUT');
         expect(request.request.body).toEqual({
             email: 'jean.updated@example.com',
-            role: UserRole.MANAGER,
+            role: 'manager',
             first_name: 'Jean',
             last_name: 'Dupont',
             has_driving_license: false,

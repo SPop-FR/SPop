@@ -61,8 +61,7 @@ async def create_maraude(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=(
-                "Un ou plusieurs utilisateurs sont introuvables : "
-                f"{missing_ids_str}."
+                f"Un ou plusieurs utilisateurs sont introuvables : {missing_ids_str}."
             ),
         )
 

@@ -3,7 +3,7 @@ import { signal } from '@angular/core';
 
 import { UserAdminComponent } from './user-admin';
 import { UserStore } from '../../data/user.store';
-import { User, UserRole } from '../../data/user.model';
+import { User } from '../../data/user.model';
 
 describe('UserAdminComponent', () => {
   let component: UserAdminComponent;
@@ -13,7 +13,7 @@ describe('UserAdminComponent', () => {
     {
       id: '00000000-0000-0000-0000-000000000001',
       email: 'jean@example.com',
-      role: UserRole.VOLUNTEER,
+      role: 'volunteer',
       firstName: 'Jean',
       lastName: 'Dupont',
       isActive: true,
@@ -23,7 +23,7 @@ describe('UserAdminComponent', () => {
     {
       id: '00000000-0000-0000-0000-000000000002',
       email: 'marie@example.com',
-      role: UserRole.MANAGER,
+      role: 'manager',
       firstName: 'Marie',
       lastName: 'Martin',
       isActive: true,
@@ -36,12 +36,14 @@ describe('UserAdminComponent', () => {
     users,
     filteredUsers: signal(users()),
     search: signal(''),
-    roleFilter: signal<UserRole | 'all'>('all'),
+    roles: signal(['volunteer', 'manager']),
+    roleFilter: signal<string | 'all'>('all'),
     drivingLicenseFilter:
       signal<'all' | 'with' | 'without'>('all'),
     statusFilter:
       signal<'all' | 'active' | 'inactive'>('all'),
     isLoading: signal(false),
+    rolesError: signal<unknown>(null),
     error: signal<string | null>(null),
     isSubmitting: signal(false),
     createUser: vi.fn(() => Promise.resolve(true)),
@@ -52,7 +54,7 @@ describe('UserAdminComponent', () => {
   const createData = {
     email: 'nouveau@example.com',
     password: 'password12345',
-    role: UserRole.VOLUNTEER,
+    role: 'volunteer',
     firstName: 'Nouveau',
     lastName: 'Utilisateur',
     hasDrivingLicense: false
@@ -60,7 +62,7 @@ describe('UserAdminComponent', () => {
 
   const updateData = {
     email: 'jean.updated@example.com',
-    role: UserRole.MANAGER,
+    role: 'manager',
     firstName: 'Jean',
     lastName: 'Dupont',
     hasDrivingLicense: false,
@@ -100,6 +102,20 @@ describe('UserAdminComponent', () => {
       component.openEdit(user);
 
       expect(component.selectedUser()).toEqual(user);
+    });
+
+    it('should show available roles in the edit form', () => {
+      component.openEdit(users()[0]);
+      fixture.detectChanges();
+
+      const options = Array.from(
+        document.querySelectorAll(
+          '#role option'
+        ) as NodeListOf<HTMLOptionElement>
+      ).map(option => option.textContent?.trim());
+
+      expect(options).toContain('volunteer');
+      expect(options).toContain('manager');
     });
 
     it('should open the user dialog', () => {

@@ -4,7 +4,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
-from app.core.enums import TeamDay, UserRole
+from app.core.enums import TeamDay
 
 
 class TeamBase(BaseModel):
@@ -28,7 +28,6 @@ class TeamMemberResponse(BaseModel):
 
     id: UUID
     email: EmailStr
-    role: UserRole
     first_name: str
     last_name: str
 

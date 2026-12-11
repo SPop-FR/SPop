@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -22,6 +24,18 @@ class FakeAdmin:
     last_name = "Test"
     has_driving_license = True
     picture_path = None
+    permissions: ClassVar[list[str]] = [
+        "create_user",
+        "read_users",
+        "update_user",
+        "delete_user",
+        "read_teams",
+        "manage_teams",
+        "read_maraudes",
+        "manage_maraudes",
+        "read_beneficiaries",
+        "manage_beneficiaries",
+    ]
 
 
 class FakeManager:
@@ -35,6 +49,14 @@ class FakeManager:
     last_name = "Test"
     has_driving_license = True
     picture_path = None
+    permissions: ClassVar[list[str]] = [
+        "read_users",
+        "read_teams",
+        "read_maraudes",
+        "manage_maraudes",
+        "read_beneficiaries",
+        "manage_beneficiaries",
+    ]
 
 
 class FakeVolunteer:
@@ -48,6 +70,7 @@ class FakeVolunteer:
     last_name = "Test"
     has_driving_license = False
     picture_path = None
+    permissions: ClassVar[list[str]] = ["read_maraudes", "read_beneficiaries"]
 
 
 async def override_current_user():

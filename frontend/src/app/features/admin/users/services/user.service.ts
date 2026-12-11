@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, Observable } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
-import { CreateUserDto, UpdateUserDto, User, UserDto, UserQuery } from '../data/user.model';
+import { CreateUserDto, UpdateUserDto, User, UserDto, UserQuery, UserRole } from '../data/user.model';
 import { UserMapper } from '../data/user.mapper';
 
 @Injectable({ providedIn: 'root' })
@@ -20,6 +20,10 @@ export class UserService {
                 }
             })
             .pipe(map(users => users.map(UserMapper.toDomain)));
+    }
+
+    getRoles(): Observable<UserRole[]> {
+        return this.http.get<UserRole[]>(`${this.api}/roles`);
     }
 
     createUser(dto: CreateUserDto): Observable<User> {

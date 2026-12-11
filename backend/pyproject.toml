@@ -20,6 +20,8 @@ dependencies = [
     "uvicorn>=0.52.4",
     "asyncpg>=0.31.0",
     "greenlet>=3.5.5",
+    "cryptography>=51.0.1",
+    "python-keycloak>=7.1.1",
 ]
 
 [build-system]
@@ -42,6 +44,9 @@ pythonpath = [
 
 [tool.uv]
 package = false
+
+[tool.ruff]
+exclude = ["migrations"]
 
 [tool.ruff.lint]
 ignore = ["B008"]

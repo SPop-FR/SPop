@@ -3,14 +3,6 @@
 from enum import StrEnum
 
 
-class UserRole(StrEnum):
-    """Enum for user roles, used for access control in the application."""
-
-    ADMIN = "admin"
-    MANAGER = "manager"
-    VOLUNTEER = "volunteer"
-
-
 class Permission(StrEnum):
     """Enum for user permissions, used for access control in the application."""
 

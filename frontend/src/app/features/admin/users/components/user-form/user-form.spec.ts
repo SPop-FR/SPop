@@ -1,16 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { UserFormComponent } from './user-form';
-import { User, UserRole } from '../../data/user.model';
+import { User } from '../../data/user.model';
 
 describe('UserFormComponent', () => {
   let component: UserFormComponent;
   let fixture: ComponentFixture<UserFormComponent>;
+  const roles = ['volunteer', 'manager', 'admin'];
 
   const existingUser: User = {
     id: '00000000-0000-0000-0000-000000000001',
     email: 'jean@example.com',
-    role: UserRole.MANAGER,
+    role: 'manager',
     firstName: 'Jean',
     lastName: 'Dupont',
     isActive: false,
@@ -25,6 +26,7 @@ describe('UserFormComponent', () => {
 
     fixture = TestBed.createComponent(UserFormComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('roles', roles);
 
     fixture.detectChanges();
   });
@@ -42,10 +44,17 @@ describe('UserFormComponent', () => {
         lastName: '',
         email: '',
         password: '',
-        role: UserRole.VOLUNTEER,
+        role: 'volunteer',
         hasDrivingLicense: false,
         isActive: true
       });
+    });
+
+    it('should default to the first dynamically provided role', () => {
+      fixture.componentRef.setInput('roles', ['custom-role']);
+      fixture.detectChanges();
+
+      expect(component.form.controls.role.value).toBe('custom-role');
     });
 
     it('should require a password when creating a user', () => {
@@ -123,7 +132,7 @@ describe('UserFormComponent', () => {
         lastName: 'Dupont',
         email: 'jean@example.com',
         password: 'password12345',
-        role: UserRole.VOLUNTEER,
+        role: 'volunteer',
         hasDrivingLicense: true,
         isActive: true
       });
@@ -143,7 +152,7 @@ describe('UserFormComponent', () => {
         lastName: 'Dupont',
         email: 'jean@example.com',
         password: 'password12345',
-        role: UserRole.VOLUNTEER,
+        role: 'volunteer',
         hasDrivingLicense: true,
         isActive: true
       });
@@ -157,7 +166,7 @@ describe('UserFormComponent', () => {
         lastName: 'Dupont',
         email: 'jean@example.com',
         password: 'password12345',
-        role: UserRole.VOLUNTEER,
+        role: 'volunteer',
         hasDrivingLicense: true
       });
     });
@@ -198,7 +207,7 @@ describe('UserFormComponent', () => {
         lastName: 'Dupont',
         email: 'jean@example.com',
         password: '',
-        role: UserRole.MANAGER,
+        role: 'manager',
         hasDrivingLicense: true,
         isActive: false
       });
@@ -225,7 +234,7 @@ describe('UserFormComponent', () => {
         firstName: 'Jean',
         lastName: 'Dupont',
         email: 'jean@example.com',
-        role: UserRole.MANAGER,
+        role: 'manager',
         hasDrivingLicense: true,
         isActive: false
       });
@@ -246,7 +255,7 @@ describe('UserFormComponent', () => {
         firstName: 'Jean',
         lastName: 'Dupont',
         email: 'jean@example.com',
-        role: UserRole.MANAGER,
+        role: 'manager',
         hasDrivingLicense: true,
         isActive: false
       });
@@ -280,7 +289,7 @@ describe('UserFormComponent', () => {
         lastName: '',
         email: '',
         password: '',
-        role: UserRole.VOLUNTEER,
+        role: 'volunteer',
         hasDrivingLicense: false,
         isActive: true
       });

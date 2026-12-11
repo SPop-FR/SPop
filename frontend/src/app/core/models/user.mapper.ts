@@ -10,7 +10,8 @@ export class UserMapper {
             lastName: dto.last_name,
             isActive: dto.is_active,
             hasDrivingLicense: dto.has_driving_license,
-            picturePath: dto.picture_path
+            picturePath: dto.picture_path,
+            permissions: dto.permissions
         };
     }
 }

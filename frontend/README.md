@@ -1,86 +1,75 @@
-# SpopApp
+# SPop App (Frontend)
 
-## Stack Technique
-Frontend : Angular 22, Node.js 22, npm
+Angular 22 frontend for the SPop application, styled with Tailwind CSS v4 and Spartan NG (`@spartan-ng/brain` / `@spartan-ng/helm`), with Keycloak authentication via `keycloak-angular`.
 
-npx @angular/cli@22 new spop-app --directory . --skip-git --style=scss
+## Prerequisites
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.1.4.
+- **Node.js 22+** and **npm**
+- **Backend API** running on `http://localhost:8000` (see [../backend/README.md](../backend/README.md))
+- **Keycloak** running on `http://localhost:8080` with the `spop` realm and `spop` client configured (see [../README.md](../README.md))
 
-Core = infrastructure globale
-Features = métier
-Pages = écrans
-Components = UI
-Services = API
-Data = modèles + mapping + état
+## Project Structure
 
-## Lancer le projet en développement
-npm install
-ng serve
-
-## Update libs components
-
-```bash
-ng g @spartan-ng/cli:migrate-helm-libraries
+```text
+src/app/
+├── core/        # Global infrastructure (auth, guards, interceptors, layout, models, services)
+└── features/    # Domain features (beneficiaries, admin/users, admin/teams, admin/maraudes)
+    ├── pages/       # Route-level screen components
+    ├── components/  # Reusable feature UI components
+    ├── services/    # API HTTP services
+    └── data/        # Models, mappers, and state stores
 ```
 
-# Check coverage tests
+## Setup & Development Server
+
+1. Install dependencies:
+
+   ```bash
+   cd frontend
+   npm install
+   ```
+
+2. Start the development server:
+
+   ```bash
+   npm start
+   ```
+
+The app is served at http://localhost:4200/. In development, `/api` requests are proxied to `http://localhost:8000` via `proxy.conf.json`.
+
+## Build
+
+Compile a production build into `dist/`:
 
 ```bash
-npm run test -- --watch=false --coverage
+npm run build
 ```
-## Development server
 
-To start a local development server, run:
+## Testing & Linting
+
+Run unit tests (Vitest via Angular CLI):
 
 ```bash
-ng serve
+npm test
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Run tests once without watch mode (with optional coverage):
 
 ```bash
-ng generate component component-name
+npm test -- --watch=false
+npm test -- --watch=false --coverage
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Run ESLint:
 
 ```bash
-ng generate --help
+npm run lint
 ```
 
-## Building
+## UI Components (Spartan NG)
 
-To build the project run:
+To migrate or update Helm UI libraries in `libs/ui`:
 
 ```bash
-ng build
+npx ng g @spartan-ng/cli:migrate-helm-libraries
 ```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.

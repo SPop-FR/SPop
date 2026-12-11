@@ -1,26 +1,64 @@
-import { ApplicationConfig, provideAppInitializer, inject } from '@angular/core';
+import { ApplicationConfig, inject, provideAppInitializer } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideSpartanHlm } from '@spartan-ng/helm/utils';
 import { routes } from './app.routes';
-import { authInterceptor } from './core/interceptors/auth-interceptor';
+import {
+  AutoRefreshTokenService,
+  INCLUDE_BEARER_TOKEN_INTERCEPTOR_CONFIG,
+  includeBearerTokenInterceptor,
+  provideKeycloak,
+  UserActivityService,
+  withAutoRefreshToken,
+} from 'keycloak-angular';
+import { environment } from '../environments/environment';
 import { AuthService } from './core/services/auth.service';
+import Keycloak from 'keycloak-js';
+import { firstValueFrom } from 'rxjs';
+
+const escapeRegExp = (value: string) =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 export const appConfig: ApplicationConfig = {
   providers: [
     //provideZonelessChangeDetection(),
     provideRouter(routes),
-    provideHttpClient(
-      withInterceptors([
-        authInterceptor
-      ])
-    ),
     provideAnimationsAsync(),
     provideSpartanHlm(),
-
-    provideAppInitializer(() => {
-      return inject(AuthService).initializeSession();
+    provideKeycloak({
+      config: {
+        url: environment.keycloak.url,
+        realm: environment.keycloak.realm,
+        clientId: environment.keycloak.clientId,
+      },
+      features: [
+        withAutoRefreshToken({
+          onInactivityTimeout: 'logout',
+          sessionTimeout: 60000,
+        }),
+      ],
+      providers: [AutoRefreshTokenService, UserActivityService],
     }),
-  ]
+    {
+      provide: INCLUDE_BEARER_TOKEN_INTERCEPTOR_CONFIG,
+      useValue: [
+        {
+          urlPattern: new RegExp(`^${escapeRegExp(environment.apiUrl)}(/.*)?$`, 'i'),
+        },
+      ],
+    },
+    provideHttpClient(withInterceptors([includeBearerTokenInterceptor])),
+    provideAppInitializer(async () => {
+      const keycloak = inject(Keycloak);
+      const auth = inject(AuthService);
+
+      await keycloak.init({
+        onLoad: 'check-sso',
+        silentCheckSsoRedirectUri: window.location.origin + '/silent-check-sso.html',
+      });
+
+      await firstValueFrom(auth.initializeSession());
+    }),
+  ],
 };

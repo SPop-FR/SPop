@@ -13,10 +13,15 @@ class Settings(BaseSettings):
     # Database configuration (PostgreSQL)
     DATABASE_URL: PostgresDsn
 
-    # JWT and Security settings
-    SECRET_KEY: SecretStr
-    ALGORITHM: str
-    ACCESS_TOKEN_EXPIRE_MINUTES: int
+    # Keycloak settings
+    KEYCLOAK_URL: str = "http://localhost:8080"
+    KEYCLOAK_REALM: str = "spop"
+    KEYCLOAK_AUDIENCE: str = "spop"
+    KEYCLOAK_CLIENT_ID: str = "spop"
+    KEYCLOAK_CLIENT_UUID: str
+    KEYCLOAK_ADMIN_CLIENT_ID: str
+    KEYCLOAK_ADMIN_CLIENT_SECRET: SecretStr
+    KEYCLOAK_JWT_ALGORITHMS: list[str] = ["RS256"]
 
     # Ignore extra environment variables not defined in this class
     model_config = SettingsConfigDict(

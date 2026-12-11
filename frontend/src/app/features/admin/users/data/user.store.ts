@@ -34,6 +34,14 @@ export class UserStore {
 
     readonly isSubmitting = signal(false);
 
+    private readonly rolesResource = rxResource({
+        stream: () => this.userService.getRoles(),
+        defaultValue: []
+    });
+
+    readonly roles = this.rolesResource.value;
+    readonly rolesError = this.rolesResource.error;
+
     private readonly usersResource = rxResource({
         params: () => this.query(),
 

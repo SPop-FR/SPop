@@ -38,12 +38,18 @@
                     </p>
                 </hlm-dialog-header>
 
-                <app-user-form [user]="selectedUser()" [error]="store.error()" [isSubmitting]="store.isSubmitting()"
+                <app-user-form [user]="selectedUser()" [roles]="store.roles()" [error]="store.error()" [isSubmitting]="store.isSubmitting()"
                     (submitUser)="submitUser($event)" />
             </hlm-dialog-content>
         </hlm-dialog>
 
     </header>
+
+    @if (store.rolesError()) {
+    <p class="rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+        Impossible de charger les rôles depuis Keycloak.
+    </p>
+    }
 
 
     <!-- Filters -->
@@ -70,17 +76,11 @@
                     Tous les rôles
                 </option>
 
-                <option [value]="UserRole.ADMIN">
-                    Administrateurs
+                @for (role of store.roles(); track role) {
+                <option [value]="role">
+                    {{ role }}
                 </option>
-
-                <option [value]="UserRole.MANAGER">
-                    Responsables
-                </option>
-
-                <option [value]="UserRole.VOLUNTEER">
-                    Bénévoles
-                </option>
+                }
             </select>
 
 
@@ -210,21 +210,7 @@
 
                         <td hlmTableCell>
 
-                            @switch (user.role) {
-
-                            @case (UserRole.ADMIN) {
-                            Administrateur
-                            }
-
-                            @case (UserRole.MANAGER) {
-                            Responsable
-                            }
-
-                            @default {
-                            Bénévole
-                            }
-
-                            }
+                            {{ user.role }}
 
                         </td>
 
