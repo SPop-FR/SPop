@@ -27,9 +27,7 @@ async def get_users(db: AsyncSession, skip: int = 0, limit: int = 50) -> Sequenc
 
 
 async def create_user(db: AsyncSession, user_in: UserCreateAdmin) -> User:
-    user_data = user_in.model_dump()
-
-    db_user = User(**user_data)
+    db_user = User(**user_in.model_dump())
     db.add(db_user)
     await db.commit()
     await db.refresh(db_user)
@@ -51,13 +49,12 @@ async def update_user(
     """Update an existing user."""
 
     user.email = user_in.email
-    user.role = user_in.role.value
+    user.role = user_in.role
     user.first_name = user_in.first_name
     user.last_name = user_in.last_name
     user.has_driving_license = user_in.has_driving_license
     user.is_active = user_in.is_active
 
     await db.commit()
-    await db.refresh(user)
 
     return user

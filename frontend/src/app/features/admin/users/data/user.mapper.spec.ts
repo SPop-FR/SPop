@@ -1,4 +1,4 @@
-import { CreateUserDto, UpdateUserDto, UserDto, UserRole } from './user.model';
+import { CreateUserDto, UpdateUserDto, UserDto } from './user.model';
 import { UserMapper } from './user.mapper';
 
 describe('UserMapper', () => {
@@ -7,7 +7,7 @@ describe('UserMapper', () => {
         const dto: UserDto = {
             id: '00000000-0000-0000-0000-000000000001',
             email: 'jean@example.com',
-            role: UserRole.VOLUNTEER,
+            role: 'volunteer',
             first_name: 'Jean',
             last_name: 'Dupont',
             is_active: true,
@@ -18,7 +18,7 @@ describe('UserMapper', () => {
         expect(UserMapper.toDomain(dto)).toEqual({
             id: '00000000-0000-0000-0000-000000000001',
             email: 'jean@example.com',
-            role: UserRole.VOLUNTEER,
+            role: 'volunteer',
             firstName: 'Jean',
             lastName: 'Dupont',
             isActive: true,
@@ -31,7 +31,7 @@ describe('UserMapper', () => {
         const dto: UserDto = {
             id: '00000000-0000-0000-0000-000000000002',
             email: 'marie@example.com',
-            role: UserRole.MANAGER,
+            role: 'manager',
             first_name: 'Marie',
             last_name: 'Martin',
             is_active: true,
@@ -46,7 +46,7 @@ describe('UserMapper', () => {
         const dto: UserDto = {
             id: '00000000-0000-0000-0000-000000000003',
             email: 'paul@example.com',
-            role: UserRole.ADMIN,
+            role: 'admin',
             first_name: 'Paul',
             last_name: 'Durand',
             is_active: false,
@@ -60,7 +60,7 @@ describe('UserMapper', () => {
         const dto: CreateUserDto = {
             email: 'jean@example.com',
             password: 'password123',
-            role: UserRole.VOLUNTEER,
+            role: 'volunteer',
             firstName: 'Jean',
             lastName: 'Dupont',
             hasDrivingLicense: true
@@ -69,7 +69,7 @@ describe('UserMapper', () => {
         expect(UserMapper.toCreatePayload(dto)).toEqual({
             email: 'jean@example.com',
             password: 'password123',
-            role: UserRole.VOLUNTEER,
+            role: 'volunteer',
             first_name: 'Jean',
             last_name: 'Dupont',
             has_driving_license: true
@@ -79,7 +79,7 @@ describe('UserMapper', () => {
     it('should map an UpdateUserDto to an API payload', () => {
         const dto: UpdateUserDto = {
             email: 'jean.updated@example.com',
-            role: UserRole.MANAGER,
+            role: 'manager',
             firstName: 'Jean',
             lastName: 'Dupont',
             hasDrivingLicense: false,
@@ -88,7 +88,7 @@ describe('UserMapper', () => {
 
         expect(UserMapper.toUpdatePayload(dto)).toEqual({
             email: 'jean.updated@example.com',
-            role: UserRole.MANAGER,
+            role: 'manager',
             first_name: 'Jean',
             last_name: 'Dupont',
             has_driving_license: false,

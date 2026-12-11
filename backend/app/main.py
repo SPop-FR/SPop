@@ -5,7 +5,6 @@ from fastapi import FastAPI
 from app.core.config import settings
 from app.routers import beneficiaries, maraudes, teams, users
 
-# Initialisation de l'application FastAPI
 app = FastAPI(
     title=settings.PROJECT_NAME,
     description="API Back-end for the Secours Populaire project",

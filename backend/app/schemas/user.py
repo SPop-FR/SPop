@@ -5,7 +5,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
-from app.core.enums import Permission, UserRole
+from app.core.enums import Permission
 
 
 class UserCreateAdmin(BaseModel):
@@ -13,7 +13,7 @@ class UserCreateAdmin(BaseModel):
 
     id: UUID
     email: EmailStr
-    role: UserRole
+    role: str
     first_name: str = Field(min_length=2, max_length=50)
     last_name: str = Field(min_length=2, max_length=50)
     has_driving_license: bool = False
@@ -27,7 +27,7 @@ class UserResponse(BaseModel):
 
     id: UUID
     email: EmailStr
-    role: UserRole
+    role: str
     first_name: str
     last_name: str
     is_active: bool
@@ -38,6 +38,7 @@ class UserResponse(BaseModel):
 
 class CurrentUserResponse(UserResponse):
     """Schema for returning the current authenticated user's data."""
+
     permissions: list[Permission]
 
 
@@ -45,7 +46,7 @@ class UserUpdate(BaseModel):
     """Schema for updating an existing user."""
 
     email: EmailStr
-    role: UserRole
+    role: str
     first_name: str = Field(min_length=2, max_length=50)
     last_name: str = Field(min_length=2, max_length=50)
     has_driving_license: bool = False

@@ -3,14 +3,6 @@
 from enum import StrEnum
 
 
-class UserRole(StrEnum):
-    """Application roles mirrored from Keycloak."""
-
-    ADMIN = "admin"
-    MANAGER = "manager"
-    VOLUNTEER = "volunteer"
-
-
 class Permission(StrEnum):
     """Enum for user permissions, used for access control in the application."""
 

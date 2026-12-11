@@ -41,7 +41,7 @@ describe('PermissionService', () => {
     });
 
     it('should grant all permissions to an admin', () => {
-        currentUser = createUser(UserRole.ADMIN, Object.values(Permission));
+        currentUser = createUser('admin', Object.values(Permission));
 
         for (const permission of Object.values(Permission)) {
             expect(service.has(permission)).toBe(true);
@@ -49,13 +49,13 @@ describe('PermissionService', () => {
     });
 
     it('should not infer permissions from the mirrored role', () => {
-        currentUser = createUser(UserRole.ADMIN, []);
+        currentUser = createUser('admin', []);
 
         expect(service.has(Permission.UPDATE_USER)).toBe(false);
     });
 
     it('should grant only the expected permissions to a manager', () => {
-        currentUser = createUser(UserRole.MANAGER, [
+        currentUser = createUser('manager', [
             Permission.READ_USERS,
             Permission.READ_TEAMS,
             Permission.READ_MARAUDES,
@@ -78,7 +78,7 @@ describe('PermissionService', () => {
     });
 
     it('should grant only the expected permissions to a volunteer', () => {
-        currentUser = createUser(UserRole.VOLUNTEER, [
+        currentUser = createUser('volunteer', [
             Permission.READ_MARAUDES,
             Permission.READ_BENEFICIARIES
         ]);
@@ -93,19 +93,19 @@ describe('PermissionService', () => {
     });
 
     it('should return admin users as the default route for an admin', () => {
-        currentUser = createUser(UserRole.ADMIN, [Permission.READ_USERS]);
+        currentUser = createUser('admin', [Permission.READ_USERS]);
 
         expect(service.getDefaultRoute()).toBe('/admin/users');
     });
 
     it('should return admin users as the default route for a manager', () => {
-        currentUser = createUser(UserRole.MANAGER, [Permission.READ_USERS]);
+        currentUser = createUser('manager', [Permission.READ_USERS]);
 
         expect(service.getDefaultRoute()).toBe('/admin/users');
     });
 
     it('should return beneficiaries as the default route for a volunteer', () => {
-        currentUser = createUser(UserRole.VOLUNTEER, [
+        currentUser = createUser('volunteer', [
             Permission.READ_BENEFICIARIES
         ]);
 

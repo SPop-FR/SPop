@@ -56,24 +56,24 @@ async def get_current_user(
     except (jwt.InvalidTokenError, ValueError) as exc:
         raise credentials_exception from exc
 
-    role, permissions = keycloak_admin.extract_role_and_permissions(payload)
-    # Appel asynchrone du service
+    role_name, permissions = keycloak_admin.extract_role_and_permissions(payload)
     user = await user_service.get_user_by_id(db, user_id=user_id)
+    if user is not None and not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="The user account has been disabled",
+        )
+
     if user is None:
         user = await user_service.create_user(
             db=db,
             user_in=UserCreateAdmin(
                 id=user_id,
                 email=str(payload.get("email")),
-                role=role,
+                role=role_name,
                 first_name=str(payload.get("given_name")),
                 last_name=str(payload.get("family_name")),
             ),
-        )
-    elif not user.is_active:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="The user account has been disabled",
         )
 
     profile = UserResponse.model_validate(user)

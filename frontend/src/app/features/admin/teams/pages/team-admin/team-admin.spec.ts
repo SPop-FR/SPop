@@ -3,7 +3,7 @@ import { computed, signal } from '@angular/core';
 
 import { TeamAdminComponent } from './team-admin';
 import { TeamDay, Team } from '../../data/team.model';
-import { User, UserRole } from '../../../users/data/user.model';
+import { User } from '../../../users/data/user.model';
 import { TeamStore } from '../../data/team.store';
 import { UserStore } from '../../../users/data/user.store';
 
@@ -31,7 +31,7 @@ describe('TeamAdminComponent', () => {
     const user1: User = {
         id: '00000000-0000-0000-0000-000000000010',
         email: 'jean@example.com',
-        role: UserRole.VOLUNTEER,
+        role: 'volunteer',
         firstName: 'Jean',
         lastName: 'Dupont',
         isActive: true,
@@ -41,7 +41,7 @@ describe('TeamAdminComponent', () => {
     const user2: User = {
         id: '00000000-0000-0000-0000-000000000011',
         email: 'marie@example.com',
-        role: UserRole.VOLUNTEER,
+        role: 'volunteer',
         firstName: 'Marie',
         lastName: 'Martin',
         isActive: true,
@@ -51,7 +51,7 @@ describe('TeamAdminComponent', () => {
     const user3: User = {
         id: '00000000-0000-0000-0000-000000000012',
         email: 'paul@example.com',
-        role: UserRole.MANAGER,
+        role: 'manager',
         firstName: 'Paul',
         lastName: 'Durand',
         isActive: true,

@@ -10,7 +10,7 @@ import Keycloak from 'keycloak-js';
 import { AuthService } from './auth.service';
 import { environment } from '../../../environments/environment';
 import { Permission } from '../models/permission.model';
-import { User, UserDto, UserRole } from '../models/user.model';
+import { User, UserDto } from '../models/user.model';
 
 describe('AuthService', () => {
     let service: AuthService;
@@ -24,7 +24,7 @@ describe('AuthService', () => {
     const userDto: UserDto = {
         id: '00000000-0000-0000-0000-000000000001',
         email: 'admin@spop.fr',
-        role: UserRole.ADMIN,
+        role: 'admin',
         first_name: 'Jean',
         last_name: 'Dupont',
         is_active: true,
@@ -36,7 +36,7 @@ describe('AuthService', () => {
     const user: User = {
         id: '00000000-0000-0000-0000-000000000001',
         email: 'admin@spop.fr',
-        role: UserRole.ADMIN,
+        role: 'admin',
         firstName: 'Jean',
         lastName: 'Dupont',
         isActive: true,

@@ -1,4 +1,4 @@
-import { UserDto, UserRole } from './user.model';
+import { UserDto } from './user.model';
 import { UserMapper } from './user.mapper';
 import { Permission } from './permission.model';
 
@@ -7,7 +7,7 @@ describe('mapUserDtoToUser', () => {
         const dto: UserDto = {
             id: '00000000-0000-0000-0000-000000000001',
             email: 'admin@spop.fr',
-            role: UserRole.ADMIN,
+            role: 'admin',
             first_name: 'Jean',
             last_name: 'Dupont',
             is_active: true,
@@ -21,7 +21,7 @@ describe('mapUserDtoToUser', () => {
         expect(result).toEqual({
             id: '00000000-0000-0000-0000-000000000001',
             email: 'admin@spop.fr',
-            role: UserRole.ADMIN,
+            role: 'admin',
             firstName: 'Jean',
             lastName: 'Dupont',
             isActive: true,

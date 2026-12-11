@@ -5,7 +5,6 @@ from uuid import UUID, uuid4
 from sqlalchemy import DateTime, String, Uuid, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.core.enums import UserRole
 from app.db.database import Base
 from app.models.team import user_team_association
 
@@ -22,7 +21,7 @@ class User(Base):
     email: Mapped[str] = mapped_column(String, unique=True, index=True)
     first_name: Mapped[str] = mapped_column(String)
     last_name: Mapped[str] = mapped_column(String)
-    role: Mapped[str] = mapped_column(String, default=UserRole.VOLUNTEER.value)
+    role: Mapped[str] = mapped_column(String)
 
     # Optional[] et nullable=True pour autoriser les valeurs nulles
     picture_path: Mapped[str | None] = mapped_column(String, nullable=True)

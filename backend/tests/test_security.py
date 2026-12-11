@@ -1,5 +1,3 @@
-"""Tests for Keycloak token validation and user provisioning."""
-
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 from uuid import UUID
@@ -10,7 +8,7 @@ from fastapi import HTTPException
 
 from app.core import deps
 from app.core.config import settings
-from app.core.enums import Permission, UserRole
+from app.core.enums import Permission
 from app.schemas.user import UserCreateAdmin
 
 USER_ID = UUID("00000000-0000-0000-0000-000000000001")
@@ -32,8 +30,17 @@ CLAIMS = {
 }
 
 
+def mock_valid_token(mocker, payload=CLAIMS):
+    mocker.patch.object(
+        deps.jwks_client,
+        "get_signing_key_from_jwt",
+        return_value=SimpleNamespace(key="signing-key"),
+    )
+    return mocker.patch.object(deps.jwt, "decode", return_value=payload)
+
+
 @pytest.mark.asyncio
-async def test_get_current_user_validates_keycloak_token_and_loads_user(mocker):
+async def test_get_current_user_validates_token_and_loads_user(mocker):
     db = object()
     user = SimpleNamespace(
         id=USER_ID,
@@ -47,12 +54,7 @@ async def test_get_current_user_validates_keycloak_token_and_loads_user(mocker):
         created_at=None,
         teams=[],
     )
-    mocker.patch.object(
-        deps.jwks_client,
-        "get_signing_key_from_jwt",
-        return_value=SimpleNamespace(key="signing-key"),
-    )
-    decode = mocker.patch.object(deps.jwt, "decode", return_value=CLAIMS)
+    decode = mock_valid_token(mocker)
     get_user = mocker.patch.object(
         deps.user_service,
         "get_user_by_id",
@@ -66,7 +68,7 @@ async def test_get_current_user_validates_keycloak_token_and_loads_user(mocker):
 
     result = await deps.get_current_user("keycloak-token", db)
 
-    assert result.role == UserRole.ADMIN
+    assert result.role == "admin"
     assert result.permissions == [
         Permission.CREATE_USER,
         Permission.READ_USERS,
@@ -84,14 +86,9 @@ async def test_get_current_user_validates_keycloak_token_and_loads_user(mocker):
 
 
 @pytest.mark.asyncio
-async def test_get_current_user_creates_profile_for_first_login(mocker):
+async def test_get_current_user_creates_profile_with_role_without_prefix(mocker):
     db = object()
-    mocker.patch.object(
-        deps.jwks_client,
-        "get_signing_key_from_jwt",
-        return_value=SimpleNamespace(key="signing-key"),
-    )
-    mocker.patch.object(deps.jwt, "decode", return_value=CLAIMS)
+    mock_valid_token(mocker)
     mocker.patch.object(
         deps.user_service,
         "get_user_by_id",
@@ -118,18 +115,13 @@ async def test_get_current_user_creates_profile_for_first_login(mocker):
     result = await deps.get_current_user("keycloak-token", db)
 
     assert result.id == created_user.id
-    assert result.role == UserRole.ADMIN
-    assert result.permissions == [
-        Permission.CREATE_USER,
-        Permission.READ_USERS,
-        Permission.UPDATE_USER,
-    ]
+    assert result.role == "admin"
     create_user.assert_awaited_once_with(
         db=db,
         user_in=UserCreateAdmin(
             id=USER_ID,
             email=CLAIMS["email"],
-            role=UserRole.ADMIN,
+            role="admin",
             first_name=CLAIMS["given_name"],
             last_name=CLAIMS["family_name"],
         ),
@@ -152,33 +144,41 @@ async def test_get_current_user_rejects_invalid_token(mocker):
 
 
 @pytest.mark.asyncio
-async def test_get_current_user_rejects_missing_application_role(mocker):
+async def test_get_current_user_rejects_token_without_application_role(mocker):
     claims_without_role = {
         **CLAIMS,
         "resource_access": {"spop": {"roles": ["read_users"]}},
     }
-    mocker.patch.object(
-        deps.jwks_client,
-        "get_signing_key_from_jwt",
-        return_value=SimpleNamespace(key="signing-key"),
-    )
-    mocker.patch.object(deps.jwt, "decode", return_value=claims_without_role)
+    mock_valid_token(mocker, claims_without_role)
 
     with pytest.raises(HTTPException) as error:
         await deps.get_current_user("keycloak-token", object())
 
     assert error.value.status_code == 403
-    assert error.value.detail == "Insufficient permissions."
+    assert error.value.detail == "User does not have a valid application role assigned."
+
+
+@pytest.mark.asyncio
+async def test_get_current_user_rejects_token_with_multiple_application_roles(mocker):
+    claims_with_multiple_roles = {
+        **CLAIMS,
+        "resource_access": {
+            "spop": {
+                "roles": ["role:admin", "role:manager", "read_users"],
+            }
+        },
+    }
+    mock_valid_token(mocker, claims_with_multiple_roles)
+
+    with pytest.raises(HTTPException) as error:
+        await deps.get_current_user("keycloak-token", object())
+
+    assert error.value.status_code == 403
 
 
 @pytest.mark.asyncio
 async def test_get_current_user_rejects_disabled_user(mocker):
-    mocker.patch.object(
-        deps.jwks_client,
-        "get_signing_key_from_jwt",
-        return_value=SimpleNamespace(key="signing-key"),
-    )
-    mocker.patch.object(deps.jwt, "decode", return_value=CLAIMS)
+    mock_valid_token(mocker)
     mocker.patch.object(
         deps.user_service,
         "get_user_by_id",
@@ -189,3 +189,41 @@ async def test_get_current_user_rejects_disabled_user(mocker):
         await deps.get_current_user("keycloak-token", object())
 
     assert error.value.status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_get_current_user_does_not_reconcile_existing_user_role(mocker):
+    db = object()
+    user = SimpleNamespace(
+        id=USER_ID,
+        email="admin@test.fr",
+        role="volunteer",
+        first_name="Admin",
+        last_name="Test",
+        is_active=True,
+        has_driving_license=False,
+        picture_path=None,
+        created_at=None,
+        teams=[],
+    )
+    mock_valid_token(mocker)
+    mocker.patch.object(
+        deps.user_service,
+        "get_user_by_id",
+        new=AsyncMock(return_value=user),
+    )
+    create_user = mocker.patch.object(
+        deps.user_service,
+        "create_user",
+        new=AsyncMock(),
+    )
+
+    result = await deps.get_current_user("keycloak-token", db)
+
+    assert result.role == "volunteer"
+    assert result.permissions == [
+        Permission.CREATE_USER,
+        Permission.READ_USERS,
+        Permission.UPDATE_USER,
+    ]
+    create_user.assert_not_awaited()

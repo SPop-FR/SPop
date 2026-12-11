@@ -25,6 +25,8 @@ export class UserFormComponent {
 
   readonly user = input<User | null>(null);
 
+  readonly roles = input<UserRole[]>([]);
+
   readonly error = input<string | null>(null);
 
   readonly isSubmitting = input(false);
@@ -64,18 +66,18 @@ export class UserFormComponent {
 
     password: ['', [Validators.minLength(12)]],
 
-    role: [UserRole.VOLUNTEER, Validators.required],
+    role: ['', Validators.required],
 
     hasDrivingLicense: [false],
 
     isActive: [true]
   });
 
-  readonly UserRole = UserRole;
-
   constructor() {
     effect(() => {
       const user = this.user();
+      const roles = this.roles();
+      const defaultRole = roles[0] ?? '';
 
       this.isEditMode.set(!!user);
 
@@ -100,7 +102,7 @@ export class UserFormComponent {
           lastName: '',
           email: '',
           password: '',
-          role: UserRole.VOLUNTEER,
+          role: defaultRole,
           hasDrivingLicense: false,
           isActive: true
         });

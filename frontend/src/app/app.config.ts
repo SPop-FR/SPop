@@ -17,6 +17,9 @@ import { AuthService } from './core/services/auth.service';
 import Keycloak from 'keycloak-js';
 import { firstValueFrom } from 'rxjs';
 
+const escapeRegExp = (value: string) =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 export const appConfig: ApplicationConfig = {
   providers: [
     //provideZonelessChangeDetection(),
@@ -41,7 +44,7 @@ export const appConfig: ApplicationConfig = {
       provide: INCLUDE_BEARER_TOKEN_INTERCEPTOR_CONFIG,
       useValue: [
         {
-          urlPattern: /^.*\/api\/.*$/,
+          urlPattern: new RegExp(`^${escapeRegExp(environment.apiUrl)}(/.*)?$`, 'i'),
         },
       ],
     },

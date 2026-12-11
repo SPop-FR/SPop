@@ -63,17 +63,12 @@
         <select id="role" formControlName="role" class="h-9 w-full rounded-md border
              border-input bg-background
              px-3 text-sm">
-            <option [ngValue]="UserRole.VOLUNTEER">
-                Bénévole
+            <option value="" disabled>Choisir un rôle</option>
+            @for (role of roles(); track role) {
+            <option [value]="role">
+                {{ role }}
             </option>
-
-            <option [ngValue]="UserRole.MANAGER">
-                Responsable
-            </option>
-
-            <option [ngValue]="UserRole.ADMIN">
-                Administrateur
-            </option>
+            }
         </select>
     </div>
 

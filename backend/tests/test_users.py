@@ -1,11 +1,21 @@
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
-from app.core.enums import UserRole
+import pytest
+
 from app.services import keycloak_admin
 from app.services import user as user_service
 from tests.conftest import UUID_1, UUID_2, UUID_3, UUID_999, client
 from tests.factories import admin_headers
+
+
+@pytest.fixture(autouse=True)
+def mock_roles(mocker):
+    mocker.patch.object(
+        keycloak_admin,
+        "get_application_roles",
+        new=AsyncMock(return_value=["admin", "manager", "volunteer"]),
+    )
 
 
 def test_read_users_success(mocker):
@@ -56,6 +66,68 @@ def test_read_users_empty(mocker):
 
     assert response.status_code == 200
     assert response.json() == []
+
+
+def test_read_user_roles_returns_keycloak_names_without_prefix_or_labels():
+    fetch_roles = keycloak_admin.get_application_roles
+    for _ in range(2):
+        response = client.get(
+            "/api/users/roles",
+            headers=admin_headers(),
+        )
+
+    assert response.status_code == 200
+    assert response.json() == ["admin", "manager", "volunteer"]
+    assert fetch_roles.await_count == 2
+
+
+def test_read_user_roles_returns_gateway_error_when_keycloak_fails():
+    keycloak_admin.get_application_roles.side_effect = (
+        keycloak_admin.KeycloakAdminError("internal details")
+    )
+
+    response = client.get(
+        "/api/users/roles",
+        headers=admin_headers(),
+    )
+
+    assert response.status_code == 502
+    assert response.json() == {"detail": "Could not load roles from Keycloak."}
+    assert "internal details" not in response.text
+
+
+def test_update_user_rejects_role_outside_keycloak_catalog(mocker):
+    user = SimpleNamespace(
+        id=UUID_1,
+        email="user@example.com",
+        role="volunteer",
+        is_active=True,
+    )
+    mocker.patch.object(
+        user_service,
+        "get_user_by_id",
+        new=AsyncMock(return_value=user),
+    )
+    mocker.patch.object(
+        user_service,
+        "get_user_by_email",
+        new=AsyncMock(return_value=None),
+    )
+    response = client.put(
+        f"/api/users/{UUID_1}",
+        json={
+            "email": "updated@example.com",
+            "first_name": "Updated",
+            "last_name": "Example",
+            "role": "unknown",
+            "is_active": True,
+            "has_driving_license": False,
+        },
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == "Invalid role specified."
+    keycloak_admin.get_application_roles.assert_awaited_once()
 
 
 def test_read_current_user_success(set_current_user):
@@ -187,11 +259,12 @@ def test_update_user_changes_keycloak_role_before_local_mirror(mocker):
 
     assert response.status_code == 200
     assert response.json()["role"] == "manager"
+    keycloak_admin.get_application_roles.assert_awaited_once()
     replace_role.assert_awaited_once_with(
         user_id=user.id,
-        role=UserRole.MANAGER,
+        role="manager",
     )
-    update_user.assert_awaited_once()
+    assert update_user.await_args.kwargs["user_in"].role == "manager"
 
 
 def test_update_user_does_not_change_local_role_when_keycloak_fails(mocker):
@@ -252,7 +325,7 @@ def test_update_user_does_not_change_local_role_when_keycloak_fails(mocker):
     update_user.assert_not_awaited()
 
 
-def test_update_user_does_not_expose_keycloak_configuration_error(mocker):
+def test_update_user_returns_generic_error_when_keycloak_role_update_fails(mocker):
     user = SimpleNamespace(
         id=UUID_1,
         email="user@example.com",
@@ -279,8 +352,8 @@ def test_update_user_does_not_expose_keycloak_configuration_error(mocker):
         keycloak_admin,
         "replace_user_role",
         new=AsyncMock(
-            side_effect=keycloak_admin.KeycloakAdminNotConfigured(
-                "KEYCLOAK_CLIENT_UUID is not configured"
+            side_effect=keycloak_admin.KeycloakAdminError(
+                "internal configuration details"
             )
         ),
     )
@@ -297,9 +370,9 @@ def test_update_user_does_not_expose_keycloak_configuration_error(mocker):
         },
     )
 
-    assert response.status_code == 503
-    assert response.json() == {"detail": "Keycloak admin client is not configured."}
-    assert "KEYCLOAK_CLIENT_UUID" not in response.text
+    assert response.status_code == 502
+    assert response.json() == {"detail": "Could not update the user's Keycloak role."}
+    assert "internal configuration details" not in response.text
 
 
 def test_update_user_skips_keycloak_when_role_is_unchanged(mocker):
@@ -349,6 +422,7 @@ def test_update_user_skips_keycloak_when_role_is_unchanged(mocker):
     )
 
     assert response.status_code == 200
+    keycloak_admin.get_application_roles.assert_not_awaited()
     replace_role.assert_not_awaited()
 
 

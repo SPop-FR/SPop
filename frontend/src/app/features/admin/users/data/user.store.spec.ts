@@ -4,13 +4,14 @@ import { of, throwError } from 'rxjs';
 
 import { UserStore } from './user.store';
 import { UserService } from '../services/user.service';
-import { CreateUserDto, UpdateUserDto, UserRole } from './user.model';
+import { CreateUserDto, UpdateUserDto } from './user.model';
 
 describe('UserStore', () => {
     let store: UserStore;
 
     let userServiceMock: {
         getUsers: ReturnType<typeof vi.fn>;
+        getRoles: ReturnType<typeof vi.fn>;
         createUser: ReturnType<typeof vi.fn>;
         updateUser: ReturnType<typeof vi.fn>;
         deleteUser: ReturnType<typeof vi.fn>;
@@ -20,7 +21,7 @@ describe('UserStore', () => {
         {
             id: '00000000-0000-0000-0000-000000000001',
             email: 'jean@example.com',
-            role: UserRole.VOLUNTEER,
+            role: 'volunteer',
             firstName: 'Jean',
             lastName: 'Dupont',
             isActive: true,
@@ -30,7 +31,7 @@ describe('UserStore', () => {
         {
             id: '00000000-0000-0000-0000-000000000002',
             email: 'marie@example.com',
-            role: UserRole.MANAGER,
+            role: 'manager',
             firstName: 'Marie',
             lastName: 'Martin',
             isActive: true,
@@ -40,7 +41,7 @@ describe('UserStore', () => {
         {
             id: '00000000-0000-0000-0000-000000000003',
             email: 'paul@example.com',
-            role: UserRole.ADMIN,
+            role: 'admin',
             firstName: 'Paul',
             lastName: 'Durand',
             isActive: false,
@@ -52,7 +53,7 @@ describe('UserStore', () => {
     const createDto: CreateUserDto = {
         email: 'nouveau@example.com',
         password: 'password123',
-        role: UserRole.VOLUNTEER,
+        role: 'volunteer',
         firstName: 'Nouveau',
         lastName: 'Utilisateur',
         hasDrivingLicense: false
@@ -60,7 +61,7 @@ describe('UserStore', () => {
 
     const updateDto: UpdateUserDto = {
         email: 'jean.updated@example.com',
-        role: UserRole.MANAGER,
+        role: 'manager',
         firstName: 'Jean',
         lastName: 'Dupont',
         hasDrivingLicense: false,
@@ -70,6 +71,11 @@ describe('UserStore', () => {
     beforeEach(() => {
         userServiceMock = {
             getUsers: vi.fn(() => of(users)),
+            getRoles: vi.fn(() => of([
+                'volunteer',
+                'manager',
+                'admin'
+            ])),
             createUser: vi.fn(() => of(users[0])),
             updateUser: vi.fn(() => of(users[0])),
             deleteUser: vi.fn(() => of(undefined))
@@ -135,7 +141,7 @@ describe('UserStore', () => {
         });
 
         it('should filter users by role', () => {
-            store.roleFilter.set(UserRole.MANAGER);
+            store.roleFilter.set('manager');
 
             expect(store.filteredUsers()).toEqual([
                 users[1]
@@ -173,7 +179,7 @@ describe('UserStore', () => {
         });
 
         it('should combine multiple filters', () => {
-            store.roleFilter.set(UserRole.VOLUNTEER);
+            store.roleFilter.set('volunteer');
             store.drivingLicenseFilter.set('with');
             store.statusFilter.set('active');
 
@@ -246,7 +252,7 @@ describe('UserStore', () => {
 
         it('should reset all filters', () => {
             store.search.set('jean');
-            store.roleFilter.set(UserRole.MANAGER);
+            store.roleFilter.set('manager');
             store.drivingLicenseFilter.set('without');
             store.statusFilter.set('inactive');
 
