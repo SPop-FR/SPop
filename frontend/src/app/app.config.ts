@@ -1,5 +1,5 @@
 import { ApplicationConfig, inject, provideAppInitializer } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideSpartanHlm } from '@spartan-ng/helm/utils';
@@ -52,10 +52,13 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(async () => {
       const keycloak = inject(Keycloak);
       const auth = inject(AuthService);
+      const router = inject(Router);
 
       await keycloak.init({
         onLoad: 'check-sso',
         silentCheckSsoRedirectUri: window.location.origin + '/silent-check-sso.html',
+      }).catch(() => {
+        router.navigate(['/error', 'server-error'])
       });
 
       await firstValueFrom(auth.initializeSession());

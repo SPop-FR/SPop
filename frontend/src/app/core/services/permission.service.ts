@@ -17,8 +17,8 @@ export class PermissionService {
     public getDefaultRoute(): string {
         const user = this.authService.currentUser();
         if (!user) {
-            this.authService.login();
-            return '';
+            this.authService.login(window.location.origin);
+            return '/error/server-error';
         }
 
         if (this.has(Permission.READ_USERS)) {
@@ -29,7 +29,6 @@ export class PermissionService {
             return '/beneficiaries';
         }
 
-        this.authService.login();
-        return '';
+        return '/error/server-error';
     }
 }

@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     KEYCLOAK_ADMIN_CLIENT_ID: str
     KEYCLOAK_ADMIN_CLIENT_SECRET: SecretStr
     KEYCLOAK_JWT_ALGORITHMS: list[str] = ["RS256"]
+    KEYCLOAK_ROLE_PREFIX: str = "role:"
 
     # Ignore extra environment variables not defined in this class
     model_config = SettingsConfigDict(

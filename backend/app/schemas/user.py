@@ -42,12 +42,17 @@ class CurrentUserResponse(UserResponse):
     permissions: list[Permission]
 
 
-class UserUpdate(BaseModel):
+class UserUpdateBase(BaseModel):
+    """Schema for updating an existing user."""
+
+    role: str
+    has_driving_license: bool = False
+    is_active: bool = True
+
+
+class UserUpdate(UserUpdateBase):
     """Schema for updating an existing user."""
 
     email: EmailStr
-    role: str
     first_name: str = Field(min_length=2, max_length=50)
     last_name: str = Field(min_length=2, max_length=50)
-    has_driving_license: bool = False
-    is_active: bool = True

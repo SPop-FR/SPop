@@ -1,0 +1,24 @@
+<div class="h-dvh flex flex-col items-center gap-1 mt-20 mx-3">
+  <a routerLink="/" aria-label="Accueil SPop">
+    <img src="/logo.png" alt="Logo Secours Populaire" class="h-30 md:h-50" />
+  </a>
+  <h1 class="text-3xl md:text-5xl font-bold">{{ title() }}</h1>
+  <p>
+    {{ message() }}
+  </p>
+  <div class="flex gap-2 mt-5">
+    @if (homeButton()) {
+      <button hlmBtn (click)="home()">
+        <ng-icon name="lucideHome" />
+        Accueil
+      </button>
+    }
+
+    @if (logoutButton()) {
+      <button hlmBtn (click)="logout()" variant="destructive">
+        <ng-icon name="lucideLogOut" />
+        Se déconnecter
+      </button>
+    }
+  </div>
+</div>

@@ -112,9 +112,16 @@ describe('PermissionService', () => {
         expect(service.getDefaultRoute()).toBe('/beneficiaries');
     });
 
-    it('should start login when no user is authenticated', () => {
-        expect(service.getDefaultRoute()).toBe('');
-        expect(login).toHaveBeenCalledOnce();
+    it('should start login and return server-error route when no user is authenticated', () => {
+        expect(service.getDefaultRoute()).toBe('/error/server-error');
+        expect(login).toHaveBeenCalledWith(window.location.origin);
+    });
+
+    it('should return server-error route when user has no landing permission', () => {
+        currentUser = createUser('volunteer', []);
+
+        expect(service.getDefaultRoute()).toBe('/error/server-error');
+        expect(login).not.toHaveBeenCalled();
     });
 });
 
