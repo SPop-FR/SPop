@@ -12,9 +12,8 @@ from app.core.security import require_permissions
 from app.db.database import get_db
 from app.schemas.user import (
     CurrentUserResponse,
-    UserCreateAdmin,
     UserResponse,
-    UserUpdate,
+    UserUpdateBase,
 )
 from app.services import keycloak_admin
 from app.services import user as user_service
@@ -28,10 +27,10 @@ async def read_user_roles(
 ):
     """Fetch application role names directly from Keycloak."""
     try:
-        return await keycloak_admin.get_application_roles()
+        return await keycloak_admin.get_application_roles_names()
     except keycloak_admin.KeycloakAdminError as exc:
         raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Could not load roles from Keycloak.",
         ) from exc
 
@@ -45,20 +44,20 @@ async def read_current_user(
 
 
 # TODO: connect to Keycloak
-@router.post("", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
-async def create_user(
-    user_in: UserCreateAdmin,
-    db: AsyncSession = Depends(get_db),
-    # Vérification granulaire de la permission
-    current_user=Depends(require_permissions([Permission.CREATE_USER])),
-):
-    user = await user_service.get_user_by_email(db, email=user_in.email)
-    if user:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT, detail="Cet email est déjà utilisé."
-        )
-    # Le hachage via pwd_context.hash() doit être fait ici ou dans le CRUD
-    return await user_service.create_user(db=db, user_in=user_in)
+# @router.post("", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
+# async def create_user(
+#     user_in: UserCreateAdmin,
+#     db: AsyncSession = Depends(get_db),
+#     # Vérification granulaire de la permission
+#     current_user=Depends(require_permissions([Permission.CREATE_USER])),
+# ):
+#     user = await user_service.get_user_by_email(db, email=user_in.email)
+#     if user:
+#         raise HTTPException(
+#             status_code=status.HTTP_409_CONFLICT, detail="Cet email est déjà utilisé."
+#         )
+#     # Le hachage via pwd_context.hash() doit être fait ici ou dans le CRUD
+#     return await user_service.create_user(db=db, user_in=user_in)
 
 
 @router.get("", response_model=list[UserResponse])
@@ -71,11 +70,10 @@ async def read_users(
     return await user_service.get_users(db, skip=skip, limit=limit)
 
 
-# TODO: sync fields with Keycloak
 @router.put("/{user_id}", response_model=UserResponse)
 async def update_user(
     user_id: UUID,
-    user_in: UserUpdate,
+    user_in: UserUpdateBase,
     db: AsyncSession = Depends(get_db),
     current_user=Depends(require_permissions([Permission.UPDATE_USER])),
 ):
@@ -87,21 +85,13 @@ async def update_user(
             detail="Utilisateur introuvable.",
         )
 
-    existing_user = await user_service.get_user_by_email(db, email=user_in.email)
-
-    if existing_user and existing_user.id != user_id:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Cet email est déjà utilisé.",
-        )
-
     previous_roles = None
     if user.role != user_in.role:
         try:
-            roles = await keycloak_admin.get_application_roles()
+            roles = await keycloak_admin.get_application_roles_names()
         except keycloak_admin.KeycloakAdminError as exc:
             raise HTTPException(
-                status_code=status.HTTP_502_BAD_GATEWAY,
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 detail="Could not load roles from Keycloak.",
             ) from exc
 
@@ -118,12 +108,12 @@ async def update_user(
             )
         except keycloak_admin.KeycloakAdminError as exc:
             raise HTTPException(
-                status_code=status.HTTP_502_BAD_GATEWAY,
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 detail="Could not update the user's Keycloak role.",
             ) from exc
 
     try:
-        return await user_service.update_user(
+        return await user_service.update_user_base(
             db=db,
             user=user,
             user_in=user_in,
@@ -144,19 +134,19 @@ async def update_user(
         raise
 
 
-# TODO: connect to Keycloak
-@router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_user(
-    user_id: UUID,
-    db: AsyncSession = Depends(get_db),
-    current_user=Depends(require_permissions([Permission.DELETE_USER])),
-):
-    user = await user_service.get_user_by_id(db, user_id)
+# # TODO: connect to Keycloak
+# @router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+# async def delete_user(
+#     user_id: UUID,
+#     db: AsyncSession = Depends(get_db),
+#     current_user=Depends(require_permissions([Permission.DELETE_USER])),
+# ):
+#     user = await user_service.get_user_by_id(db, user_id)
 
-    if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Utilisateur introuvable.",
-        )
+#     if user is None:
+#         raise HTTPException(
+#             status_code=status.HTTP_404_NOT_FOUND,
+#             detail="Utilisateur introuvable.",
+#         )
 
-    await user_service.delete_user(db, user)
+#     await user_service.delete_user(db, user)

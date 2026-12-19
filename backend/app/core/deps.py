@@ -1,27 +1,24 @@
 """Dependencies for FastAPI routes (Database, Security, etc.)."""
 
 from typing import Annotated
-from uuid import UUID
 
-import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2AuthorizationCodeBearer
-from jwt import PyJWKClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import settings
 from app.db.database import get_db
-from app.schemas.user import CurrentUserResponse, UserCreateAdmin, UserResponse
-from app.services import keycloak_admin
+from app.schemas.user import (
+    CurrentUserResponse,
+    UserCreateAdmin,
+    UserResponse,
+    UserUpdate,
+)
+from app.services import auth, keycloak_admin
 from app.services import user as user_service
 
-ISSUER = f"{settings.KEYCLOAK_URL}/realms/{settings.KEYCLOAK_REALM}"
-JWKS_URL = f"{ISSUER}/protocol/openid-connect/certs"
-
-jwks_client = PyJWKClient(JWKS_URL)
 oauth2_scheme = OAuth2AuthorizationCodeBearer(
-    authorizationUrl=f"{ISSUER}/protocol/openid-connect/auth",
-    tokenUrl=f"{ISSUER}/protocol/openid-connect/token",
+    authorizationUrl=f"{auth.ISSUER}/protocol/openid-connect/auth",
+    tokenUrl=f"{auth.ISSUER}/protocol/openid-connect/token",
 )
 
 
@@ -33,50 +30,50 @@ async def get_current_user(
     Validate the JWT token and return the current user asynchronously.
     Enforces strict security checks (expiration, signature, user status).
     """
-    credentials_exception = HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Invalid authentication credentials",
-        headers={"WWW-Authenticate": "Bearer"},
-    )
-
     try:
-        signing_key = jwks_client.get_signing_key_from_jwt(token)
-        payload = jwt.decode(
-            token,
-            signing_key.key,
-            algorithms=settings.KEYCLOAK_JWT_ALGORITHMS,
-            audience=settings.KEYCLOAK_AUDIENCE,
-            issuer=ISSUER,
+        payload = auth.validate_jwt_token(token)
+        user_id = auth.extract_user_id(payload)
+        roles, permissions = auth.extract_role_and_permissions(payload)
+        user = await user_service.get_user_by_id(db, user_id=user_id)
+        if user is not None and not user.is_active:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="The user account has been disabled.",
+            )
+
+        if user is None:
+            user = await user_service.create_user(
+                db=db,
+                user_in=UserCreateAdmin(
+                    id=user_id,
+                    email=str(payload.get("email")),
+                    role=roles[0] if len(roles) == 1 else "pending",
+                    first_name=str(payload.get("given_name")),
+                    last_name=str(payload.get("family_name")),
+                ),
+            )
+            await keycloak_admin.sync_user_role(db, user, roles)
+        else:
+            user = await keycloak_admin.sync_user_role(db, user, roles)
+            user = await user_service.update_user(
+                db=db,
+                user=user,
+                user_in=UserUpdate(
+                    email=str(payload.get("email")),
+                    role=user.role,
+                    first_name=str(payload.get("given_name")),
+                    last_name=str(payload.get("family_name")),
+                    has_driving_license=user.has_driving_license,
+                    is_active=user.is_active,
+                ),
+            )
+
+        profile = UserResponse.model_validate(user)
+        return CurrentUserResponse.model_validate(
+            {**profile.model_dump(), "permissions": permissions}
         )
-        user_id_str: str | None = payload.get("sub")
-        if user_id_str is None:
-            raise credentials_exception
-
-        user_id = UUID(user_id_str)
-    except (jwt.InvalidTokenError, ValueError) as exc:
-        raise credentials_exception from exc
-
-    role_name, permissions = keycloak_admin.extract_role_and_permissions(payload)
-    user = await user_service.get_user_by_id(db, user_id=user_id)
-    if user is not None and not user.is_active:
+    except keycloak_admin.KeycloakAdminError as exc:
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="The user account has been disabled",
-        )
-
-    if user is None:
-        user = await user_service.create_user(
-            db=db,
-            user_in=UserCreateAdmin(
-                id=user_id,
-                email=str(payload.get("email")),
-                role=role_name,
-                first_name=str(payload.get("given_name")),
-                last_name=str(payload.get("family_name")),
-            ),
-        )
-
-    profile = UserResponse.model_validate(user)
-    return CurrentUserResponse.model_validate(
-        {**profile.model_dump(), "permissions": permissions}
-    )
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Could not validate token.",
+        ) from exc

@@ -44,17 +44,18 @@ describe('UserFormComponent', () => {
         lastName: '',
         email: '',
         password: '',
-        role: 'volunteer',
+        role: '',
         hasDrivingLicense: false,
         isActive: true
       });
     });
 
-    it('should default to the first dynamically provided role', () => {
+    it('should require selecting a role in create mode instead of defaulting', () => {
       fixture.componentRef.setInput('roles', ['custom-role']);
       fixture.detectChanges();
 
-      expect(component.form.controls.role.value).toBe('custom-role');
+      expect(component.form.controls.role.value).toBe('');
+      expect(component.form.controls.role.hasError('required')).toBe(true);
     });
 
     it('should require a password when creating a user', () => {
@@ -289,7 +290,7 @@ describe('UserFormComponent', () => {
         lastName: '',
         email: '',
         password: '',
-        role: 'volunteer',
+        role: '',
         hasDrivingLicense: false,
         isActive: true
       });

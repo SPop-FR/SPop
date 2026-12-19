@@ -5,7 +5,7 @@ import pytest
 
 from app.services import keycloak_admin
 from app.services import user as user_service
-from tests.conftest import UUID_1, UUID_2, UUID_3, UUID_999, client
+from tests.conftest import UUID_1, UUID_2, UUID_3, client
 from tests.factories import admin_headers
 
 
@@ -13,7 +13,7 @@ from tests.factories import admin_headers
 def mock_roles(mocker):
     mocker.patch.object(
         keycloak_admin,
-        "get_application_roles",
+        "get_application_roles_names",
         new=AsyncMock(return_value=["admin", "manager", "volunteer"]),
     )
 
@@ -69,7 +69,7 @@ def test_read_users_empty(mocker):
 
 
 def test_read_user_roles_returns_keycloak_names_without_prefix_or_labels():
-    fetch_roles = keycloak_admin.get_application_roles
+    fetch_roles = keycloak_admin.get_application_roles_names
     for _ in range(2):
         response = client.get(
             "/api/users/roles",
@@ -81,8 +81,8 @@ def test_read_user_roles_returns_keycloak_names_without_prefix_or_labels():
     assert fetch_roles.await_count == 2
 
 
-def test_read_user_roles_returns_gateway_error_when_keycloak_fails():
-    keycloak_admin.get_application_roles.side_effect = (
+def test_read_user_roles_returns_server_error_when_keycloak_fails():
+    keycloak_admin.get_application_roles_names.side_effect = (
         keycloak_admin.KeycloakAdminError("internal details")
     )
 
@@ -91,7 +91,7 @@ def test_read_user_roles_returns_gateway_error_when_keycloak_fails():
         headers=admin_headers(),
     )
 
-    assert response.status_code == 502
+    assert response.status_code == 500
     assert response.json() == {"detail": "Could not load roles from Keycloak."}
     assert "internal details" not in response.text
 
@@ -127,7 +127,7 @@ def test_update_user_rejects_role_outside_keycloak_catalog(mocker):
 
     assert response.status_code == 422
     assert response.json()["detail"] == "Invalid role specified."
-    keycloak_admin.get_application_roles.assert_awaited_once()
+    keycloak_admin.get_application_roles_names.assert_awaited_once()
 
 
 def test_read_current_user_success(set_current_user):
@@ -169,38 +169,28 @@ def test_volunteer_can_read_current_user(set_current_user):
     assert response.json()["role"] == "volunteer"
 
 
-def test_delete_user_success(mocker):
-    """DELETE /users/{id}."""
+def test_create_user_endpoint_is_disabled():
+    """POST /users is disabled while user creation is managed by Keycloak."""
 
-    mocker.patch.object(
-        user_service,
-        "get_user_by_id",
-        new=AsyncMock(return_value=object()),
+    response = client.post(
+        "/api/users",
+        json={
+            "email": "new@example.com",
+            "role": "volunteer",
+            "first_name": "New",
+            "last_name": "User",
+        },
     )
 
-    mocker.patch.object(
-        user_service,
-        "delete_user",
-        new=AsyncMock(return_value=None),
-    )
+    assert response.status_code == 405
+
+
+def test_delete_user_endpoint_is_disabled():
+    """DELETE /users/{id} is disabled while user deletion is managed by Keycloak."""
 
     response = client.delete(f"/api/users/{UUID_1}")
 
-    assert response.status_code == 204
-
-
-def test_delete_user_not_found(mocker):
-    """Deleting an unknown user returns 404."""
-
-    mocker.patch.object(
-        user_service,
-        "get_user_by_id",
-        new=AsyncMock(return_value=None),
-    )
-
-    response = client.delete(f"/api/users/{UUID_999}")
-
-    assert response.status_code == 404
+    assert response.status_code == 405
 
 
 def test_update_user_changes_keycloak_role_before_local_mirror(mocker):
@@ -220,8 +210,8 @@ def test_update_user_changes_keycloak_role_before_local_mirror(mocker):
         **{
             **user.__dict__,
             "role": "manager",
-            "email": "updated@example.com",
-            "first_name": "Updated",
+            "has_driving_license": True,
+            "is_active": False,
         }
     )
     mocker.patch.object(
@@ -229,42 +219,37 @@ def test_update_user_changes_keycloak_role_before_local_mirror(mocker):
         "get_user_by_id",
         new=AsyncMock(return_value=user),
     )
-    mocker.patch.object(
-        user_service,
-        "get_user_by_email",
-        new=AsyncMock(return_value=None),
-    )
     replace_role = mocker.patch.object(
         keycloak_admin,
         "replace_user_role",
         new=AsyncMock(return_value=[{"id": "volunteer", "name": "role:volunteer"}]),
     )
-    update_user = mocker.patch.object(
+    update_user_base = mocker.patch.object(
         user_service,
-        "update_user",
+        "update_user_base",
         new=AsyncMock(return_value=updated_user),
     )
 
     response = client.put(
         f"/api/users/{UUID_1}",
         json={
-            "email": "updated@example.com",
-            "first_name": "Updated",
-            "last_name": "Example",
             "role": "manager",
-            "is_active": True,
-            "has_driving_license": False,
+            "is_active": False,
+            "has_driving_license": True,
         },
     )
 
     assert response.status_code == 200
     assert response.json()["role"] == "manager"
-    keycloak_admin.get_application_roles.assert_awaited_once()
+    assert response.json()["email"] == "user@example.com"
+    keycloak_admin.get_application_roles_names.assert_awaited_once()
     replace_role.assert_awaited_once_with(
         user_id=user.id,
         role="manager",
     )
-    assert update_user.await_args.kwargs["user_in"].role == "manager"
+    assert update_user_base.await_args.kwargs["user_in"].role == "manager"
+    assert update_user_base.await_args.kwargs["user_in"].is_active is False
+    assert update_user_base.await_args.kwargs["user_in"].has_driving_license is True
 
 
 def test_update_user_does_not_change_local_role_when_keycloak_fails(mocker):
@@ -299,30 +284,27 @@ def test_update_user_does_not_change_local_role_when_keycloak_fails(mocker):
             )
         ),
     )
-    update_user = mocker.patch.object(
+    update_user_base = mocker.patch.object(
         user_service,
-        "update_user",
+        "update_user_base",
         new=AsyncMock(),
     )
 
     response = client.put(
         f"/api/users/{UUID_1}",
         json={
-            "email": "updated@example.com",
-            "first_name": "Updated",
-            "last_name": "Example",
             "role": "manager",
             "is_active": True,
             "has_driving_license": False,
         },
     )
 
-    assert response.status_code == 502
+    assert response.status_code == 500
     assert "KEYCLOAK_CLIENT_UUID" not in response.text
     assert "role_name" not in response.text
     assert "role:manager" not in response.text
     assert response.json() == {"detail": "Could not update the user's Keycloak role."}
-    update_user.assert_not_awaited()
+    update_user_base.assert_not_awaited()
 
 
 def test_update_user_returns_generic_error_when_keycloak_role_update_fails(mocker):
@@ -361,18 +343,65 @@ def test_update_user_returns_generic_error_when_keycloak_role_update_fails(mocke
     response = client.put(
         f"/api/users/{UUID_1}",
         json={
-            "email": "updated@example.com",
-            "first_name": "Updated",
-            "last_name": "Example",
             "role": "manager",
             "is_active": True,
             "has_driving_license": False,
         },
     )
 
-    assert response.status_code == 502
+    assert response.status_code == 500
     assert response.json() == {"detail": "Could not update the user's Keycloak role."}
     assert "internal configuration details" not in response.text
+
+
+def test_update_user_rolls_back_keycloak_role_when_local_update_fails(mocker):
+    from sqlalchemy.exc import SQLAlchemyError
+
+    user = SimpleNamespace(
+        id=UUID_1,
+        email="user@example.com",
+        role="volunteer",
+        first_name="User",
+        last_name="Example",
+        is_active=True,
+        has_driving_license=False,
+        picture_path=None,
+        created_at=None,
+        teams=[],
+    )
+    previous_roles = [{"id": "volunteer", "name": "role:volunteer"}]
+    mocker.patch.object(
+        user_service,
+        "get_user_by_id",
+        new=AsyncMock(return_value=user),
+    )
+    mocker.patch.object(
+        keycloak_admin,
+        "replace_user_role",
+        new=AsyncMock(return_value=previous_roles),
+    )
+    restore_roles = mocker.patch.object(
+        keycloak_admin,
+        "restore_user_roles",
+        new=AsyncMock(),
+    )
+    mocker.patch.object(
+        user_service,
+        "update_user_base",
+        new=AsyncMock(side_effect=SQLAlchemyError("db failure")),
+    )
+
+    with pytest.raises(SQLAlchemyError):
+        client.put(
+            f"/api/users/{UUID_1}",
+            json={
+                "role": "manager",
+                "is_active": True,
+                "has_driving_license": False,
+            },
+        )
+
+    restore_roles.assert_awaited_once_with(UUID_1, previous_roles)
 
 
 def test_update_user_skips_keycloak_when_role_is_unchanged(mocker):
@@ -405,16 +434,13 @@ def test_update_user_skips_keycloak_when_role_is_unchanged(mocker):
     )
     mocker.patch.object(
         user_service,
-        "update_user",
+        "update_user_base",
         new=AsyncMock(return_value=user),
     )
 
     response = client.put(
         f"/api/users/{UUID_1}",
         json={
-            "email": "user@example.com",
-            "first_name": "User",
-            "last_name": "Example",
             "role": "volunteer",
             "is_active": True,
             "has_driving_license": False,
@@ -422,7 +448,7 @@ def test_update_user_skips_keycloak_when_role_is_unchanged(mocker):
     )
 
     assert response.status_code == 200
-    keycloak_admin.get_application_roles.assert_not_awaited()
+    keycloak_admin.get_application_roles_names.assert_not_awaited()
     replace_role.assert_not_awaited()
 
 
@@ -470,16 +496,6 @@ def test_manager_cannot_update_user(mocker, set_current_user):
     replace_role.assert_not_awaited()
 
 
-def test_manager_cannot_delete_user(set_current_user):
-    """A manager cannot delete users."""
-
-    set_current_user("manager")
-
-    response = client.delete(f"/api/users/{UUID_1}")
-
-    assert response.status_code == 403
-
-
 def test_volunteer_cannot_read_users(set_current_user):
     """A volunteer cannot read users."""
 
@@ -506,15 +522,5 @@ def test_volunteer_cannot_update_user(set_current_user):
             "has_driving_license": False,
         },
     )
-
-    assert response.status_code == 403
-
-
-def test_volunteer_cannot_delete_user(set_current_user):
-    """A volunteer cannot delete users."""
-
-    set_current_user("volunteer")
-
-    response = client.delete(f"/api/users/{UUID_1}")
 
     assert response.status_code == 403
