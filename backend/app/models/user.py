@@ -17,6 +17,7 @@ class User(Base):
 
     __tablename__ = "sp_user"
 
+    # Values retrieved from Keycloak. Keycloak is the source of truth for these fields. Can be out of sync.
     id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4, index=True)
     email: Mapped[str] = mapped_column(String, unique=True, index=True)
     first_name: Mapped[str] = mapped_column(String)

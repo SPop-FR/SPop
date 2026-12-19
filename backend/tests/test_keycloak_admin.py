@@ -35,7 +35,7 @@ async def test_get_application_roles_returns_names_without_prefix_or_labels(mock
         SecretStr("test-secret"),
     )
 
-    roles = await keycloak_admin.get_application_roles()
+    roles = await keycloak_admin.get_application_roles_names()
 
     assert roles == ["admin", "volunteer"]
     admin.a_get_client_roles.assert_awaited_once_with(
@@ -100,3 +100,67 @@ async def test_replace_user_role_restores_previous_role_when_assignment_fails(mo
     assert admin.a_delete_client_roles_of_user.await_count == 1
     assert admin.a_assign_client_role.await_args_list[0].args[2] == [NEW_ROLE]
     assert admin.a_assign_client_role.await_args_list[1].args[2] == [OLD_ROLE]
+
+
+@pytest.mark.asyncio
+async def test_sync_user_role_skips_keycloak_when_token_and_database_match(mocker):
+    user = SimpleNamespace(id=USER_ID, role="volunteer")
+    admin = SimpleNamespace(
+        a_get_client_roles_of_user=AsyncMock(),
+        a_get_client_roles=AsyncMock(),
+    )
+    configured_admin(mocker, admin)
+
+    result = await keycloak_admin.sync_user_role(
+        db=object(),
+        user=user,
+        token_roles=["volunteer"],
+    )
+
+    assert result is user
+    admin.a_get_client_roles_of_user.assert_not_awaited()
+    admin.a_get_client_roles.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_get_application_roles_uses_configured_prefix(mocker):
+    admin = SimpleNamespace(
+        a_get_client_roles=AsyncMock(
+            return_value=[
+                {"name": ":rolevolunteer"},
+                {"name": ":role"},
+                {"name": "role:ignored"},
+                {"name": ":roleadmin"},
+            ]
+        )
+    )
+    configured_admin(mocker, admin)
+    mocker.patch.object(settings, "KEYCLOAK_ROLE_PREFIX", ":role")
+
+    roles = await keycloak_admin.get_application_roles_names()
+
+    assert roles == ["admin", "volunteer"]
+
+
+def test_get_default_role_returns_unprefixed_role_name():
+    roles = [
+        {"name": "role:admin", "attributes": {"default": ["false"]}},
+        {"name": "role:volunteer", "attributes": {"default": ["True"]}},
+    ]
+
+    assert keycloak_admin._default_role(roles) == "volunteer"
+
+
+@pytest.mark.parametrize(
+    "client_roles",
+    [
+        [{"name": "role:volunteer", "attributes": {"default": ["false"]}}],
+        [
+            {"name": "role:volunteer", "attributes": {"default": ["true"]}},
+            {"name": "role:manager", "attributes": {"default": ["true"]}},
+        ],
+    ],
+)
+def test_get_default_role_requires_exactly_one_default_role(client_roles):
+    with pytest.raises(keycloak_admin.KeycloakAdminError):
+        keycloak_admin._default_role(client_roles)

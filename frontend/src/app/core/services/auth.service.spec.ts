@@ -4,6 +4,7 @@ import {
     provideHttpClientTesting
 } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import Keycloak from 'keycloak-js';
 
@@ -17,8 +18,12 @@ describe('AuthService', () => {
     let httpMock: HttpTestingController;
     let keycloakMock: {
         token: string | undefined;
+        authenticated: boolean;
         login: ReturnType<typeof vi.fn>;
         logout: ReturnType<typeof vi.fn>;
+    };
+    let routerMock: {
+        navigate: ReturnType<typeof vi.fn>;
     };
 
     const userDto: UserDto = {
@@ -48,8 +53,12 @@ describe('AuthService', () => {
     beforeEach(() => {
         keycloakMock = {
             token: undefined,
+            authenticated: false,
             login: vi.fn(),
             logout: vi.fn()
+        };
+        routerMock = {
+            navigate: vi.fn().mockResolvedValue(true)
         };
 
         TestBed.configureTestingModule({
@@ -59,6 +68,10 @@ describe('AuthService', () => {
                 {
                     provide: Keycloak,
                     useValue: keycloakMock
+                },
+                {
+                    provide: Router,
+                    useValue: routerMock
                 }
             ]
         });
@@ -67,7 +80,10 @@ describe('AuthService', () => {
         httpMock = TestBed.inject(HttpTestingController);
     });
 
-    afterEach(() => httpMock.verify());
+    afterEach(() => {
+        httpMock.verify();
+        vi.unstubAllGlobals();
+    });
 
     it('does not request a user when no token exists', async () => {
         await expect(
@@ -93,7 +109,7 @@ describe('AuthService', () => {
         expect(service.currentUser()).toEqual(user);
     });
 
-    it('logs out when the current user request fails', async () => {
+    it('clears current user and navigates to /error/unauthorized on 401 without logging out', async () => {
         keycloakMock.token = 'invalid-token';
 
         const initialized = firstValueFrom(service.initializeSession());
@@ -106,7 +122,63 @@ describe('AuthService', () => {
         );
 
         await expect(initialized).resolves.toBeUndefined();
-        expect(keycloakMock.logout).toHaveBeenCalledOnce();
+        expect(keycloakMock.logout).not.toHaveBeenCalled();
+        expect(routerMock.navigate).toHaveBeenCalledWith(['/error', 'unauthorized']);
+        expect(service.currentUser()).toBeNull();
+    });
+
+    it('reloads the page on 401 when backend reports a new user needing fresh login', async () => {
+        const reload = vi
+            .spyOn(service as unknown as { reloadPage: () => void }, 'reloadPage')
+            .mockImplementation(() => undefined);
+        keycloakMock.token = 'new-user-token';
+
+        const initialized = firstValueFrom(service.initializeSession());
+        const request = httpMock.expectOne(
+            `${environment.apiUrl}/users/me`
+        );
+        request.flush(
+            { detail: 'New user. Need to log back in.' },
+            { status: 401, statusText: 'Unauthorized' }
+        );
+
+        await expect(initialized).resolves.toBeUndefined();
+        expect(reload).toHaveBeenCalledOnce();
+        expect(routerMock.navigate).not.toHaveBeenCalled();
+        expect(service.currentUser()).toBeNull();
+    });
+
+    it('navigates to /error/forbidden on 403', async () => {
+        keycloakMock.token = 'disabled-user-token';
+
+        const initialized = firstValueFrom(service.initializeSession());
+        const request = httpMock.expectOne(
+            `${environment.apiUrl}/users/me`
+        );
+        request.flush(
+            { detail: 'The user account has been disabled.' },
+            { status: 403, statusText: 'Forbidden' }
+        );
+
+        await expect(initialized).resolves.toBeUndefined();
+        expect(routerMock.navigate).toHaveBeenCalledWith(['/error', 'forbidden']);
+        expect(service.currentUser()).toBeNull();
+    });
+
+    it('navigates to /error/server-error on 500', async () => {
+        keycloakMock.token = 'token';
+
+        const initialized = firstValueFrom(service.initializeSession());
+        const request = httpMock.expectOne(
+            `${environment.apiUrl}/users/me`
+        );
+        request.flush(
+            { detail: 'Internal error' },
+            { status: 500, statusText: 'Server Error' }
+        );
+
+        await expect(initialized).resolves.toBeUndefined();
+        expect(routerMock.navigate).toHaveBeenCalledWith(['/error', 'server-error']);
         expect(service.currentUser()).toBeNull();
     });
 
@@ -121,15 +193,21 @@ describe('AuthService', () => {
         expect(service.currentUser()).toEqual(user);
     });
 
-    it('delegates authentication actions and token access to Keycloak', () => {
+    it('delegates authentication actions, status, and token access to Keycloak', () => {
         keycloakMock.token = 'access-token';
+        keycloakMock.authenticated = true;
 
         expect(service.token()).toBe('access-token');
+        expect(service.authenticated()).toBe(true);
 
-        service.login();
-        service.logout();
+        service.login('https://app.local/');
+        service.logout('https://app.local/');
 
-        expect(keycloakMock.login).toHaveBeenCalledOnce();
-        expect(keycloakMock.logout).toHaveBeenCalledOnce();
+        expect(keycloakMock.login).toHaveBeenCalledWith({
+            redirectUri: 'https://app.local/'
+        });
+        expect(keycloakMock.logout).toHaveBeenCalledWith({
+            redirectUri: 'https://app.local/'
+        });
     });
 });

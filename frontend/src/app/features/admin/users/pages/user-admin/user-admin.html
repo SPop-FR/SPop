@@ -18,10 +18,10 @@
         <!-- Création -->
 
         <hlm-dialog #userDialog>
-            <button hlmBtn type="button" hlmDialogTrigger (click)="selectedUser.set(null)">
+            <!-- <button hlmBtn type="button" hlmDialogTrigger (click)="selectedUser.set(null)">
                 <ng-icon name="lucidePlus" />
                 Créer un utilisateur
-            </button>
+            </button> -->
 
             <hlm-dialog-content *hlmDialogPortal="let ctx" class="sm:max-w-[600px]">
                 <hlm-dialog-header>
@@ -280,14 +280,14 @@
                                         </button>
                                     </hlm-dropdown-menu-group>
 
-                                    <hlm-dropdown-menu-separator />
+                                    <!-- <hlm-dropdown-menu-separator />
 
                                     <hlm-dropdown-menu-group>
                                         <button hlmDropdownMenuItem variant="destructive"
                                             [hlmAlertDialogTriggerFor]="deleteDialog" (click)="confirmDelete(user)">
                                             Supprimer
                                         </button>
-                                    </hlm-dropdown-menu-group>
+                                    </hlm-dropdown-menu-group> -->
 
                                 </hlm-dropdown-menu>
 
@@ -308,7 +308,7 @@
         }
 
     </section>
-    <hlm-alert-dialog #deleteDialog="hlmAlertDialog">
+    <!-- <hlm-alert-dialog #deleteDialog="hlmAlertDialog">
         <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx" size="sm">
             <hlm-alert-dialog-header>
                 <h2 hlmAlertDialogTitle>
@@ -336,6 +336,6 @@
                 </button>
             </hlm-alert-dialog-footer>
         </hlm-alert-dialog-content>
-    </hlm-alert-dialog>
+    </hlm-alert-dialog> -->
 
 </div>

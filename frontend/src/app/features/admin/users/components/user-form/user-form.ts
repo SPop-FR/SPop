@@ -76,8 +76,6 @@ export class UserFormComponent {
   constructor() {
     effect(() => {
       const user = this.user();
-      const roles = this.roles();
-      const defaultRole = roles[0] ?? '';
 
       this.isEditMode.set(!!user);
 
@@ -102,7 +100,7 @@ export class UserFormComponent {
           lastName: '',
           email: '',
           password: '',
-          role: defaultRole,
+          role: '',
           hasDrivingLicense: false,
           isActive: true
         });

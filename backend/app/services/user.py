@@ -5,7 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.user import User
-from app.schemas.user import UserCreateAdmin, UserUpdate
+from app.schemas.user import UserCreateAdmin, UserUpdate, UserUpdateBase
 
 
 async def get_user_by_email(db: AsyncSession, email: str) -> User | None:
@@ -41,6 +41,22 @@ async def delete_user(db: AsyncSession, user: User) -> None:
     await db.commit()
 
 
+async def update_user_base(
+    db: AsyncSession,
+    user: User,
+    user_in: UserUpdateBase,
+) -> User:
+    """Update an existing user."""
+
+    user.role = user_in.role
+    user.has_driving_license = user_in.has_driving_license
+    user.is_active = user_in.is_active
+
+    await db.commit()
+
+    return user
+
+
 async def update_user(
     db: AsyncSession,
     user: User,
@@ -55,6 +71,18 @@ async def update_user(
     user.has_driving_license = user_in.has_driving_license
     user.is_active = user_in.is_active
 
+    await db.commit()
+
+    return user
+
+
+async def update_user_role(
+    db: AsyncSession,
+    user: User,
+    role: str,
+) -> User:
+    """Update an existing user's role."""
+    user.role = role
     await db.commit()
 
     return user

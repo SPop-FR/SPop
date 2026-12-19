@@ -1,5 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Router } from '@angular/router';
 import { catchError, map, Observable, of, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { User, UserDto } from '../models/user.model';
@@ -17,36 +18,51 @@ export interface LoginResponse {
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly keycloak = inject(Keycloak);
+  private readonly router = inject(Router);
 
   private readonly _currentUser = signal<User | null>(null);
 
   public readonly currentUser = this._currentUser.asReadonly();
 
-  public loadCurrentUser(): Observable<User> {
+  public loadCurrentUser(): Observable<User | undefined> {
     return this.http.get<UserDto>(`${environment.apiUrl}/users/me`).pipe(
       map(UserMapper.toDomain),
       tap((user) => this._currentUser.set(user)),
+      catchError((error: HttpErrorResponse) => {
+        this._currentUser.set(null);
+        if (error.status === 401) {
+          if (error.error["detail"].toLowerCase().includes('log back in'))
+            this.reloadPage();
+          else this.router.navigate(['/error', 'unauthorized']);
+        } else if (error.status === 403) this.router.navigate(['/error', 'forbidden']);
+        else this.router.navigate(['/error', 'server-error']);
+        return of(undefined);
+      })
     );
+  }
+
+  protected reloadPage(): void {
+    window.location.reload();
   }
 
   public initializeSession(): Observable<void> {
     if (!this.token()) return of(undefined);
 
     return this.loadCurrentUser().pipe(
-      map(() => undefined),
-      catchError(() => {
-        this.logout();
-        return of(undefined);
-      }),
+      map(() => undefined)
     );
   }
 
-  public login(): void {
-    this.keycloak.login();
+  public login(redirectUri?: string): void {
+    this.keycloak.login({ redirectUri });
   }
 
-  public logout(): void {
-    this.keycloak.logout();
+  public logout(redirectUri?: string): void {
+    this.keycloak.logout({ redirectUri });
+  }
+
+  public authenticated(): boolean {
+    return this.keycloak.authenticated;
   }
 
   public token(): string | undefined {
