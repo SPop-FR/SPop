@@ -61,7 +61,7 @@
         <ng-template hlmComboboxValues let-values>
           @for (user of values; track user.id) {
             <hlm-combobox-chip [value]="user">
-              {{ user.firstName }} {{ user.lastName }}
+              {{ user.first_name }} {{ user.last_name }}
             </hlm-combobox-chip>
           }
         </ng-template>
@@ -76,7 +76,7 @@
           @for (user of availableUsers(); track user.id) {
             <hlm-combobox-item [value]="user">
               <div class="flex flex-col">
-                <span> {{ user.firstName }} {{ user.lastName }} </span>
+                <span> {{ user.first_name }} {{ user.last_name }} </span>
                 <span class="text-xs text-muted-foreground">
                   {{ user.email }}
                 </span>

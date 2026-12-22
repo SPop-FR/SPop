@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { Permission } from '../../models/permission.model';
-import { User } from '../../models/user.model';
+import { CurrentUserResponse } from '@/client';
 import { AuthService } from '../../services/auth.service';
 import { PermissionService } from '../../services/permission.service';
 import { Navbar } from './navbar';
@@ -15,9 +15,9 @@ describe('Navbar', () => {
   let permissionService: {
     has: ReturnType<typeof vi.fn>;
   };
-  let currentUserSignal: WritableSignal<User | null>;
+  let currentUserSignal: WritableSignal<CurrentUserResponse | null>;
   let authService: {
-    currentUser: ReturnType<WritableSignal<User | null>['asReadonly']>;
+    currentUser: ReturnType<WritableSignal<CurrentUserResponse | null>['asReadonly']>;
     logout: ReturnType<typeof vi.fn>;
   };
 
@@ -25,7 +25,7 @@ describe('Navbar', () => {
     permissionService = {
       has: vi.fn(),
     };
-    currentUserSignal = signal<User | null>(null);
+    currentUserSignal = signal<CurrentUserResponse | null>(null);
     authService = {
       currentUser: currentUserSignal.asReadonly(),
       logout: vi.fn(),
@@ -134,11 +134,11 @@ describe('Navbar', () => {
       id: '1',
       email: 'jean.dupont@spop.fr',
       role: 'admin',
-      firstName: 'Jean',
-      lastName: 'Dupont',
-      isActive: true,
-      hasDrivingLicense: false,
-      picturePath: null,
+      first_name: 'Jean',
+      last_name: 'Dupont',
+      is_active: true,
+      has_driving_license: false,
+      picture_path: null,
       permissions: [],
     });
 
@@ -157,11 +157,11 @@ describe('Navbar', () => {
       id: '1',
       email: 'jean.dupont@spop.fr',
       role: 'admin',
-      firstName: 'Jean',
-      lastName: 'Dupont',
-      isActive: true,
-      hasDrivingLicense: false,
-      picturePath: null,
+      first_name: 'Jean',
+      last_name: 'Dupont',
+      is_active: true,
+      has_driving_license: false,
+      picture_path: null,
       permissions: [],
     });
 

@@ -5,10 +5,12 @@ import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import Keycloak from 'keycloak-js';
 
+import { client } from '@/client/client.gen';
+import { provideHeyApiClient } from '@/client/client/client.gen';
 import { AuthService } from './auth.service';
 import { environment } from '../../../environments/environment';
 import { Permission } from '../models/permission.model';
-import { User, UserDto } from '../models/user.model';
+import { CurrentUserResponse } from '@/client';
 
 describe('AuthService', () => {
   let service: AuthService;
@@ -23,7 +25,7 @@ describe('AuthService', () => {
     navigate: ReturnType<typeof vi.fn>;
   };
 
-  const userDto: UserDto = {
+  const userDto: CurrentUserResponse = {
     id: '00000000-0000-0000-0000-000000000001',
     email: 'admin@spop.fr',
     role: 'admin',
@@ -35,15 +37,15 @@ describe('AuthService', () => {
     permissions: Object.values(Permission),
   };
 
-  const user: User = {
+  const user: CurrentUserResponse = {
     id: '00000000-0000-0000-0000-000000000001',
     email: 'admin@spop.fr',
     role: 'admin',
-    firstName: 'Jean',
-    lastName: 'Dupont',
-    isActive: true,
-    hasDrivingLicense: true,
-    picturePath: null,
+    first_name: 'Jean',
+    last_name: 'Dupont',
+    is_active: true,
+    has_driving_license: true,
+    picture_path: null,
     permissions: Object.values(Permission),
   };
 
@@ -62,6 +64,7 @@ describe('AuthService', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideHeyApiClient(client),
         {
           provide: Keycloak,
           useValue: keycloakMock,
@@ -93,7 +96,7 @@ describe('AuthService', () => {
     keycloakMock.token = 'access-token';
 
     const initialized = firstValueFrom(service.initializeSession());
-    const request = httpMock.expectOne(`${environment.apiUrl}/users/me`);
+    const request = await vi.waitFor(() => httpMock.expectOne(`${environment.apiUrl}/users/me`));
 
     expect(request.request.method).toBe('GET');
     request.flush(userDto);
@@ -106,7 +109,7 @@ describe('AuthService', () => {
     keycloakMock.token = 'invalid-token';
 
     const initialized = firstValueFrom(service.initializeSession());
-    const request = httpMock.expectOne(`${environment.apiUrl}/users/me`);
+    const request = await vi.waitFor(() => httpMock.expectOne(`${environment.apiUrl}/users/me`));
     request.flush(
       { detail: 'Could not validate credentials' },
       { status: 401, statusText: 'Unauthorized' },
@@ -125,7 +128,7 @@ describe('AuthService', () => {
     keycloakMock.token = 'new-user-token';
 
     const initialized = firstValueFrom(service.initializeSession());
-    const request = httpMock.expectOne(`${environment.apiUrl}/users/me`);
+    const request = await vi.waitFor(() => httpMock.expectOne(`${environment.apiUrl}/users/me`));
     request.flush(
       { detail: 'New user. Need to log back in.' },
       { status: 401, statusText: 'Unauthorized' },
@@ -141,7 +144,7 @@ describe('AuthService', () => {
     keycloakMock.token = 'disabled-user-token';
 
     const initialized = firstValueFrom(service.initializeSession());
-    const request = httpMock.expectOne(`${environment.apiUrl}/users/me`);
+    const request = await vi.waitFor(() => httpMock.expectOne(`${environment.apiUrl}/users/me`));
     request.flush(
       { detail: 'The user account has been disabled.' },
       { status: 403, statusText: 'Forbidden' },
@@ -156,7 +159,7 @@ describe('AuthService', () => {
     keycloakMock.token = 'token';
 
     const initialized = firstValueFrom(service.initializeSession());
-    const request = httpMock.expectOne(`${environment.apiUrl}/users/me`);
+    const request = await vi.waitFor(() => httpMock.expectOne(`${environment.apiUrl}/users/me`));
     request.flush({ detail: 'Internal error' }, { status: 500, statusText: 'Server Error' });
 
     await expect(initialized).resolves.toBeUndefined();
@@ -166,7 +169,7 @@ describe('AuthService', () => {
 
   it('loads and maps the current user', async () => {
     const loadedUser = firstValueFrom(service.loadCurrentUser());
-    const request = httpMock.expectOne(`${environment.apiUrl}/users/me`);
+    const request = await vi.waitFor(() => httpMock.expectOne(`${environment.apiUrl}/users/me`));
     request.flush(userDto);
 
     await expect(loadedUser).resolves.toEqual(user);

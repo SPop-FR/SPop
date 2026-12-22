@@ -8,11 +8,11 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 
+import { MaraudeResponse } from '@/client';
 import {
   MaraudeFormComponent,
   MaraudeFormSubmit,
 } from '../../components/maraude-form/maraude-form';
-import { Maraude } from '../../data/maraude.model';
 import { MaraudeStore } from '../../data/maraude.store';
 import { TeamStore } from '../../../teams/data/team.store';
 
@@ -34,7 +34,7 @@ export class MaraudeAdminComponent {
   readonly store = inject(MaraudeStore);
   readonly teamStore = inject(TeamStore);
 
-  readonly selectedMaraude = signal<Maraude | null>(null);
+  readonly selectedMaraude = signal<MaraudeResponse | null>(null);
 
   openCreate(): void {
     this.selectedMaraude.set(null);

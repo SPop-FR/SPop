@@ -59,22 +59,22 @@
             @for (maraude of store.sortedMaraudes(); track maraude.id) {
               <tr hlmTableRow>
                 <td hlmTableCell class="font-medium">
-                  {{ maraude.plannedDate }}
+                  {{ maraude.planned_date }}
                 </td>
 
                 <td hlmTableCell>
-                  {{ getTeamName(maraude.teamId) }}
+                  {{ getTeamName(maraude.team_id) }}
                 </td>
 
                 <td hlmTableCell>
-                  {{ maraude.participants.length }}
-                  participant{{ maraude.participants.length > 1 ? 's' : '' }}
+                  {{ maraude.participants?.length ?? 0 }}
+                  participant{{ (maraude.participants?.length ?? 0) > 1 ? 's' : '' }}
                 </td>
 
                 <td hlmTableCell class="max-w-md">
-                  @if (maraude.briefNotes) {
+                  @if (maraude.brief_notes) {
                     <span class="line-clamp-2">
-                      {{ maraude.briefNotes }}
+                      {{ maraude.brief_notes }}
                     </span>
                   } @else {
                     <span class="text-muted-foreground"> Aucun brief renseigné </span>

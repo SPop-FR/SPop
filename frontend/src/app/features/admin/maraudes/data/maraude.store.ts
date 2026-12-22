@@ -1,20 +1,19 @@
-import { HttpErrorResponse } from '@angular/common/http';
-import { computed, inject, Injectable, signal } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
-import { firstValueFrom } from 'rxjs';
+import { computed, inject, Injectable, resource, signal } from '@angular/core';
 
-import { MaraudeService } from '../services/maraude.service';
-import { CreateMaraudeDto, Maraude } from './maraude.model';
+import { MaraudeCreate, MaraudesService } from '@/client';
 
 @Injectable({ providedIn: 'root' })
 export class MaraudeStore {
-  private readonly maraudeService = inject(MaraudeService);
+  private readonly maraudesApi = inject(MaraudesService);
 
   readonly error = signal<string | null>(null);
   readonly isSubmitting = signal(false);
 
-  private readonly maraudesResource = rxResource({
-    stream: () => this.maraudeService.getMaraudes(),
+  private readonly maraudesResource = resource({
+    loader: async () => {
+      const { data } = await this.maraudesApi.readMaraudes();
+      return data ?? [];
+    },
     defaultValue: [],
   });
 
@@ -22,50 +21,58 @@ export class MaraudeStore {
   readonly isLoading = this.maraudesResource.isLoading;
 
   readonly sortedMaraudes = computed(() =>
-    [...this.maraudes()].sort((a, b) => a.plannedDate.localeCompare(b.plannedDate)),
+    [...this.maraudes()].sort((a, b) => a.planned_date.localeCompare(b.planned_date)),
   );
 
   reload(): void {
     this.maraudesResource.reload();
   }
 
-  async createMaraude(dto: CreateMaraudeDto): Promise<boolean> {
+  async createMaraude(dto: MaraudeCreate): Promise<boolean> {
     this.isSubmitting.set(true);
     this.error.set(null);
 
     try {
-      await firstValueFrom(this.maraudeService.createMaraude(dto));
+      const result = await this.maraudesApi.createMaraude({ body: dto });
+      const { error, response } = result as {
+        error?: unknown;
+        response?: { status?: number };
+      };
+      if (error !== undefined) {
+        this.handleError(response?.status);
+        return false;
+      }
 
       this.reload();
       return true;
-    } catch (err) {
-      this.handleError(err);
+    } catch {
+      this.handleError();
       return false;
     } finally {
       this.isSubmitting.set(false);
     }
   }
 
-  private handleError(err: unknown): void {
-    if (err instanceof HttpErrorResponse) {
-      switch (err.status) {
-        case 404:
-          this.error.set('Équipe, parcours ou utilisateur introuvable.');
-          break;
+  private handleError(status?: number): void {
+    switch (status) {
+      case 404:
+        this.error.set('Équipe, parcours ou utilisateur introuvable.');
+        break;
 
-        case 422:
-          this.error.set('Données invalides.');
-          break;
+      case 422:
+        this.error.set('Données invalides.');
+        break;
 
-        case 403:
-          this.error.set('Vous n’avez pas les permissions nécessaires.');
-          break;
+      case 403:
+        this.error.set('Vous n’avez pas les permissions nécessaires.');
+        break;
 
-        default:
-          this.error.set('Une erreur est survenue.');
-      }
-    } else {
-      this.error.set('Erreur réseau ou inconnue.');
+      case undefined:
+        this.error.set('Erreur réseau ou inconnue.');
+        break;
+
+      default:
+        this.error.set('Une erreur est survenue.');
     }
   }
 }

@@ -3,11 +3,11 @@ import { TestBed } from '@angular/core/testing';
 import { AuthService } from './auth.service';
 import { PermissionService } from './permission.service';
 import { Permission } from '../models/permission.model';
-import { User, UserRole } from '../models/user.model';
+import { CurrentUserResponse } from '@/client';
 
 describe('PermissionService', () => {
   let service: PermissionService;
-  let currentUser: User | null;
+  let currentUser: CurrentUserResponse | null;
   let login: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
@@ -123,16 +123,16 @@ describe('PermissionService', () => {
   });
 });
 
-function createUser(role: UserRole, permissions: Permission[]): User {
+function createUser(role: string, permissions: Permission[]): CurrentUserResponse {
   return {
     id: '00000000-0000-0000-0000-000000000001',
     email: 'user@spop.fr',
     role,
-    firstName: 'Jean',
-    lastName: 'Dupont',
-    isActive: true,
-    hasDrivingLicense: false,
-    picturePath: null,
+    first_name: 'Jean',
+    last_name: 'Dupont',
+    is_active: true,
+    has_driving_license: false,
+    picture_path: null,
     permissions,
   };
 }

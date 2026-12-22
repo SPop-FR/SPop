@@ -1,6 +1,7 @@
 import { Component, effect, inject, input, output, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { CreateUserDto, UpdateUserDto, User, UserRole } from '../../data/user.model';
+import { UserResponse } from '@/client';
+import { CreateUserDto, UpdateUserDto, UserRole } from '../../data/user.model';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
@@ -17,7 +18,7 @@ export type UserFormSubmit = CreateUserDto | UpdateUserDto;
 export class UserFormComponent {
   private readonly fb = inject(NonNullableFormBuilder);
 
-  readonly user = input<User | null>(null);
+  readonly user = input<UserResponse | null>(null);
 
   readonly roles = input<UserRole[]>([]);
 
@@ -55,12 +56,12 @@ export class UserFormComponent {
 
       if (user) {
         this.form.patchValue({
-          firstName: user.firstName,
-          lastName: user.lastName,
+          firstName: user.first_name,
+          lastName: user.last_name,
           email: user.email,
           role: user.role,
-          hasDrivingLicense: user.hasDrivingLicense,
-          isActive: user.isActive,
+          hasDrivingLicense: user.has_driving_license,
+          isActive: user.is_active,
         });
 
         this.form.controls.password.clearValidators();

@@ -6,9 +6,10 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 
-import { CreateTeamDto, Team, TeamDay, UpdateTeamDto } from '../../data/team.model';
+import { TeamCreate, TeamResponse, TeamUpdate } from '@/client';
+import { TeamDay } from '../../data/team.model';
 
-export type TeamFormSubmit = CreateTeamDto | UpdateTeamDto;
+export type TeamFormSubmit = TeamCreate | TeamUpdate;
 
 @Component({
   selector: 'app-team-form',
@@ -26,7 +27,7 @@ export type TeamFormSubmit = CreateTeamDto | UpdateTeamDto;
 export class TeamFormComponent {
   private readonly fb = inject(NonNullableFormBuilder);
 
-  readonly team = input<Team | null>(null);
+  readonly team = input<TeamResponse | null>(null);
   readonly error = input<string | null>(null);
   readonly isSubmitting = input(false);
   readonly submitTeam = output<TeamFormSubmit>();
@@ -62,7 +63,7 @@ export class TeamFormComponent {
         this.form.patchValue({
           name: team.name,
           description: team.description ?? '',
-          day: team.day,
+          day: team.day as TeamDay,
         });
 
         return;
@@ -85,7 +86,7 @@ export class TeamFormComponent {
     const value = this.form.getRawValue();
 
     if (this.isEditMode()) {
-      const dto: UpdateTeamDto = {
+      const dto: TeamUpdate = {
         name: value.name,
         description: value.description || null,
         day: value.day,
@@ -96,7 +97,7 @@ export class TeamFormComponent {
       return;
     }
 
-    const dto: CreateTeamDto = {
+    const dto: TeamCreate = {
       name: value.name,
       description: value.description || null,
       day: value.day,

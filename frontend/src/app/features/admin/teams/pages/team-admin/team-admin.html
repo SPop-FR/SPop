@@ -96,19 +96,19 @@
                   <div class="space-y-2">
                     <div class="flex items-center gap-2">
                       <span class="font-medium">
-                        {{ team.members.length }}
+                        {{ team.members?.length ?? 0 }}
                       </span>
 
                       <span class="text-sm text-muted-foreground"> membre(s) </span>
                     </div>
 
-                    @if (team.members.length > 0) {
+                    @if ((team.members?.length ?? 0) > 0) {
                       <div class="space-y-1">
-                        @for (member of team.members; track member.id) {
+                        @for (member of team.members ?? []; track member.id) {
                           <div class="flex items-center justify-between gap-3">
                             <div class="text-sm">
-                              {{ member.firstName }}
-                              {{ member.lastName }}
+                              {{ member.first_name }}
+                              {{ member.last_name }}
                             </div>
 
                             <button
@@ -180,9 +180,7 @@
 
         <p hlmDialogDescription>
           Ajoutez un ou plusieurs utilisateurs à
-          <strong>
-            {{ teamForMember()?.name }} </strong
-          >.
+          <strong> {{ teamForMember()?.name }} </strong>.
         </p>
       </hlm-dialog-header>
 
@@ -194,8 +192,8 @@
             <ng-template hlmComboboxValues let-values>
               @for (user of values; track user.id) {
                 <hlm-combobox-chip [value]="user">
-                  {{ user.firstName }}
-                  {{ user.lastName }}
+                  {{ user.first_name }}
+                  {{ user.last_name }}
                 </hlm-combobox-chip>
               }
             </ng-template>
@@ -211,8 +209,8 @@
                 <hlm-combobox-item [value]="user">
                   <div class="flex flex-col">
                     <span>
-                      {{ user.firstName }}
-                      {{ user.lastName }}
+                      {{ user.first_name }}
+                      {{ user.last_name }}
                     </span>
 
                     <span class="text-xs text-muted-foreground">

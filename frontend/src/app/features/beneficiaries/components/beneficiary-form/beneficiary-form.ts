@@ -6,17 +6,10 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 
-import {
-  AgeRange,
-  AlertLevel,
-  Beneficiary,
-  BeneficiaryStatus,
-  CreateBeneficiaryDto,
-  Gender,
-  UpdateBeneficiaryDto,
-} from '../../data/beneficiary.model';
+import { BeneficiaryCreate, BeneficiaryResponse, BeneficiaryUpdate } from '@/client';
+import { AgeRange, AlertLevel, BeneficiaryStatus, Gender } from '../../data/beneficiary.model';
 
-export type BeneficiaryFormSubmit = CreateBeneficiaryDto | UpdateBeneficiaryDto;
+export type BeneficiaryFormSubmit = BeneficiaryCreate | BeneficiaryUpdate;
 
 @Component({
   selector: 'app-beneficiary-form',
@@ -34,7 +27,7 @@ export type BeneficiaryFormSubmit = CreateBeneficiaryDto | UpdateBeneficiaryDto;
 export class BeneficiaryFormComponent {
   private readonly fb = inject(NonNullableFormBuilder);
 
-  readonly beneficiary = input<Beneficiary | null>(null);
+  readonly beneficiary = input<BeneficiaryResponse | null>(null);
   readonly error = input<string | null>(null);
   readonly isSubmitting = input(false);
 
@@ -108,14 +101,14 @@ export class BeneficiaryFormComponent {
 
       if (beneficiary) {
         this.form.patchValue({
-          firstName: beneficiary.firstName,
-          lastName: beneficiary.lastName,
-          ageRange: beneficiary.ageRange,
-          gender: beneficiary.gender,
-          usualLocation: beneficiary.usualLocation,
-          physicalDescription: beneficiary.physicalDescription ?? '',
-          alertFlag: beneficiary.alertFlag,
-          status: beneficiary.status,
+          firstName: beneficiary.firstname,
+          lastName: beneficiary.lastname,
+          ageRange: beneficiary.age_range as AgeRange,
+          gender: beneficiary.gender as Gender,
+          usualLocation: beneficiary.usual_location,
+          physicalDescription: beneficiary.physical_description ?? '',
+          alertFlag: beneficiary.alert_flag as AlertLevel,
+          status: beneficiary.status as BeneficiaryStatus,
         });
 
         return;
@@ -143,14 +136,14 @@ export class BeneficiaryFormComponent {
     const value = this.form.getRawValue();
 
     if (this.isEditMode()) {
-      const dto: UpdateBeneficiaryDto = {
-        firstName: value.firstName,
-        lastName: value.lastName,
-        ageRange: value.ageRange,
+      const dto: BeneficiaryUpdate = {
+        firstname: value.firstName,
+        lastname: value.lastName,
+        age_range: value.ageRange,
         gender: value.gender,
-        usualLocation: value.usualLocation,
-        physicalDescription: value.physicalDescription || null,
-        alertFlag: value.alertFlag,
+        usual_location: value.usualLocation,
+        physical_description: value.physicalDescription || null,
+        alert_flag: value.alertFlag,
         status: value.status,
       };
 
@@ -159,14 +152,14 @@ export class BeneficiaryFormComponent {
       return;
     }
 
-    const dto: CreateBeneficiaryDto = {
-      firstName: value.firstName,
-      lastName: value.lastName,
-      ageRange: value.ageRange,
+    const dto: BeneficiaryCreate = {
+      firstname: value.firstName,
+      lastname: value.lastName,
+      age_range: value.ageRange,
       gender: value.gender,
-      usualLocation: value.usualLocation,
-      physicalDescription: value.physicalDescription || null,
-      alertFlag: value.alertFlag,
+      usual_location: value.usualLocation,
+      physical_description: value.physicalDescription || null,
+      alert_flag: value.alertFlag,
     };
 
     this.submitBeneficiary.emit(dto);

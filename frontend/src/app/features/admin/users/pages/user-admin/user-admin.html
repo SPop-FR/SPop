@@ -142,8 +142,8 @@
             @for (user of store.filteredUsers(); track user.id) {
               <tr hlmTableRow>
                 <td hlmTableCell class="font-medium">
-                  {{ user.firstName }}
-                  {{ user.lastName }}
+                  {{ user.first_name }}
+                  {{ user.last_name }}
                 </td>
 
                 <td hlmTableCell class="text-muted-foreground">
@@ -155,7 +155,7 @@
                 </td>
 
                 <td hlmTableCell>
-                  @if (user.hasDrivingLicense) {
+                  @if (user.has_driving_license) {
                     <span class="text-sm"> Oui </span>
                   } @else {
                     <span class="text-sm text-muted-foreground"> Non </span>
@@ -163,7 +163,7 @@
                 </td>
 
                 <td hlmTableCell>
-                  @if (user.isActive) {
+                  @if (user.is_active) {
                     <span
                       class="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800"
                     >

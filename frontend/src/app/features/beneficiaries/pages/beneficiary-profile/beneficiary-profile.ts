@@ -9,13 +9,8 @@ import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { BrnDialog } from '@spartan-ng/brain/dialog';
 import { toast } from '@spartan-ng/brain/sonner';
 
-import {
-  AgeRange,
-  AlertLevel,
-  Beneficiary,
-  BeneficiaryStatus,
-  Gender,
-} from '../../data/beneficiary.model';
+import { BeneficiaryResponse } from '@/client';
+import { AgeRange, AlertLevel, BeneficiaryStatus, Gender } from '../../data/beneficiary.model';
 
 import {
   BeneficiaryFormComponent,
@@ -45,7 +40,7 @@ export class BeneficiaryProfileComponent {
 
   readonly editDialog = viewChild(BrnDialog);
 
-  readonly beneficiaryToDelete = signal<Beneficiary | null>(null);
+  readonly beneficiaryToDelete = signal<BeneficiaryResponse | null>(null);
 
   readonly AgeRange = AgeRange;
   readonly AlertLevel = AlertLevel;
@@ -67,11 +62,11 @@ export class BeneficiaryProfileComponent {
     [Gender.UNKNOWN]: 'Non renseigné',
   };
 
-  readonly ageRangeToString = (ageRange: AgeRange): string =>
-    this.ageRangeLabels[ageRange] ?? 'Non renseigné';
+  readonly ageRangeToString = (ageRange: string): string =>
+    this.ageRangeLabels[ageRange as AgeRange] ?? 'Non renseigné';
 
-  readonly genderToString = (gender: Gender): string =>
-    this.genderLabels[gender] ?? 'Non renseigné';
+  readonly genderToString = (gender: string): string =>
+    this.genderLabels[gender as Gender] ?? 'Non renseigné';
 
   constructor() {
     const id = this.route.snapshot.paramMap.get('id');
@@ -133,13 +128,13 @@ export class BeneficiaryProfileComponent {
         : BeneficiaryStatus.ACTIVE;
 
     const success = await this.store.updateBeneficiary(beneficiary.id, {
-      firstName: beneficiary.firstName,
-      lastName: beneficiary.lastName,
-      ageRange: beneficiary.ageRange,
+      firstname: beneficiary.firstname,
+      lastname: beneficiary.lastname,
+      age_range: beneficiary.age_range,
       gender: beneficiary.gender,
-      usualLocation: beneficiary.usualLocation,
-      physicalDescription: beneficiary.physicalDescription,
-      alertFlag: beneficiary.alertFlag,
+      usual_location: beneficiary.usual_location,
+      physical_description: beneficiary.physical_description,
+      alert_flag: beneficiary.alert_flag,
       status: newStatus,
     });
 
@@ -160,7 +155,7 @@ export class BeneficiaryProfileComponent {
     }
   }
 
-  confirmDelete(beneficiary: Beneficiary): void {
+  confirmDelete(beneficiary: BeneficiaryResponse): void {
     this.beneficiaryToDelete.set(beneficiary);
   }
 

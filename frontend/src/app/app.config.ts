@@ -14,6 +14,8 @@ import {
 } from 'keycloak-angular';
 import { environment } from '../environments/environment';
 import { AuthService } from './core/services/auth.service';
+import { client } from '@/client/client.gen';
+import { provideHeyApiClient } from '@/client/client/client.gen';
 import Keycloak from 'keycloak-js';
 import { firstValueFrom } from 'rxjs';
 
@@ -48,6 +50,7 @@ export const appConfig: ApplicationConfig = {
       ],
     },
     provideHttpClient(withInterceptors([includeBearerTokenInterceptor])),
+    provideHeyApiClient(client),
     provideAppInitializer(async () => {
       const keycloak = inject(Keycloak);
       const auth = inject(AuthService);

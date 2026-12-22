@@ -133,20 +133,20 @@
             @for (beneficiary of store.filteredBeneficiaries(); track beneficiary.id) {
               <tr hlmTableRow>
                 <td hlmTableCell class="font-medium">
-                  {{ beneficiary.firstName }}
-                  {{ beneficiary.lastName }}
+                  {{ beneficiary.firstname }}
+                  {{ beneficiary.lastname }}
                 </td>
 
                 <td hlmTableCell class="text-muted-foreground">
-                  {{ beneficiary.usualLocation }}
+                  {{ beneficiary.usual_location }}
                 </td>
 
                 <td hlmTableCell>
-                  {{ ageRangeToString(beneficiary.ageRange) }}
+                  {{ ageRangeToString(beneficiary.age_range) }}
                 </td>
 
                 <td hlmTableCell>
-                  @switch (beneficiary.alertFlag) {
+                  @switch (beneficiary.alert_flag) {
                     @case (AlertLevel.NONE) {
                       <span
                         class="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground"
@@ -250,8 +250,8 @@
           Êtes-vous sûr de vouloir supprimer
 
           <strong>
-            {{ beneficiaryToDelete()?.firstName }}
-            {{ beneficiaryToDelete()?.lastName }}
+            {{ beneficiaryToDelete()?.firstname }}
+            {{ beneficiaryToDelete()?.lastname }}
           </strong>
 
           ? Cette action est irréversible. Si ce bénéficiaire possède des données associées, il

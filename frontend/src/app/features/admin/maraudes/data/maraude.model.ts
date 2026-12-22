@@ -9,7 +9,7 @@ export interface MaraudeDto {
   route_id?: string | null;
   planned_date: string;
   brief_notes?: string | null;
-  participants: MaraudeParticipantDto[];
+  participants?: MaraudeParticipantDto[];
 }
 
 export interface MaraudeParticipant {

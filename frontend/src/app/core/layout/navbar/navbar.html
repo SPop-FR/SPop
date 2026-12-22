@@ -45,7 +45,8 @@
                               </div>
 
                               <div class="text-muted-foreground">
-                                Accéder à la gestion des {{ item.label.toLowerCase() }}.
+                                Accéder à la gestion des
+                                {{ item.label.toLowerCase() }}.
                               </div>
                             </div>
                           </a>
@@ -87,7 +88,8 @@
         <ul hlmNavigationMenuList class="flex-wrap">
           <li hlmNavigationMenuItem>
             <button hlmNavigationMenuTrigger align="end">
-              {{ authService.currentUser()?.firstName }} {{ authService.currentUser()?.lastName }}
+              {{ authService.currentUser()?.first_name }}
+              {{ authService.currentUser()?.last_name }}
             </button>
             <hlm-navigation-menu-content *hlmNavigationMenuPortal>
               <ul>

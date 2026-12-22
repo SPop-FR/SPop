@@ -8,11 +8,9 @@ import { HlmLabelImports } from '@spartan-ng/helm/label';
 
 import { TeamStore } from '../../../teams/data/team.store';
 import { UserStore } from '../../../users/data/user.store';
-import { User } from '../../../users/data/user.model';
+import { MaraudeCreate, MaraudeResponse, UserResponse } from '@/client';
 
-import { CreateMaraudeDto, Maraude } from '../../data/maraude.model';
-
-export type MaraudeFormSubmit = CreateMaraudeDto;
+export type MaraudeFormSubmit = MaraudeCreate;
 
 @Component({
   selector: 'app-maraude-form',
@@ -32,7 +30,7 @@ export class MaraudeFormComponent {
   readonly teamStore = inject(TeamStore);
   readonly userStore = inject(UserStore);
 
-  readonly maraude = input<Maraude | null>(null);
+  readonly maraude = input<MaraudeResponse | null>(null);
   readonly error = input<string | null>(null);
   readonly isSubmitting = input(false);
   readonly teamError = signal(false);
@@ -40,7 +38,7 @@ export class MaraudeFormComponent {
   readonly submitMaraude = output<MaraudeFormSubmit>();
 
   readonly selectedTeam = signal<string | null | undefined>(null);
-  readonly selectedUsers = signal<User[]>([]);
+  readonly selectedUsers = signal<UserResponse[]>([]);
 
   readonly availableUsers = computed(() => this.userStore.users());
 
@@ -74,16 +72,16 @@ export class MaraudeFormComponent {
       }
 
       this.form.patchValue({
-        plannedDate: maraude.plannedDate,
-        briefNotes: maraude.briefNotes ?? '',
+        plannedDate: maraude.planned_date,
+        briefNotes: maraude.brief_notes ?? '',
       });
 
-      this.selectedTeam.set(maraude.teamId);
+      this.selectedTeam.set(maraude.team_id);
 
       const users = this.userStore
         .users()
         .filter((user) =>
-          maraude.participants.some((participant) => participant.userId === user.id),
+          (maraude.participants ?? []).some((participant) => participant.user_id === user.id),
         );
 
       this.selectedUsers.set(users);
@@ -102,11 +100,11 @@ export class MaraudeFormComponent {
 
     const value = this.form.getRawValue();
 
-    const dto: CreateMaraudeDto = {
-      teamId,
-      plannedDate: value.plannedDate,
-      briefNotes: value.briefNotes.trim() || null,
-      participantIds: this.selectedUsers().map((user) => user.id),
+    const dto: MaraudeCreate = {
+      team_id: teamId,
+      planned_date: value.plannedDate,
+      brief_notes: value.briefNotes.trim() || null,
+      participant_ids: this.selectedUsers().map((user) => user.id),
     };
 
     this.submitMaraude.emit(dto);

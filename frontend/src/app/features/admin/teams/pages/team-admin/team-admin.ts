@@ -14,11 +14,11 @@ import { HlmTableImports } from '@spartan-ng/helm/table';
 import { BrnDialog } from '@spartan-ng/brain/dialog';
 import { toast } from '@spartan-ng/brain/sonner';
 
+import { TeamResponse, UserResponse } from '@/client';
 import { TeamStore } from '../../data/team.store';
-import { Team, TeamDay } from '../../data/team.model';
+import { TeamDay } from '../../data/team.model';
 
 import { UserStore } from '../../../users/data/user.store';
-import { User } from '../../../users/data/user.model';
 
 import { TeamFormComponent, TeamFormSubmit } from '../../components/team-form/team-form';
 
@@ -54,16 +54,16 @@ export class TeamAdminComponent {
   readonly store = inject(TeamStore);
   readonly userStore = inject(UserStore);
 
-  readonly selectedTeam = signal<Team | null>(null);
-  readonly teamToDelete = signal<Team | null>(null);
-  readonly teamForMember = signal<Team | null>(null);
+  readonly selectedTeam = signal<TeamResponse | null>(null);
+  readonly teamToDelete = signal<TeamResponse | null>(null);
+  readonly teamForMember = signal<TeamResponse | null>(null);
 
-  readonly selectedUsers = signal<User[]>([]);
+  readonly selectedUsers = signal<UserResponse[]>([]);
 
   readonly TeamDay = TeamDay;
 
   readonly memberToRemove = signal<{
-    team: Team;
+    team: TeamResponse;
     userId: string;
     userName: string;
   } | null>(null);
@@ -73,7 +73,7 @@ export class TeamAdminComponent {
     this.teamDialog()?.open();
   }
 
-  openEdit(team: Team): void {
+  openEdit(team: TeamResponse): void {
     this.selectedTeam.set(team);
     this.teamDialog()?.open();
   }
@@ -116,7 +116,7 @@ export class TeamAdminComponent {
     }
   }
 
-  confirmDelete(team: Team): void {
+  confirmDelete(team: TeamResponse): void {
     this.teamToDelete.set(team);
   }
 
@@ -143,7 +143,7 @@ export class TeamAdminComponent {
     }
   }
 
-  openMemberDialog(team: Team): void {
+  openMemberDialog(team: TeamResponse): void {
     this.teamForMember.set(team);
     this.selectedUsers.set([]);
     this.memberDialog()?.open();
@@ -156,7 +156,7 @@ export class TeamAdminComponent {
       return [];
     }
 
-    const memberIds = new Set(team.members.map((member) => member.id));
+    const memberIds = new Set((team.members ?? []).map((member) => member.id));
 
     return this.userStore.users().filter((user) => !memberIds.has(user.id));
   });
@@ -171,7 +171,7 @@ export class TeamAdminComponent {
 
     const userIds = users.map((user) => user.id);
 
-    const success = await this.store.assignUsers(team.id, { userIds });
+    const success = await this.store.assignUsers(team.id, { user_ids: userIds });
 
     if (success) {
       toast.success('Membres ajoutés', {
@@ -189,8 +189,8 @@ export class TeamAdminComponent {
     }
   }
 
-  removeUser(team: Team, userId: string): void {
-    const member = team.members.find((member) => member.id === userId);
+  removeUser(team: TeamResponse, userId: string): void {
+    const member = (team.members ?? []).find((member) => member.id === userId);
 
     if (!member) {
       return;
@@ -199,7 +199,7 @@ export class TeamAdminComponent {
     this.memberToRemove.set({
       team,
       userId,
-      userName: `${member.firstName} ${member.lastName}`,
+      userName: `${member.first_name} ${member.last_name}`,
     });
   }
 
@@ -226,8 +226,8 @@ export class TeamAdminComponent {
     }
   }
 
-  teamDayLabel(day: TeamDay): string {
-    const labels: Record<TeamDay, string> = {
+  teamDayLabel(day: string): string {
+    const labels: Record<string, string> = {
       [TeamDay.MONDAY]: 'Lundi',
       [TeamDay.TUESDAY]: 'Mardi',
       [TeamDay.WEDNESDAY]: 'Mercredi',
@@ -237,6 +237,6 @@ export class TeamAdminComponent {
       [TeamDay.SUNDAY]: 'Dimanche',
     };
 
-    return labels[day];
+    return labels[day] ?? day;
   }
 }

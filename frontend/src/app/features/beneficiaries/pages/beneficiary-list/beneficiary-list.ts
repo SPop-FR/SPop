@@ -13,7 +13,8 @@ import { HlmTableImports } from '@spartan-ng/helm/table';
 import { BrnDialog } from '@spartan-ng/brain/dialog';
 import { toast } from '@spartan-ng/brain/sonner';
 
-import { AgeRange, AlertLevel, Beneficiary, BeneficiaryStatus } from '../../data/beneficiary.model';
+import { BeneficiaryResponse } from '@/client';
+import { AgeRange, AlertLevel, BeneficiaryStatus } from '../../data/beneficiary.model';
 
 import {
   BeneficiaryFormComponent,
@@ -54,9 +55,9 @@ export class BeneficiaryListComponent {
 
   readonly store = inject(BeneficiaryStore);
 
-  readonly selectedBeneficiary = signal<Beneficiary | null>(null);
+  readonly selectedBeneficiary = signal<BeneficiaryResponse | null>(null);
 
-  readonly beneficiaryToDelete = signal<Beneficiary | null>(null);
+  readonly beneficiaryToDelete = signal<BeneficiaryResponse | null>(null);
 
   readonly AgeRange = AgeRange;
   readonly AlertLevel = AlertLevel;
@@ -71,14 +72,14 @@ export class BeneficiaryListComponent {
     [AgeRange.UNKNOWN]: 'Non renseigné',
   };
 
-  readonly ageRangeToString = (ageRange: AgeRange): string =>
-    this.ageRangeLabels[ageRange] ?? 'Non renseigné';
+  readonly ageRangeToString = (ageRange: string): string =>
+    this.ageRangeLabels[ageRange as AgeRange] ?? 'Non renseigné';
 
-  openProfile(beneficiary: Beneficiary): void {
+  openProfile(beneficiary: BeneficiaryResponse): void {
     void this.router.navigate(['/beneficiaries', beneficiary.id]);
   }
 
-  openEdit(beneficiary: Beneficiary): void {
+  openEdit(beneficiary: BeneficiaryResponse): void {
     this.selectedBeneficiary.set(beneficiary);
     this.beneficiaryDialog()?.open();
   }
@@ -129,7 +130,7 @@ export class BeneficiaryListComponent {
     }
   }
 
-  confirmDelete(beneficiary: Beneficiary): void {
+  confirmDelete(beneficiary: BeneficiaryResponse): void {
     this.beneficiaryToDelete.set(beneficiary);
   }
 

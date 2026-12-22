@@ -21,6 +21,7 @@ Maraude management application for **Secours Populaire**, built with a FastAPI b
 .
 ├── backend/             # FastAPI API, Alembic migrations, and pytest suite
 ├── frontend/            # Angular 22 application and Vitest suite
+├── scripts/             # Utility scripts (API client generation, DB seeding)
 ├── docker-compose.yml   # Local PostgreSQL, pgAdmin, and Keycloak services
 └── README.md
 ```

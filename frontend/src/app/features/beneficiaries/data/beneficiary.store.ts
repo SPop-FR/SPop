@@ -1,20 +1,11 @@
-import { HttpErrorResponse } from '@angular/common/http';
-import { computed, inject, Injectable, signal } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
-import { firstValueFrom, of } from 'rxjs';
+import { computed, inject, Injectable, resource, signal } from '@angular/core';
 
-import { BeneficiaryService } from '../services/beneficiary.service';
-import {
-  AlertLevel,
-  Beneficiary,
-  BeneficiaryStatus,
-  CreateBeneficiaryDto,
-  UpdateBeneficiaryDto,
-} from './beneficiary.model';
+import { BeneficiariesService, BeneficiaryCreate, BeneficiaryUpdate } from '@/client';
+import { AlertLevel, BeneficiaryStatus } from './beneficiary.model';
 
 @Injectable({ providedIn: 'root' })
 export class BeneficiaryStore {
-  private readonly beneficiaryService = inject(BeneficiaryService);
+  private readonly beneficiariesApi = inject(BeneficiariesService);
 
   readonly error = signal<string | null>(null);
   readonly isSubmitting = signal(false);
@@ -25,8 +16,11 @@ export class BeneficiaryStore {
 
   readonly selectedBeneficiaryId = signal<string | null>(null);
 
-  private readonly beneficiariesResource = rxResource({
-    stream: () => this.beneficiaryService.getBeneficiaries(),
+  private readonly beneficiariesResource = resource({
+    loader: async () => {
+      const { data } = await this.beneficiariesApi.readBeneficiaries();
+      return data ?? [];
+    },
     defaultValue: [],
   });
   private readonly selectedBeneficiaryReload = signal(0);
@@ -35,17 +29,20 @@ export class BeneficiaryStore {
 
   readonly isLoading = this.beneficiariesResource.isLoading;
 
-  private readonly beneficiaryResource = rxResource({
+  private readonly beneficiaryResource = resource({
     params: () => ({
       id: this.selectedBeneficiaryId(),
       reload: this.selectedBeneficiaryReload(),
     }),
-    stream: ({ params }) => {
+    loader: async ({ params }) => {
       if (params.id === null) {
-        return of(null);
+        return null;
       }
 
-      return this.beneficiaryService.getBeneficiary(params.id);
+      const { data } = await this.beneficiariesApi.readBeneficiary({
+        path: { beneficiary_id: params.id },
+      });
+      return data ?? null;
     },
     defaultValue: null,
   });
@@ -63,12 +60,12 @@ export class BeneficiaryStore {
     return this.beneficiaries().filter((beneficiary) => {
       const matchesSearch =
         search.length === 0 ||
-        `${beneficiary.firstName} ${beneficiary.lastName}`.toLowerCase().includes(search) ||
-        beneficiary.usualLocation.toLowerCase().includes(search);
+        `${beneficiary.firstname} ${beneficiary.lastname}`.toLowerCase().includes(search) ||
+        beneficiary.usual_location.toLowerCase().includes(search);
 
       const matchesStatus = status === null || beneficiary.status === status;
 
-      const matchesAlertLevel = alertLevel === null || beneficiary.alertFlag === alertLevel;
+      const matchesAlertLevel = alertLevel === null || beneficiary.alert_flag === alertLevel;
 
       return matchesSearch && matchesStatus && matchesAlertLevel;
     });
@@ -92,94 +89,93 @@ export class BeneficiaryStore {
     }
   }
 
-  async createBeneficiary(dto: CreateBeneficiaryDto): Promise<boolean> {
+  private async runMutation(
+    request: () => Promise<unknown>,
+    onSuccess?: () => void,
+  ): Promise<boolean> {
     this.isSubmitting.set(true);
     this.error.set(null);
 
     try {
-      await firstValueFrom(this.beneficiaryService.createBeneficiary(dto));
+      const { error, response } = (await request()) as {
+        error?: unknown;
+        response?: { status?: number };
+      };
+      if (error !== undefined) {
+        this.handleError(response?.status);
+        return false;
+      }
 
       this.reload();
-
+      onSuccess?.();
       return true;
-    } catch (err) {
-      this.handleError(err);
+    } catch {
+      this.handleError();
       return false;
     } finally {
       this.isSubmitting.set(false);
     }
   }
 
-  async updateBeneficiary(id: string, dto: UpdateBeneficiaryDto): Promise<boolean> {
-    this.isSubmitting.set(true);
-    this.error.set(null);
-
-    try {
-      await firstValueFrom(this.beneficiaryService.updateBeneficiary(id, dto));
-
-      this.reload();
-
-      if (this.selectedBeneficiaryId() === id) {
-        this.reloadSelectedBeneficiary();
-      }
-
-      return true;
-    } catch (err) {
-      this.handleError(err);
-      return false;
-    } finally {
-      this.isSubmitting.set(false);
-    }
+  createBeneficiary(dto: BeneficiaryCreate): Promise<boolean> {
+    return this.runMutation(() => this.beneficiariesApi.createBeneficiary({ body: dto }));
   }
 
-  async deleteBeneficiary(id: string): Promise<boolean> {
-    this.isSubmitting.set(true);
-    this.error.set(null);
-
-    try {
-      await firstValueFrom(this.beneficiaryService.deleteBeneficiary(id));
-
-      this.reload();
-
-      if (this.selectedBeneficiaryId() === id) {
-        this.clearSelectedBeneficiary();
-      }
-
-      return true;
-    } catch (err) {
-      this.handleError(err);
-      return false;
-    } finally {
-      this.isSubmitting.set(false);
-    }
+  updateBeneficiary(id: string, dto: BeneficiaryUpdate): Promise<boolean> {
+    return this.runMutation(
+      () =>
+        this.beneficiariesApi.updateBeneficiary({
+          path: { beneficiary_id: id },
+          body: dto,
+        }),
+      () => {
+        if (this.selectedBeneficiaryId() === id) {
+          this.reloadSelectedBeneficiary();
+        }
+      },
+    );
   }
 
-  private handleError(err: unknown): void {
-    if (err instanceof HttpErrorResponse) {
-      switch (err.status) {
-        case 422:
-          this.error.set('Données invalides.');
-          break;
+  deleteBeneficiary(id: string): Promise<boolean> {
+    return this.runMutation(
+      () =>
+        this.beneficiariesApi.deleteBeneficiary({
+          path: { beneficiary_id: id },
+        }),
+      () => {
+        if (this.selectedBeneficiaryId() === id) {
+          this.clearSelectedBeneficiary();
+        }
+      },
+    );
+  }
 
-        case 403:
-          this.error.set('Vous n’avez pas les permissions nécessaires.');
-          break;
+  private handleError(status?: number): void {
+    switch (status) {
+      case 422:
+        this.error.set('Données invalides.');
+        break;
 
-        case 404:
-          this.error.set('Bénéficiaire introuvable.');
-          break;
+      case 403:
+        this.error.set('Vous n’avez pas les permissions nécessaires.');
+        break;
 
-        case 409:
-          this.error.set(
-            'Ce bénéficiaire ne peut pas être supprimé car il possède des données associées. Désactivez-le plutôt.',
-          );
-          break;
+      case 404:
+        this.error.set('Bénéficiaire introuvable.');
+        break;
 
-        default:
-          this.error.set('Une erreur est survenue.');
-      }
-    } else {
-      this.error.set('Erreur réseau ou inconnue.');
+      case 409:
+        this.error.set(
+          'Ce bénéficiaire ne peut pas être supprimé car il possède des données associées. Désactivez-le plutôt.',
+        );
+        break;
+
+      case undefined:
+        this.error.set('Erreur réseau ou inconnue.');
+        break;
+
+      default:
+        this.error.set('Une erreur est survenue.');
     }
   }
 }

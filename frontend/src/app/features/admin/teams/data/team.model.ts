@@ -11,7 +11,7 @@ export enum TeamDay {
 export interface TeamMemberDto {
   id: string;
   email: string;
-  role: string;
+  role?: string;
   first_name: string;
   last_name: string;
 }
@@ -21,7 +21,7 @@ export interface TeamDto {
   name: string;
   description?: string | null;
   day: TeamDay;
-  members: TeamMemberDto[];
+  members?: TeamMemberDto[];
 }
 
 export interface TeamMember {
