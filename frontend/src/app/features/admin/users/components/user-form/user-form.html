@@ -1,13 +1,13 @@
 <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-6">
-    @if (error()) {
-    <div class="rounded-md border border-destructive/30
-             bg-destructive/10 px-4 py-3
-             text-sm text-destructive">
-        {{ error() }}
+  @if (error()) {
+    <div
+      class="rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+    >
+      {{ error() }}
     </div>
-    }
+  }
 
-    <!-- @if (!isEditMode()) {
+  <!-- @if (!isEditMode()) {
     <div class="grid gap-4 sm:grid-cols-2">
 
         <div class="space-y-2">
@@ -55,65 +55,54 @@
     </div>
     } -->
 
-    <div class="space-y-2">
-        <label hlmLabel for="role">
-            Rôle
-        </label>
+  <div class="space-y-2">
+    <label hlmLabel for="role"> Rôle </label>
 
-        <select id="role" formControlName="role" class="h-9 w-full rounded-md border
-             border-input bg-background
-             px-3 text-sm">
-            <option value="" disabled>Choisir un rôle</option>
-            @for (role of roles(); track role) {
-            <option [value]="role">
-                {{ role }}
-            </option>
-            }
-        </select>
+    <select
+      id="role"
+      formControlName="role"
+      class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+    >
+      <option value="" disabled>Choisir un rôle</option>
+      @for (role of roles(); track role) {
+        <option [value]="role">
+          {{ role }}
+        </option>
+      }
+    </select>
+  </div>
+
+  <div class="flex items-center justify-between rounded-lg border p-4">
+    <div>
+      <p class="text-sm font-medium">Permis de conduire</p>
+
+      <p class="text-xs text-muted-foreground">
+        Cette personne peut-elle conduire pour l'association ?
+      </p>
     </div>
 
+    <input type="checkbox" formControlName="hasDrivingLicense" class="h-4 w-4" />
+  </div>
+
+  @if (isEditMode()) {
     <div class="flex items-center justify-between rounded-lg border p-4">
+      <div>
+        <p class="text-sm font-medium">Compte actif</p>
 
-        <div>
-            <p class="text-sm font-medium">
-                Permis de conduire
-            </p>
+        <p class="text-xs text-muted-foreground">Un compte inactif ne peut plus se connecter.</p>
+      </div>
 
-            <p class="text-xs text-muted-foreground">
-                Cette personne peut-elle conduire pour l'association ?
-            </p>
-        </div>
-
-        <input type="checkbox" formControlName="hasDrivingLicense" class="h-4 w-4" />
+      <input type="checkbox" formControlName="isActive" class="h-4 w-4" />
     </div>
+  }
 
-    @if (isEditMode()) {
-    <div class="flex items-center justify-between rounded-lg border p-4">
-
-        <div>
-            <p class="text-sm font-medium">
-                Compte actif
-            </p>
-
-            <p class="text-xs text-muted-foreground">
-                Un compte inactif ne peut plus se connecter.
-            </p>
-        </div>
-
-        <input type="checkbox" formControlName="isActive" class="h-4 w-4" />
-
-    </div>
-    }
-
-    <div class="flex justify-end gap-2 pt-2">
-
-        <button hlmBtn type="submit" [disabled]="isSubmitting()">
-            @if (isSubmitting()) {
-            Enregistrement...
-            } @else {
-            {{ isEditMode() ? 'Enregistrer' : 'Créer l’utilisateur' }}
-            }
-        </button>
-
-    </div>
+  <div class="flex justify-end gap-2 pt-2">
+    <button hlmBtn type="submit" [disabled]="isSubmitting()">
+      @if (isSubmitting()) {
+        Enregistrement...
+      } @else {
+        {{ isEditMode() ? 'Enregistrer' : 'Créer l’utilisateur' }}
+      }
+    </button>
+  </div>
 </form>

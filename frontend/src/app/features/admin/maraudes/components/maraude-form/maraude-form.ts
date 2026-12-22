@@ -8,110 +8,105 @@ import { HlmLabelImports } from '@spartan-ng/helm/label';
 
 import { TeamStore } from '../../../teams/data/team.store';
 import { UserStore } from '../../../users/data/user.store';
-import { User } from '../../../users/data/user.model';
+import { MaraudeCreate, MaraudeResponse, UserResponse } from '@/client';
 
-import { CreateMaraudeDto, Maraude } from '../../data/maraude.model';
-
-
-export type MaraudeFormSubmit = CreateMaraudeDto;
+export type MaraudeFormSubmit = MaraudeCreate;
 
 @Component({
-    selector: 'app-maraude-form',
-    standalone: true,
-    imports: [
-        ReactiveFormsModule,
-        HlmButtonImports,
-        HlmComboboxImports,
-        HlmInputImports,
-        HlmLabelImports
-    ],
-    templateUrl: './maraude-form.html',
-    styleUrl: './maraude-form.scss'
+  selector: 'app-maraude-form',
+  standalone: true,
+  imports: [
+    ReactiveFormsModule,
+    HlmButtonImports,
+    HlmComboboxImports,
+    HlmInputImports,
+    HlmLabelImports,
+  ],
+  templateUrl: './maraude-form.html',
+  styleUrl: './maraude-form.scss',
 })
 export class MaraudeFormComponent {
-    private readonly fb = inject(FormBuilder);
-    readonly teamStore = inject(TeamStore);
-    readonly userStore = inject(UserStore);
+  private readonly fb = inject(FormBuilder);
+  readonly teamStore = inject(TeamStore);
+  readonly userStore = inject(UserStore);
 
-    readonly maraude = input<Maraude | null>(null);
-    readonly error = input<string | null>(null);
-    readonly isSubmitting = input(false);
-    readonly teamError = signal(false);
+  readonly maraude = input<MaraudeResponse | null>(null);
+  readonly error = input<string | null>(null);
+  readonly isSubmitting = input(false);
+  readonly teamError = signal(false);
 
-    readonly submitMaraude = output<MaraudeFormSubmit>();
+  readonly submitMaraude = output<MaraudeFormSubmit>();
 
-    readonly selectedTeam = signal<string | null | undefined>(null);
-    readonly selectedUsers = signal<User[]>([]);
+  readonly selectedTeam = signal<string | null | undefined>(null);
+  readonly selectedUsers = signal<UserResponse[]>([]);
 
-    readonly availableUsers = computed(() => this.userStore.users());
+  readonly availableUsers = computed(() => this.userStore.users());
 
-    readonly form = this.fb.nonNullable.group({
-        plannedDate: ['', Validators.required],
-        briefNotes: ['']
-    });
+  readonly form = this.fb.nonNullable.group({
+    plannedDate: ['', Validators.required],
+    briefNotes: [''],
+  });
 
-    readonly selectedTeamName = computed(() => {
-        const teamId = this.selectedTeam();
+  readonly selectedTeamName = computed(() => {
+    const teamId = this.selectedTeam();
 
-        if (teamId == null) {
-            return null;
-        }
+    if (teamId == null) {
+      return null;
+    }
 
-        return this.teamStore.teams().find(
-            team => team.id === teamId
-        )?.name ?? null;
-    });
+    return this.teamStore.teams().find((team) => team.id === teamId)?.name ?? null;
+  });
 
-    constructor() {
-        effect(() => {
-            const maraude = this.maraude();
+  constructor() {
+    effect(() => {
+      const maraude = this.maraude();
 
-            if (!maraude) {
-                this.form.reset({
-                    plannedDate: '',
-                    briefNotes: ''
-                });
-                this.selectedTeam.set(null);
-                this.selectedUsers.set([]);
-                return;
-            }
-
-            this.form.patchValue({
-                plannedDate: maraude.plannedDate,
-                briefNotes: maraude.briefNotes ?? ''
-            });
-
-            this.selectedTeam.set(maraude.teamId);
-
-            const users = this.userStore.users().filter(user =>
-                maraude.participants.some(
-                    participant => participant.userId === user.id
-                )
-            );
-
-            this.selectedUsers.set(users);
+      if (!maraude) {
+        this.form.reset({
+          plannedDate: '',
+          briefNotes: '',
         });
+        this.selectedTeam.set(null);
+        this.selectedUsers.set([]);
+        return;
+      }
+
+      this.form.patchValue({
+        plannedDate: maraude.planned_date,
+        briefNotes: maraude.brief_notes ?? '',
+      });
+
+      this.selectedTeam.set(maraude.team_id);
+
+      const users = this.userStore
+        .users()
+        .filter((user) =>
+          (maraude.participants ?? []).some((participant) => participant.user_id === user.id),
+        );
+
+      this.selectedUsers.set(users);
+    });
+  }
+
+  submit(): void {
+    const teamId = this.selectedTeam();
+
+    this.teamError.set(teamId == null);
+
+    if (this.form.invalid || teamId == null) {
+      this.form.markAllAsTouched();
+      return;
     }
 
-    submit(): void {
-        const teamId = this.selectedTeam();
+    const value = this.form.getRawValue();
 
-        this.teamError.set(teamId == null);
+    const dto: MaraudeCreate = {
+      team_id: teamId,
+      planned_date: value.plannedDate,
+      brief_notes: value.briefNotes.trim() || null,
+      participant_ids: this.selectedUsers().map((user) => user.id),
+    };
 
-        if (this.form.invalid || teamId == null) {
-            this.form.markAllAsTouched();
-            return;
-        }
-
-        const value = this.form.getRawValue();
-
-        const dto: CreateMaraudeDto = {
-            teamId,
-            plannedDate: value.plannedDate,
-            briefNotes: value.briefNotes.trim() || null,
-            participantIds: this.selectedUsers().map(user => user.id)
-        };
-
-        this.submitMaraude.emit(dto);
-    }
+    this.submitMaraude.emit(dto);
+  }
 }

@@ -17,10 +17,10 @@ describe('AppShell', () => {
           provide: AuthService,
           useValue: {
             currentUser: () => null,
-            login: vi.fn()
-          }
-        }
-      ]
+            login: vi.fn(),
+          },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AppShell);

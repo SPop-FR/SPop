@@ -9,6 +9,6 @@ import { HlmToasterImports } from '@spartan-ng/helm/sonner';
   template: `
     <router-outlet></router-outlet>
     <hlm-toaster />
-  `
+  `,
 })
-export class App { }
+export class App {}

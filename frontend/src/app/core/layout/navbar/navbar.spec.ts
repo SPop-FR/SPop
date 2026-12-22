@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { Permission } from '../../models/permission.model';
-import { User } from '../../models/user.model';
+import { CurrentUserResponse } from '@/client';
 import { AuthService } from '../../services/auth.service';
 import { PermissionService } from '../../services/permission.service';
 import { Navbar } from './navbar';
@@ -15,20 +15,20 @@ describe('Navbar', () => {
   let permissionService: {
     has: ReturnType<typeof vi.fn>;
   };
-  let currentUserSignal: WritableSignal<User | null>;
+  let currentUserSignal: WritableSignal<CurrentUserResponse | null>;
   let authService: {
-    currentUser: ReturnType<WritableSignal<User | null>['asReadonly']>;
+    currentUser: ReturnType<WritableSignal<CurrentUserResponse | null>['asReadonly']>;
     logout: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(async () => {
     permissionService = {
-      has: vi.fn()
+      has: vi.fn(),
     };
-    currentUserSignal = signal<User | null>(null);
+    currentUserSignal = signal<CurrentUserResponse | null>(null);
     authService = {
       currentUser: currentUserSignal.asReadonly(),
-      logout: vi.fn()
+      logout: vi.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -37,13 +37,13 @@ describe('Navbar', () => {
         provideRouter([]),
         {
           provide: PermissionService,
-          useValue: permissionService
+          useValue: permissionService,
         },
         {
           provide: AuthService,
-          useValue: authService
-        }
-      ]
+          useValue: authService,
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Navbar);
@@ -60,19 +60,13 @@ describe('Navbar', () => {
     fixture.detectChanges();
     openMobileMenu();
 
-    expect(getNavigationLinks()).toEqual([
-      'Utilisateurs',
-      'Équipes',
-      'Bénéficiaires',
-      'Maraudes'
-    ]);
+    expect(getNavigationLinks()).toEqual(['Utilisateurs', 'Équipes', 'Bénéficiaires', 'Maraudes']);
   });
 
   it('should display only maraudes and beneficiaries when users and teams permissions are denied', () => {
     permissionService.has.mockImplementation(
       (permission: Permission) =>
-        permission === Permission.READ_MARAUDES ||
-        permission === Permission.READ_BENEFICIARIES
+        permission === Permission.READ_MARAUDES || permission === Permission.READ_BENEFICIARIES,
     );
 
     fixture.detectChanges();
@@ -98,14 +92,14 @@ describe('Navbar', () => {
 
   it('should display the administration menu when an administration permission is granted', () => {
     permissionService.has.mockImplementation(
-      (permission: Permission) =>
-        permission === Permission.READ_USERS
+      (permission: Permission) => permission === Permission.READ_USERS,
     );
 
     fixture.detectChanges();
 
-    const administrationTrigger = getNavigationMenuTriggers()
-      .find(trigger => trigger.textContent?.trim() === 'Administration');
+    const administrationTrigger = getNavigationMenuTriggers().find(
+      (trigger) => trigger.textContent?.trim() === 'Administration',
+    );
 
     expect(administrationTrigger).toBeTruthy();
   });
@@ -115,18 +109,10 @@ describe('Navbar', () => {
 
     fixture.detectChanges();
 
-    expect(permissionService.has).toHaveBeenCalledWith(
-      Permission.READ_USERS
-    );
-    expect(permissionService.has).toHaveBeenCalledWith(
-      Permission.READ_TEAMS
-    );
-    expect(permissionService.has).toHaveBeenCalledWith(
-      Permission.READ_MARAUDES
-    );
-    expect(permissionService.has).toHaveBeenCalledWith(
-      Permission.READ_BENEFICIARIES
-    );
+    expect(permissionService.has).toHaveBeenCalledWith(Permission.READ_USERS);
+    expect(permissionService.has).toHaveBeenCalledWith(Permission.READ_TEAMS);
+    expect(permissionService.has).toHaveBeenCalledWith(Permission.READ_MARAUDES);
+    expect(permissionService.has).toHaveBeenCalledWith(Permission.READ_BENEFICIARIES);
   });
 
   it('should use the expected routes for each navigation link', () => {
@@ -137,16 +123,9 @@ describe('Navbar', () => {
 
     const links = getNavigationLinkElements();
 
-    const routes = links.map(
-      link => link.getAttribute('href')
-    );
+    const routes = links.map((link) => link.getAttribute('href'));
 
-    expect(routes).toEqual([
-      '/admin/users',
-      '/admin/teams',
-      '/beneficiaries',
-      '/admin/maraudes'
-    ]);
+    expect(routes).toEqual(['/admin/users', '/admin/teams', '/beneficiaries', '/admin/maraudes']);
   });
 
   it('should display the current user name in the user menu trigger', () => {
@@ -155,18 +134,18 @@ describe('Navbar', () => {
       id: '1',
       email: 'jean.dupont@spop.fr',
       role: 'admin',
-      firstName: 'Jean',
-      lastName: 'Dupont',
-      isActive: true,
-      hasDrivingLicense: false,
-      picturePath: null,
-      permissions: []
+      first_name: 'Jean',
+      last_name: 'Dupont',
+      is_active: true,
+      has_driving_license: false,
+      picture_path: null,
+      permissions: [],
     });
 
     fixture.detectChanges();
 
     const userTrigger = getNavigationMenuTriggers().find((trigger) =>
-      trigger.textContent?.includes('Jean Dupont')
+      trigger.textContent?.includes('Jean Dupont'),
     );
 
     expect(userTrigger).toBeTruthy();
@@ -178,18 +157,18 @@ describe('Navbar', () => {
       id: '1',
       email: 'jean.dupont@spop.fr',
       role: 'admin',
-      firstName: 'Jean',
-      lastName: 'Dupont',
-      isActive: true,
-      hasDrivingLicense: false,
-      picturePath: null,
-      permissions: []
+      first_name: 'Jean',
+      last_name: 'Dupont',
+      is_active: true,
+      has_driving_license: false,
+      picture_path: null,
+      permissions: [],
     });
 
     fixture.detectChanges();
 
     const userTrigger = getNavigationMenuTriggers().find((trigger) =>
-      trigger.textContent?.includes('Jean Dupont')
+      trigger.textContent?.includes('Jean Dupont'),
     );
     expect(userTrigger).toBeTruthy();
     userTrigger?.click();
@@ -197,7 +176,7 @@ describe('Navbar', () => {
     fixture.detectChanges();
 
     const logoutLink = Array.from(document.querySelectorAll('a')).find((el) =>
-      el.textContent?.includes('Se déconnecter')
+      el.textContent?.includes('Se déconnecter'),
     ) as HTMLAnchorElement | undefined;
 
     expect(logoutLink).toBeTruthy();
@@ -207,14 +186,12 @@ describe('Navbar', () => {
   });
 
   function getNavigationLinks(): string[] {
-    return getNavigationLinkElements().map(
-      link => link.textContent?.trim() ?? ''
-    );
+    return getNavigationLinkElements().map((link) => link.textContent?.trim() ?? '');
   }
 
   function getNavigationLinkElements(): HTMLAnchorElement[] {
     const links = fixture.nativeElement.querySelectorAll(
-      'div.md\\:hidden [data-testid="nav-link"]'
+      'div.md\\:hidden [data-testid="nav-link"]',
     ) as NodeListOf<HTMLAnchorElement>;
 
     return Array.from(links);
@@ -222,7 +199,7 @@ describe('Navbar', () => {
 
   function getNavigationMenuTriggers(): HTMLButtonElement[] {
     const triggers = fixture.nativeElement.querySelectorAll(
-      '[hlmnavigationmenutrigger]'
+      '[hlmnavigationmenutrigger]',
     ) as NodeListOf<HTMLButtonElement>;
 
     return Array.from(triggers);
@@ -230,7 +207,7 @@ describe('Navbar', () => {
 
   function openMobileMenu(): void {
     const mobileMenuButton = fixture.nativeElement.querySelector(
-      'button[aria-label="Ouvrir le menu"]'
+      'button[aria-label="Ouvrir le menu"]',
     ) as HTMLButtonElement | null;
 
     expect(mobileMenuButton).toBeTruthy();

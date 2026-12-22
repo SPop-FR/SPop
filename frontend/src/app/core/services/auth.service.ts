@@ -1,10 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { catchError, map, Observable, of, tap } from 'rxjs';
-import { environment } from '../../../environments/environment';
-import { User, UserDto } from '../models/user.model';
-import { UserMapper } from '../models/user.mapper';
+import { from, map, Observable, of } from 'rxjs';
+import { CurrentUserResponse, UsersService } from '@/client';
 import Keycloak from 'keycloak-js';
 
 export interface LoginResponse {
@@ -16,28 +13,46 @@ export interface LoginResponse {
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private readonly http = inject(HttpClient);
+  private readonly usersApi = inject(UsersService);
   private readonly keycloak = inject(Keycloak);
   private readonly router = inject(Router);
 
-  private readonly _currentUser = signal<User | null>(null);
+  private readonly _currentUser = signal<CurrentUserResponse | null>(null);
 
   public readonly currentUser = this._currentUser.asReadonly();
 
-  public loadCurrentUser(): Observable<User | undefined> {
-    return this.http.get<UserDto>(`${environment.apiUrl}/users/me`).pipe(
-      map(UserMapper.toDomain),
-      tap((user) => this._currentUser.set(user)),
-      catchError((error: HttpErrorResponse) => {
-        this._currentUser.set(null);
-        if (error.status === 401) {
-          if (error.error["detail"].toLowerCase().includes('log back in'))
-            this.reloadPage();
-          else this.router.navigate(['/error', 'unauthorized']);
-        } else if (error.status === 403) this.router.navigate(['/error', 'forbidden']);
-        else this.router.navigate(['/error', 'server-error']);
-        return of(undefined);
-      })
+  public loadCurrentUser(): Observable<CurrentUserResponse | undefined> {
+    return from(this.usersApi.readCurrentUser({ throwOnError: false })).pipe(
+      map((result) => {
+        const { data, error, response } = result as {
+          data?: CurrentUserResponse;
+          error?: unknown;
+          response?: { status?: number };
+        };
+        if (error !== undefined || !data) {
+          this._currentUser.set(null);
+          const status = response?.status;
+          const detail =
+            typeof error === 'object' &&
+            error !== null &&
+            'detail' in error &&
+            typeof error.detail === 'string'
+              ? error.detail
+              : '';
+          if (status === 401) {
+            if (detail.toLowerCase().includes('log back in')) this.reloadPage();
+            else this.router.navigate(['/error', 'unauthorized']);
+          } else if (status === 403) {
+            this.router.navigate(['/error', 'forbidden']);
+          } else {
+            this.router.navigate(['/error', 'server-error']);
+          }
+          return undefined;
+        }
+
+        this._currentUser.set(data);
+        return data;
+      }),
     );
   }
 
@@ -48,9 +63,7 @@ export class AuthService {
   public initializeSession(): Observable<void> {
     if (!this.token()) return of(undefined);
 
-    return this.loadCurrentUser().pipe(
-      map(() => undefined)
-    );
+    return this.loadCurrentUser().pipe(map(() => undefined));
   }
 
   public login(redirectUri?: string): void {

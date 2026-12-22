@@ -1,29 +1,24 @@
 import { Component, effect, inject, input, output, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { CreateUserDto, UpdateUserDto, User, UserRole } from '../../data/user.model';
+import { UserResponse } from '@/client';
+import { CreateUserDto, UpdateUserDto, UserRole } from '../../data/user.model';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 
-export type UserFormSubmit = | CreateUserDto | UpdateUserDto;
+export type UserFormSubmit = CreateUserDto | UpdateUserDto;
 
 @Component({
   selector: 'app-user-form',
   standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    HlmButtonImports,
-    HlmInputImports,
-    HlmLabelImports
-  ],
+  imports: [ReactiveFormsModule, HlmButtonImports, HlmInputImports, HlmLabelImports],
   templateUrl: './user-form.html',
-  styleUrl: './user-form.scss'
+  styleUrl: './user-form.scss',
 })
-
 export class UserFormComponent {
   private readonly fb = inject(NonNullableFormBuilder);
 
-  readonly user = input<User | null>(null);
+  readonly user = input<UserResponse | null>(null);
 
   readonly roles = input<UserRole[]>([]);
 
@@ -38,31 +33,11 @@ export class UserFormComponent {
   readonly isEditMode = signal(false);
 
   readonly form = this.fb.group({
-    firstName: [
-      '',
-      [
-        Validators.required,
-        Validators.minLength(2),
-        Validators.maxLength(50)
-      ]
-    ],
+    firstName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50)]],
 
-    lastName: [
-      '',
-      [
-        Validators.required,
-        Validators.minLength(2),
-        Validators.maxLength(50)
-      ]
-    ],
+    lastName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50)]],
 
-    email: [
-      '',
-      [
-        Validators.required,
-        Validators.email
-      ]
-    ],
+    email: ['', [Validators.required, Validators.email]],
 
     password: ['', [Validators.minLength(12)]],
 
@@ -70,7 +45,7 @@ export class UserFormComponent {
 
     hasDrivingLicense: [false],
 
-    isActive: [true]
+    isActive: [true],
   });
 
   constructor() {
@@ -81,19 +56,17 @@ export class UserFormComponent {
 
       if (user) {
         this.form.patchValue({
-          firstName: user.firstName,
-          lastName: user.lastName,
+          firstName: user.first_name,
+          lastName: user.last_name,
           email: user.email,
           role: user.role,
-          hasDrivingLicense:
-            user.hasDrivingLicense,
-          isActive: user.isActive
+          hasDrivingLicense: user.has_driving_license,
+          isActive: user.is_active,
         });
 
         this.form.controls.password.clearValidators();
         this.form.controls.password.reset('');
         this.form.controls.password.updateValueAndValidity();
-
       } else {
         this.form.reset({
           firstName: '',
@@ -102,13 +75,10 @@ export class UserFormComponent {
           password: '',
           role: '',
           hasDrivingLicense: false,
-          isActive: true
+          isActive: true,
         });
 
-        this.form.controls.password.setValidators([
-          Validators.required,
-          Validators.minLength(12)
-        ]);
+        this.form.controls.password.setValidators([Validators.required, Validators.minLength(12)]);
 
         this.form.controls.password.updateValueAndValidity();
       }
@@ -129,9 +99,8 @@ export class UserFormComponent {
         role: value.role,
         firstName: value.firstName,
         lastName: value.lastName,
-        hasDrivingLicense:
-          value.hasDrivingLicense,
-        isActive: value.isActive
+        hasDrivingLicense: value.hasDrivingLicense,
+        isActive: value.isActive,
       };
 
       this.submitUser.emit(dto);
@@ -145,8 +114,7 @@ export class UserFormComponent {
       role: value.role,
       firstName: value.firstName,
       lastName: value.lastName,
-      hasDrivingLicense:
-        value.hasDrivingLicense
+      hasDrivingLicense: value.hasDrivingLicense,
     };
 
     this.submitUser.emit(dto);

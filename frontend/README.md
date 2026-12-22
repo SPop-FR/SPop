@@ -12,12 +12,12 @@ Angular 22 frontend for the SPop application, styled with Tailwind CSS v4 and Sp
 
 ```text
 src/app/
+├── client/      # Auto-generated OpenAPI SDK (@hey-api/openapi-ts) — do not edit
 ├── core/        # Global infrastructure (auth, guards, interceptors, layout, models, services)
 └── features/    # Domain features (beneficiaries, admin/users, admin/teams, admin/maraudes)
     ├── pages/       # Route-level screen components
     ├── components/  # Reusable feature UI components
-    ├── services/    # API HTTP services
-    └── data/        # Models, mappers, and state stores
+    └── data/        # Enums, state stores (calling the generated SDK)
 ```
 
 ## Setup & Development Server
@@ -64,6 +64,29 @@ Run ESLint:
 
 ```bash
 npm run lint
+```
+
+Run Prettier:
+
+```bash
+npx prettier --write src/app/
+```
+
+
+## API Client Generation
+
+The typed Angular SDK in `src/app/client/` is generated from `openapi.json` using [`@hey-api/openapi-ts`](https://heyapi.dev/) (configured in `openapi-ts.config.ts`).
+
+To refresh `openapi.json` from the FastAPI backend, regenerate the client, and run ESLint, run from the repository root:
+
+```bash
+./scripts/generate-client.sh
+```
+
+If `openapi.json` is already up to date, you can regenerate directly from `frontend/`:
+
+```bash
+npm run generate-client
 ```
 
 ## UI Components (Spartan NG)

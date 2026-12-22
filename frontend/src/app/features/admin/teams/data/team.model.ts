@@ -1,57 +1,57 @@
 export enum TeamDay {
-    MONDAY = 'monday',
-    TUESDAY = 'tuesday',
-    WEDNESDAY = 'wednesday',
-    THURSDAY = 'thursday',
-    FRIDAY = 'friday',
-    SATURDAY = 'saturday',
-    SUNDAY = 'sunday'
+  MONDAY = 'monday',
+  TUESDAY = 'tuesday',
+  WEDNESDAY = 'wednesday',
+  THURSDAY = 'thursday',
+  FRIDAY = 'friday',
+  SATURDAY = 'saturday',
+  SUNDAY = 'sunday',
 }
 
 export interface TeamMemberDto {
-    id: string;
-    email: string;
-    role: string;
-    first_name: string;
-    last_name: string;
+  id: string;
+  email: string;
+  role?: string;
+  first_name: string;
+  last_name: string;
 }
 
 export interface TeamDto {
-    id: string;
-    name: string;
-    description?: string | null;
-    day: TeamDay;
-    members: TeamMemberDto[];
+  id: string;
+  name: string;
+  description?: string | null;
+  day: TeamDay;
+  members?: TeamMemberDto[];
 }
 
 export interface TeamMember {
-    id: string;
-    email: string;
-    role: string;
-    firstName: string;
-    lastName: string;
+  id: string;
+  email: string;
+  role: string;
+  firstName: string;
+  lastName: string;
 }
 
 export interface Team {
-    id: string;
-    name: string;
-    description?: string | null;
-    day: TeamDay;
-    members: TeamMember[];
+  id: string;
+  name: string;
+  description?: string | null;
+  day: TeamDay;
+  members: TeamMember[];
 }
 
 export interface CreateTeamDto {
-    name: string;
-    description?: string | null;
-    day: TeamDay;
+  name: string;
+  description?: string | null;
+  day: TeamDay;
 }
 
 export interface UpdateTeamDto {
-    name: string;
-    description?: string | null;
-    day: TeamDay;
+  name: string;
+  description?: string | null;
+  day: TeamDay;
 }
 
 export interface AssignUsersDto {
-    userIds: string[];
+  userIds: string[];
 }

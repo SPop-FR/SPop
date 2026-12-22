@@ -24,9 +24,7 @@ describe('Footer', () => {
   it('should display the current year', () => {
     const footer = fixture.nativeElement.querySelector('footer');
 
-    expect(footer.textContent).toContain(
-      `© ${component.currentYear} SPop`
-    );
+    expect(footer.textContent).toContain(`© ${component.currentYear} SPop`);
   });
 
   it('should display the application name', () => {

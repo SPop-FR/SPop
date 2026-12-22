@@ -7,12 +7,11 @@ import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { BrnDialog } from '@spartan-ng/brain/dialog';
+import { UserResponse } from '@/client';
 import { UserStore } from '../../data/user.store';
-import { User } from '../../data/user.model';
 import { UserFormComponent, UserFormSubmit } from '../../components/user-form/user-form';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { toast } from '@spartan-ng/brain/sonner';
-
 
 @Component({
   selector: 'app-user-admin',
@@ -26,27 +25,27 @@ import { toast } from '@spartan-ng/brain/sonner';
     HlmDropdownMenuImports,
     HlmDialogImports,
     HlmAlertDialogImports,
-    NgIcon
+    NgIcon,
   ],
 
   providers: [
     provideIcons({
       lucideEllipsis,
-      lucidePlus
-    })
+      lucidePlus,
+    }),
   ],
 
   templateUrl: './user-admin.html',
-  styleUrl: './user-admin.scss'
+  styleUrl: './user-admin.scss',
 })
 export class UserAdminComponent {
   readonly userDialog = viewChild(BrnDialog);
 
   readonly store = inject(UserStore);
-  readonly selectedUser = signal<User | null>(null);
-  readonly userToDelete = signal<User | null>(null);
+  readonly selectedUser = signal<UserResponse | null>(null);
+  readonly userToDelete = signal<UserResponse | null>(null);
 
-  openEdit(user: User): void {
+  openEdit(user: UserResponse): void {
     this.selectedUser.set(user);
     this.userDialog()?.open();
   }
@@ -63,15 +62,14 @@ export class UserAdminComponent {
 
       if (success) {
         toast.success('Utilisateur modifié', {
-          description: 'Les informations ont été enregistrées.'
+          description: 'Les informations ont été enregistrées.',
         });
 
         this.selectedUser.set(null);
         this.userDialog()?.close({});
-      }
-      else {
+      } else {
         toast.error('Modification impossible', {
-          description: this.store.error() ?? 'Une erreur est survenue.'
+          description: this.store.error() ?? 'Une erreur est survenue.',
         });
       }
 
@@ -86,20 +84,19 @@ export class UserAdminComponent {
 
     if (success) {
       toast.success('Utilisateur créé', {
-        description: 'Le compte a été créé avec succès.'
+        description: 'Le compte a été créé avec succès.',
       });
 
       this.selectedUser.set(null);
       this.userDialog()?.close({});
-    }
-    else {
+    } else {
       toast.error('Création impossible', {
-        description: this.store.error() ?? 'Une erreur est survenue.'
+        description: this.store.error() ?? 'Une erreur est survenue.',
       });
     }
   }
 
-  confirmDelete(user: User): void {
+  confirmDelete(user: UserResponse): void {
     this.userToDelete.set(user);
   }
 
@@ -114,15 +111,14 @@ export class UserAdminComponent {
 
     if (success) {
       toast.success('Utilisateur supprimé', {
-        description: 'Le compte a été supprimé.'
+        description: 'Le compte a été supprimé.',
       });
 
       this.userToDelete.set(null);
       ctx.close();
-    }
-    else {
+    } else {
       toast.error('Suppression impossible', {
-        description: this.store.error() ?? 'Une erreur est survenue.'
+        description: this.store.error() ?? 'Une erreur est survenue.',
       });
     }
   }

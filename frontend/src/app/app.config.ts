@@ -14,11 +14,12 @@ import {
 } from 'keycloak-angular';
 import { environment } from '../environments/environment';
 import { AuthService } from './core/services/auth.service';
+import { client } from '@/client/client.gen';
+import { provideHeyApiClient } from '@/client/client/client.gen';
 import Keycloak from 'keycloak-js';
 import { firstValueFrom } from 'rxjs';
 
-const escapeRegExp = (value: string) =>
-  value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -49,17 +50,20 @@ export const appConfig: ApplicationConfig = {
       ],
     },
     provideHttpClient(withInterceptors([includeBearerTokenInterceptor])),
+    provideHeyApiClient(client),
     provideAppInitializer(async () => {
       const keycloak = inject(Keycloak);
       const auth = inject(AuthService);
       const router = inject(Router);
 
-      await keycloak.init({
-        onLoad: 'check-sso',
-        silentCheckSsoRedirectUri: window.location.origin + '/silent-check-sso.html',
-      }).catch(() => {
-        router.navigate(['/error', 'server-error'])
-      });
+      await keycloak
+        .init({
+          onLoad: 'check-sso',
+          silentCheckSsoRedirectUri: window.location.origin + '/silent-check-sso.html',
+        })
+        .catch(() => {
+          router.navigate(['/error', 'server-error']);
+        });
 
       await firstValueFrom(auth.initializeSession());
     }),

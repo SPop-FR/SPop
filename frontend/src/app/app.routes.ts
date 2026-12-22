@@ -16,8 +16,7 @@ export const routes: Routes = [
       },
       {
         path: 'forbidden',
-        loadComponent: () =>
-          import('./core/errors/forbidden/forbidden').then((m) => m.Forbidden),
+        loadComponent: () => import('./core/errors/forbidden/forbidden').then((m) => m.Forbidden),
       },
       {
         path: 'unauthorized',
