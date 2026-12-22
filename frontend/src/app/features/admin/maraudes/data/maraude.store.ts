@@ -8,72 +8,64 @@ import { CreateMaraudeDto, Maraude } from './maraude.model';
 
 @Injectable({ providedIn: 'root' })
 export class MaraudeStore {
-    private readonly maraudeService = inject(MaraudeService);
+  private readonly maraudeService = inject(MaraudeService);
 
-    readonly error = signal<string | null>(null);
-    readonly isSubmitting = signal(false);
+  readonly error = signal<string | null>(null);
+  readonly isSubmitting = signal(false);
 
-    private readonly maraudesResource = rxResource({
-        stream: () => this.maraudeService.getMaraudes(),
-        defaultValue: []
-    });
+  private readonly maraudesResource = rxResource({
+    stream: () => this.maraudeService.getMaraudes(),
+    defaultValue: [],
+  });
 
-    readonly maraudes = this.maraudesResource.value;
-    readonly isLoading = this.maraudesResource.isLoading;
+  readonly maraudes = this.maraudesResource.value;
+  readonly isLoading = this.maraudesResource.isLoading;
 
-    readonly sortedMaraudes = computed(() =>
-        [...this.maraudes()].sort(
-            (a, b) => a.plannedDate.localeCompare(b.plannedDate)
-        )
-    );
+  readonly sortedMaraudes = computed(() =>
+    [...this.maraudes()].sort((a, b) => a.plannedDate.localeCompare(b.plannedDate)),
+  );
 
-    reload(): void {
-        this.maraudesResource.reload();
+  reload(): void {
+    this.maraudesResource.reload();
+  }
+
+  async createMaraude(dto: CreateMaraudeDto): Promise<boolean> {
+    this.isSubmitting.set(true);
+    this.error.set(null);
+
+    try {
+      await firstValueFrom(this.maraudeService.createMaraude(dto));
+
+      this.reload();
+      return true;
+    } catch (err) {
+      this.handleError(err);
+      return false;
+    } finally {
+      this.isSubmitting.set(false);
     }
+  }
 
-    async createMaraude(dto: CreateMaraudeDto): Promise<boolean> {
-        this.isSubmitting.set(true);
-        this.error.set(null);
+  private handleError(err: unknown): void {
+    if (err instanceof HttpErrorResponse) {
+      switch (err.status) {
+        case 404:
+          this.error.set('Équipe, parcours ou utilisateur introuvable.');
+          break;
 
-        try {
-            await firstValueFrom(
-                this.maraudeService.createMaraude(dto)
-            );
+        case 422:
+          this.error.set('Données invalides.');
+          break;
 
-            this.reload();
-            return true;
-        } catch (err) {
-            this.handleError(err);
-            return false;
-        } finally {
-            this.isSubmitting.set(false);
-        }
+        case 403:
+          this.error.set('Vous n’avez pas les permissions nécessaires.');
+          break;
+
+        default:
+          this.error.set('Une erreur est survenue.');
+      }
+    } else {
+      this.error.set('Erreur réseau ou inconnue.');
     }
-
-    private handleError(err: unknown): void {
-        if (err instanceof HttpErrorResponse) {
-            switch (err.status) {
-                case 404:
-                    this.error.set(
-                        'Équipe, parcours ou utilisateur introuvable.'
-                    );
-                    break;
-
-                case 422:
-                    this.error.set('Données invalides.');
-                    break;
-
-                case 403:
-                    this.error.set(
-                        'Vous n’avez pas les permissions nécessaires.'
-                    );
-                    break;
-
-                default:
-                    this.error.set('Une erreur est survenue.');
-            }
-        } else {
-            this.error.set('Erreur réseau ou inconnue.');
-        }
-    }
+  }
 }

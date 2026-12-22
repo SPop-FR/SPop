@@ -8,21 +8,18 @@ import { MaraudeMapper } from '../data/maraude.mapper';
 
 @Injectable({ providedIn: 'root' })
 export class MaraudeService {
-    private readonly http = inject(HttpClient);
-    private readonly api = `${environment.apiUrl}/maraudes`;
+  private readonly http = inject(HttpClient);
+  private readonly api = `${environment.apiUrl}/maraudes`;
 
-    getMaraudes(): Observable<Maraude[]> {
-        return this.http.get<MaraudeDto[]>(this.api).pipe(
-            map(maraudes => maraudes.map(MaraudeMapper.toDomain))
-        );
-    }
+  getMaraudes(): Observable<Maraude[]> {
+    return this.http
+      .get<MaraudeDto[]>(this.api)
+      .pipe(map((maraudes) => maraudes.map(MaraudeMapper.toDomain)));
+  }
 
-    createMaraude(dto: CreateMaraudeDto): Observable<Maraude> {
-        return this.http.post<MaraudeDto>(
-            this.api,
-            MaraudeMapper.toCreatePayload(dto)
-        ).pipe(
-            map(MaraudeMapper.toDomain)
-        );
-    }
+  createMaraude(dto: CreateMaraudeDto): Observable<Maraude> {
+    return this.http
+      .post<MaraudeDto>(this.api, MaraudeMapper.toCreatePayload(dto))
+      .pipe(map(MaraudeMapper.toDomain));
+  }
 }

@@ -18,7 +18,7 @@ describe('UserAdminComponent', () => {
       lastName: 'Dupont',
       isActive: true,
       hasDrivingLicense: true,
-      picturePath: null
+      picturePath: null,
     },
     {
       id: '00000000-0000-0000-0000-000000000002',
@@ -28,8 +28,8 @@ describe('UserAdminComponent', () => {
       lastName: 'Martin',
       isActive: true,
       hasDrivingLicense: false,
-      picturePath: null
-    }
+      picturePath: null,
+    },
   ]);
 
   const userStoreMock = {
@@ -38,17 +38,15 @@ describe('UserAdminComponent', () => {
     search: signal(''),
     roles: signal(['volunteer', 'manager']),
     roleFilter: signal<string | 'all'>('all'),
-    drivingLicenseFilter:
-      signal<'all' | 'with' | 'without'>('all'),
-    statusFilter:
-      signal<'all' | 'active' | 'inactive'>('all'),
+    drivingLicenseFilter: signal<'all' | 'with' | 'without'>('all'),
+    statusFilter: signal<'all' | 'active' | 'inactive'>('all'),
     isLoading: signal(false),
     rolesError: signal<unknown>(null),
     error: signal<string | null>(null),
     isSubmitting: signal(false),
     createUser: vi.fn(() => Promise.resolve(true)),
     updateUser: vi.fn(() => Promise.resolve(true)),
-    deleteUser: vi.fn(() => Promise.resolve(true))
+    deleteUser: vi.fn(() => Promise.resolve(true)),
   };
 
   const createData = {
@@ -57,7 +55,7 @@ describe('UserAdminComponent', () => {
     role: 'volunteer',
     firstName: 'Nouveau',
     lastName: 'Utilisateur',
-    hasDrivingLicense: false
+    hasDrivingLicense: false,
   };
 
   const updateData = {
@@ -66,7 +64,7 @@ describe('UserAdminComponent', () => {
     firstName: 'Jean',
     lastName: 'Dupont',
     hasDrivingLicense: false,
-    isActive: true
+    isActive: true,
   };
 
   beforeEach(async () => {
@@ -80,9 +78,9 @@ describe('UserAdminComponent', () => {
       providers: [
         {
           provide: UserStore,
-          useValue: userStoreMock
-        }
-      ]
+          useValue: userStoreMock,
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(UserAdminComponent);
@@ -109,10 +107,8 @@ describe('UserAdminComponent', () => {
       fixture.detectChanges();
 
       const options = Array.from(
-        document.querySelectorAll(
-          '#role option'
-        ) as NodeListOf<HTMLOptionElement>
-      ).map(option => option.textContent?.trim());
+        document.querySelectorAll('#role option') as NodeListOf<HTMLOptionElement>,
+      ).map((option) => option.textContent?.trim());
 
       expect(options).toContain('volunteer');
       expect(options).toContain('manager');
@@ -123,8 +119,8 @@ describe('UserAdminComponent', () => {
 
       Object.defineProperty(component, 'userDialog', {
         value: () => ({
-          open: openSpy
-        })
+          open: openSpy,
+        }),
       });
 
       component.openEdit(users()[0]);
@@ -137,11 +133,9 @@ describe('UserAdminComponent', () => {
     it('should create a user successfully', async () => {
       await component.submitUser(createData);
 
-      expect(userStoreMock.createUser)
-        .toHaveBeenCalledOnce();
+      expect(userStoreMock.createUser).toHaveBeenCalledOnce();
 
-      expect(userStoreMock.createUser)
-        .toHaveBeenCalledWith(createData);
+      expect(userStoreMock.createUser).toHaveBeenCalledWith(createData);
 
       expect(component.selectedUser()).toBeNull();
     });
@@ -149,11 +143,9 @@ describe('UserAdminComponent', () => {
     it('should not create a user when an update DTO is received', async () => {
       await component.submitUser(updateData);
 
-      expect(userStoreMock.createUser)
-        .not.toHaveBeenCalled();
+      expect(userStoreMock.createUser).not.toHaveBeenCalled();
 
-      expect(userStoreMock.updateUser)
-        .not.toHaveBeenCalled();
+      expect(userStoreMock.updateUser).not.toHaveBeenCalled();
     });
   });
 
@@ -165,14 +157,9 @@ describe('UserAdminComponent', () => {
     it('should update the selected user successfully', async () => {
       await component.submitUser(updateData);
 
-      expect(userStoreMock.updateUser)
-        .toHaveBeenCalledOnce();
+      expect(userStoreMock.updateUser).toHaveBeenCalledOnce();
 
-      expect(userStoreMock.updateUser)
-        .toHaveBeenCalledWith(
-          users()[0].id,
-          updateData
-        );
+      expect(userStoreMock.updateUser).toHaveBeenCalledWith(users()[0].id, updateData);
 
       expect(component.selectedUser()).toBeNull();
     });
@@ -180,24 +167,19 @@ describe('UserAdminComponent', () => {
     it('should not update when a create DTO is received', async () => {
       await component.submitUser(createData);
 
-      expect(userStoreMock.updateUser)
-        .not.toHaveBeenCalled();
+      expect(userStoreMock.updateUser).not.toHaveBeenCalled();
 
-      expect(userStoreMock.createUser)
-        .not.toHaveBeenCalled();
+      expect(userStoreMock.createUser).not.toHaveBeenCalled();
 
-      expect(component.selectedUser())
-        .toEqual(users()[0]);
+      expect(component.selectedUser()).toEqual(users()[0]);
     });
 
     it('should keep the selection when update fails', async () => {
-      userStoreMock.updateUser
-        .mockResolvedValueOnce(false);
+      userStoreMock.updateUser.mockResolvedValueOnce(false);
 
       await component.submitUser(updateData);
 
-      expect(component.selectedUser())
-        .toEqual(users()[0]);
+      expect(component.selectedUser()).toEqual(users()[0]);
     });
   });
 
@@ -218,14 +200,12 @@ describe('UserAdminComponent', () => {
       component.userToDelete.set(users()[0]);
 
       await component.deleteUser({
-        close: closeSpy
+        close: closeSpy,
       });
 
-      expect(userStoreMock.deleteUser)
-        .toHaveBeenCalledOnce();
+      expect(userStoreMock.deleteUser).toHaveBeenCalledOnce();
 
-      expect(userStoreMock.deleteUser)
-        .toHaveBeenCalledWith(users()[0].id);
+      expect(userStoreMock.deleteUser).toHaveBeenCalledWith(users()[0].id);
 
       expect(component.userToDelete()).toBeNull();
 
@@ -238,11 +218,10 @@ describe('UserAdminComponent', () => {
       component.userToDelete.set(null);
 
       await component.deleteUser({
-        close: closeSpy
+        close: closeSpy,
       });
 
-      expect(userStoreMock.deleteUser)
-        .not.toHaveBeenCalled();
+      expect(userStoreMock.deleteUser).not.toHaveBeenCalled();
 
       expect(closeSpy).not.toHaveBeenCalled();
     });
@@ -250,17 +229,15 @@ describe('UserAdminComponent', () => {
     it('should keep the selected user when deletion fails', async () => {
       const closeSpy = vi.fn();
 
-      userStoreMock.deleteUser
-        .mockResolvedValueOnce(false);
+      userStoreMock.deleteUser.mockResolvedValueOnce(false);
 
       component.userToDelete.set(users()[0]);
 
       await component.deleteUser({
-        close: closeSpy
+        close: closeSpy,
       });
 
-      expect(component.userToDelete())
-        .toEqual(users()[0]);
+      expect(component.userToDelete()).toEqual(users()[0]);
 
       expect(closeSpy).not.toHaveBeenCalled();
     });

@@ -10,69 +10,42 @@ import { TeamMapper } from '../data/team.mapper';
 
 @Injectable({ providedIn: 'root' })
 export class TeamService {
-    private readonly http = inject(HttpClient);
+  private readonly http = inject(HttpClient);
 
-    private readonly api = `${environment.apiUrl}/teams`;
+  private readonly api = `${environment.apiUrl}/teams`;
 
-    getTeams(): Observable<Team[]> {
-        return this.http
-            .get<TeamDto[]>(this.api)
-            .pipe(
-                map(teams =>
-                    teams.map(TeamMapper.toDomain)
-                )
-            );
-    }
+  getTeams(): Observable<Team[]> {
+    return this.http.get<TeamDto[]>(this.api).pipe(map((teams) => teams.map(TeamMapper.toDomain)));
+  }
 
-    getTeam(id: string): Observable<Team> {
-        return this.http
-            .get<TeamDto>(`${this.api}/${id}`)
-            .pipe(
-                map(TeamMapper.toDomain)
-            );
-    }
+  getTeam(id: string): Observable<Team> {
+    return this.http.get<TeamDto>(`${this.api}/${id}`).pipe(map(TeamMapper.toDomain));
+  }
 
-    createTeam(dto: CreateTeamDto): Observable<Team> {
-        return this.http
-            .post<TeamDto>(
-                this.api,
-                TeamMapper.toCreatePayload(dto)
-            )
-            .pipe(
-                map(TeamMapper.toDomain)
-            );
-    }
+  createTeam(dto: CreateTeamDto): Observable<Team> {
+    return this.http
+      .post<TeamDto>(this.api, TeamMapper.toCreatePayload(dto))
+      .pipe(map(TeamMapper.toDomain));
+  }
 
-    updateTeam(id: string, dto: UpdateTeamDto): Observable<Team> {
-        return this.http
-            .put<TeamDto>(
-                `${this.api}/${id}`,
-                TeamMapper.toUpdatePayload(dto)
-            )
-            .pipe(
-                map(TeamMapper.toDomain)
-            );
-    }
+  updateTeam(id: string, dto: UpdateTeamDto): Observable<Team> {
+    return this.http
+      .put<TeamDto>(`${this.api}/${id}`, TeamMapper.toUpdatePayload(dto))
+      .pipe(map(TeamMapper.toDomain));
+  }
 
-    deleteTeam(id: string): Observable<void> {
-        return this.http.delete<void>(
-            `${this.api}/${id}`
-        );
-    }
+  deleteTeam(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.api}/${id}`);
+  }
 
-    assignUsers(
-        teamId: string,
-        dto: AssignUsersDto
-    ): Observable<void> {
-        return this.http.post<void>(
-            `${this.api}/${teamId}/users/bulk`,
-            TeamMapper.toAssignUsersPayload(dto)
-        );
-    }
+  assignUsers(teamId: string, dto: AssignUsersDto): Observable<void> {
+    return this.http.post<void>(
+      `${this.api}/${teamId}/users/bulk`,
+      TeamMapper.toAssignUsersPayload(dto),
+    );
+  }
 
-    removeUser(teamId: string, userId: string): Observable<void> {
-        return this.http.delete<void>(
-            `${this.api}/${teamId}/users/${userId}`
-        );
-    }
+  removeUser(teamId: string, userId: string): Observable<void> {
+    return this.http.delete<void>(`${this.api}/${teamId}/users/${userId}`);
+  }
 }

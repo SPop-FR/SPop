@@ -1,9 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import {
-  ActivatedRouteSnapshot,
-  CanActivateFn,
-  RouterStateSnapshot
-} from '@angular/router';
+import { ActivatedRouteSnapshot, CanActivateFn, RouterStateSnapshot } from '@angular/router';
 import Keycloak from 'keycloak-js';
 
 import { authGuard } from './auth-guard';
@@ -11,9 +7,7 @@ import { AuthService } from '../services/auth.service';
 
 describe('authGuard', () => {
   const executeGuard: CanActivateFn = (...guardParameters) =>
-    TestBed.runInInjectionContext(() =>
-      authGuard(...guardParameters)
-    );
+    TestBed.runInInjectionContext(() => authGuard(...guardParameters));
 
   let authService: {
     login: ReturnType<typeof vi.fn>;
@@ -24,23 +18,23 @@ describe('authGuard', () => {
 
   beforeEach(() => {
     authService = {
-      login: vi.fn()
+      login: vi.fn(),
     };
     keycloakMock = {
-      authenticated: false
+      authenticated: false,
     };
 
     TestBed.configureTestingModule({
       providers: [
         {
           provide: AuthService,
-          useValue: authService
+          useValue: authService,
         },
         {
           provide: Keycloak,
-          useValue: keycloakMock
-        }
-      ]
+          useValue: keycloakMock,
+        },
+      ],
     });
   });
 
@@ -49,7 +43,7 @@ describe('authGuard', () => {
 
     const result = await executeGuard(
       {} as ActivatedRouteSnapshot,
-      { url: '/admin/users' } as RouterStateSnapshot
+      { url: '/admin/users' } as RouterStateSnapshot,
     );
 
     expect(result).toBe(true);
@@ -59,7 +53,7 @@ describe('authGuard', () => {
   it('should start Keycloak login when the user is not authenticated', async () => {
     const result = await executeGuard(
       {} as ActivatedRouteSnapshot,
-      { url: '/admin/users' } as RouterStateSnapshot
+      { url: '/admin/users' } as RouterStateSnapshot,
     );
 
     expect(result).toBe(false);

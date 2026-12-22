@@ -1,128 +1,90 @@
 <div class="mx-auto max-w-7xl space-y-8 p-6">
+  <header class="flex items-start justify-between gap-4">
+    <div>
+      <h1 class="text-3xl font-bold tracking-tight">Gestion des maraudes</h1>
+      <p class="mt-2 text-muted-foreground">Préparez les maraudes, leurs équipes et leur brief.</p>
+    </div>
 
-    <header class="flex items-start justify-between gap-4">
-        <div>
-            <h1 class="text-3xl font-bold tracking-tight">
-                Gestion des maraudes
-            </h1>
-            <p class="mt-2 text-muted-foreground">
-                Préparez les maraudes, leurs équipes et leur brief.
-            </p>
-        </div>
+    <hlm-dialog #maraudeDialog>
+      <button hlmBtn type="button" hlmDialogTrigger (click)="openCreate()">
+        <ng-icon name="lucidePlus" />
+        Créer une maraude
+      </button>
 
-        <hlm-dialog #maraudeDialog>
-            <button hlmBtn type="button" hlmDialogTrigger (click)="openCreate()">
-                <ng-icon name="lucidePlus" />
-                Créer une maraude
-            </button>
+      <hlm-dialog-content *hlmDialogPortal="let ctx" class="sm:max-w-[600px]">
+        <hlm-dialog-header>
+          <h3 hlmDialogTitle>Créer une maraude</h3>
 
-            <hlm-dialog-content *hlmDialogPortal="let ctx" class="sm:max-w-[600px]">
-                <hlm-dialog-header>
-                    <h3 hlmDialogTitle>
-                        Créer une maraude
-                    </h3>
+          <p hlmDialogDescription>
+            Préparez la maraude, sélectionnez l'équipe et les bénévoles participants, puis
+            renseignez le brief.
+          </p>
+        </hlm-dialog-header>
 
-                    <p hlmDialogDescription>
-                        Préparez la maraude, sélectionnez l'équipe et les
-                        bénévoles participants, puis renseignez le brief.
-                    </p>
-                </hlm-dialog-header>
+        <app-maraude-form
+          [maraude]="selectedMaraude()"
+          [error]="store.error()"
+          [isSubmitting]="store.isSubmitting()"
+          (submitMaraude)="submitMaraude($event)"
+        />
+      </hlm-dialog-content>
+    </hlm-dialog>
+  </header>
 
-                <app-maraude-form [maraude]="selectedMaraude()" [error]="store.error()"
-                    [isSubmitting]="store.isSubmitting()" (submitMaraude)="submitMaraude($event)" />
-            </hlm-dialog-content>
-        </hlm-dialog>
-    </header>
+  <section class="overflow-hidden rounded-lg border bg-card">
+    @if (store.isLoading()) {
+      <div class="p-12 text-center text-muted-foreground">Chargement des maraudes...</div>
+    } @else if (store.sortedMaraudes().length === 0) {
+      <div class="p-12 text-center">
+        <p class="font-medium">Aucune maraude</p>
 
-    <section class="overflow-hidden rounded-lg border bg-card">
+        <p class="mt-1 text-sm text-muted-foreground">Commencez par créer une maraude.</p>
+      </div>
+    } @else {
+      <div hlmTableContainer>
+        <table hlmTable>
+          <thead hlmTableHeader>
+            <tr hlmTableRow>
+              <th hlmTableHead>Date</th>
 
-        @if (store.isLoading()) {
+              <th hlmTableHead>Équipe</th>
 
-        <div class="p-12 text-center text-muted-foreground">
-            Chargement des maraudes...
-        </div>
+              <th hlmTableHead>Participants</th>
 
-        } @else if (store.sortedMaraudes().length === 0) {
+              <th hlmTableHead>Brief</th>
+            </tr>
+          </thead>
 
-        <div class="p-12 text-center">
-            <p class="font-medium">
-                Aucune maraude
-            </p>
+          <tbody hlmTableBody>
+            @for (maraude of store.sortedMaraudes(); track maraude.id) {
+              <tr hlmTableRow>
+                <td hlmTableCell class="font-medium">
+                  {{ maraude.plannedDate }}
+                </td>
 
-            <p class="mt-1 text-sm text-muted-foreground">
-                Commencez par créer une maraude.
-            </p>
-        </div>
+                <td hlmTableCell>
+                  {{ getTeamName(maraude.teamId) }}
+                </td>
 
-        } @else {
+                <td hlmTableCell>
+                  {{ maraude.participants.length }}
+                  participant{{ maraude.participants.length > 1 ? 's' : '' }}
+                </td>
 
-        <div hlmTableContainer>
-            <table hlmTable>
-
-                <thead hlmTableHeader>
-                    <tr hlmTableRow>
-                        <th hlmTableHead>
-                            Date
-                        </th>
-
-                        <th hlmTableHead>
-                            Équipe
-                        </th>
-
-                        <th hlmTableHead>
-                            Participants
-                        </th>
-
-                        <th hlmTableHead>
-                            Brief
-                        </th>
-                    </tr>
-                </thead>
-
-                <tbody hlmTableBody>
-
-                    @for (
-                    maraude of store.sortedMaraudes();
-                    track maraude.id
-                    ) {
-
-                    <tr hlmTableRow>
-
-                        <td hlmTableCell class="font-medium">
-                            {{ maraude.plannedDate }}
-                        </td>
-
-                        <td hlmTableCell>
-                            {{ getTeamName(maraude.teamId) }}
-                        </td>
-
-                        <td hlmTableCell>
-                            {{ maraude.participants.length }}
-                            participant{{ maraude.participants.length > 1 ? 's' : '' }}
-                        </td>
-
-                        <td hlmTableCell class="max-w-md">
-                            @if (maraude.briefNotes) {
-                            <span class="line-clamp-2">
-                                {{ maraude.briefNotes }}
-                            </span>
-                            } @else {
-                            <span class="text-muted-foreground">
-                                Aucun brief renseigné
-                            </span>
-                            }
-                        </td>
-
-                    </tr>
-                    }
-
-                </tbody>
-
-            </table>
-        </div>
-
-        }
-
-    </section>
-
+                <td hlmTableCell class="max-w-md">
+                  @if (maraude.briefNotes) {
+                    <span class="line-clamp-2">
+                      {{ maraude.briefNotes }}
+                    </span>
+                  } @else {
+                    <span class="text-muted-foreground"> Aucun brief renseigné </span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
 </div>

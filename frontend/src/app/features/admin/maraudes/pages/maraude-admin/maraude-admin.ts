@@ -8,62 +8,57 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 
-import { MaraudeFormComponent, MaraudeFormSubmit } from '../../components/maraude-form/maraude-form';
+import {
+  MaraudeFormComponent,
+  MaraudeFormSubmit,
+} from '../../components/maraude-form/maraude-form';
 import { Maraude } from '../../data/maraude.model';
 import { MaraudeStore } from '../../data/maraude.store';
 import { TeamStore } from '../../../teams/data/team.store';
 
 @Component({
-    selector: 'app-maraude-admin',
-    standalone: true,
-    imports: [
-        MaraudeFormComponent,
-        HlmButtonImports,
-        HlmDialogImports,
-        HlmTableImports,
-        NgIcon
-    ],
-    providers: [
-        provideIcons({
-            lucidePlus
-        })
-    ],
-    templateUrl: './maraude-admin.html',
-    styleUrl: './maraude-admin.scss'
+  selector: 'app-maraude-admin',
+  standalone: true,
+  imports: [MaraudeFormComponent, HlmButtonImports, HlmDialogImports, HlmTableImports, NgIcon],
+  providers: [
+    provideIcons({
+      lucidePlus,
+    }),
+  ],
+  templateUrl: './maraude-admin.html',
+  styleUrl: './maraude-admin.scss',
 })
 export class MaraudeAdminComponent {
-    readonly maraudeDialog = viewChild(BrnDialog);
+  readonly maraudeDialog = viewChild(BrnDialog);
 
-    readonly store = inject(MaraudeStore);
-    readonly teamStore = inject(TeamStore);
+  readonly store = inject(MaraudeStore);
+  readonly teamStore = inject(TeamStore);
 
-    readonly selectedMaraude = signal<Maraude | null>(null);
+  readonly selectedMaraude = signal<Maraude | null>(null);
 
-    openCreate(): void {
-        this.selectedMaraude.set(null);
-        this.maraudeDialog()?.open();
+  openCreate(): void {
+    this.selectedMaraude.set(null);
+    this.maraudeDialog()?.open();
+  }
+
+  async submitMaraude(data: MaraudeFormSubmit): Promise<void> {
+    const success = await this.store.createMaraude(data);
+
+    if (success) {
+      toast.success('Maraude créée', {
+        description: 'La maraude a été créée avec succès.',
+      });
+
+      this.selectedMaraude.set(null);
+      this.maraudeDialog()?.close({});
+    } else {
+      toast.error('Création impossible', {
+        description: this.store.error() ?? 'Une erreur est survenue.',
+      });
     }
+  }
 
-    async submitMaraude(data: MaraudeFormSubmit): Promise<void> {
-        const success = await this.store.createMaraude(data);
-
-        if (success) {
-            toast.success('Maraude créée', {
-                description: 'La maraude a été créée avec succès.'
-            });
-
-            this.selectedMaraude.set(null);
-            this.maraudeDialog()?.close({});
-        } else {
-            toast.error('Création impossible', {
-                description: this.store.error() ?? 'Une erreur est survenue.'
-            });
-        }
-    }
-
-    getTeamName(teamId: string): string {
-        return this.teamStore.teams().find(
-            team => team.id === teamId
-        )?.name ?? 'Équipe inconnue';
-    }
+  getTeamName(teamId: string): string {
+    return this.teamStore.teams().find((team) => team.id === teamId)?.name ?? 'Équipe inconnue';
+  }
 }

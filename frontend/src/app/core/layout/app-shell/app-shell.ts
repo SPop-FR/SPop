@@ -7,12 +7,8 @@ import { Footer } from '../footer/footer';
 @Component({
   selector: 'app-app-shell',
   standalone: true,
-  imports: [
-    RouterOutlet,
-    Navbar,
-    Footer
-  ],
+  imports: [RouterOutlet, Navbar, Footer],
   templateUrl: './app-shell.html',
-  styleUrl: './app-shell.scss'
+  styleUrl: './app-shell.scss',
 })
-export class AppShell { }
+export class AppShell {}

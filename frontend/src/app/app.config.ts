@@ -17,8 +17,7 @@ import { AuthService } from './core/services/auth.service';
 import Keycloak from 'keycloak-js';
 import { firstValueFrom } from 'rxjs';
 
-const escapeRegExp = (value: string) =>
-  value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -54,12 +53,14 @@ export const appConfig: ApplicationConfig = {
       const auth = inject(AuthService);
       const router = inject(Router);
 
-      await keycloak.init({
-        onLoad: 'check-sso',
-        silentCheckSsoRedirectUri: window.location.origin + '/silent-check-sso.html',
-      }).catch(() => {
-        router.navigate(['/error', 'server-error'])
-      });
+      await keycloak
+        .init({
+          onLoad: 'check-sso',
+          silentCheckSsoRedirectUri: window.location.origin + '/silent-check-sso.html',
+        })
+        .catch(() => {
+          router.navigate(['/error', 'server-error']);
+        });
 
       await firstValueFrom(auth.initializeSession());
     }),

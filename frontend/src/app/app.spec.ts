@@ -1,8 +1,5 @@
 import { ApplicationInitStatus } from '@angular/core';
-import {
-  ComponentFixture,
-  TestBed
-} from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { of } from 'rxjs';
 import Keycloak from 'keycloak-js';
@@ -28,10 +25,10 @@ describe('App', () => {
     authServiceMock = {
       initializeSession: vi.fn().mockReturnValue(of(undefined)),
       currentUser: vi.fn().mockReturnValue(null),
-      login: vi.fn()
+      login: vi.fn(),
     };
     keycloakMock = {
-      init: vi.fn().mockResolvedValue(false)
+      init: vi.fn().mockResolvedValue(false),
     };
 
     await TestBed.configureTestingModule({
@@ -40,13 +37,13 @@ describe('App', () => {
         ...appConfig.providers,
         {
           provide: AuthService,
-          useValue: authServiceMock
+          useValue: authServiceMock,
         },
         {
           provide: Keycloak,
-          useValue: keycloakMock
-        }
-      ]
+          useValue: keycloakMock,
+        },
+      ],
     }).compileComponents();
 
     await TestBed.inject(ApplicationInitStatus).donePromise;

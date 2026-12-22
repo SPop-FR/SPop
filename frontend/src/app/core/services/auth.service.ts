@@ -31,13 +31,12 @@ export class AuthService {
       catchError((error: HttpErrorResponse) => {
         this._currentUser.set(null);
         if (error.status === 401) {
-          if (error.error["detail"].toLowerCase().includes('log back in'))
-            this.reloadPage();
+          if (error.error['detail'].toLowerCase().includes('log back in')) this.reloadPage();
           else this.router.navigate(['/error', 'unauthorized']);
         } else if (error.status === 403) this.router.navigate(['/error', 'forbidden']);
         else this.router.navigate(['/error', 'server-error']);
         return of(undefined);
-      })
+      }),
     );
   }
 
@@ -48,9 +47,7 @@ export class AuthService {
   public initializeSession(): Observable<void> {
     if (!this.token()) return of(undefined);
 
-    return this.loadCurrentUser().pipe(
-      map(() => undefined)
-    );
+    return this.loadCurrentUser().pipe(map(() => undefined));
   }
 
   public login(redirectUri?: string): void {

@@ -16,12 +16,12 @@ describe('UserFormComponent', () => {
     lastName: 'Dupont',
     isActive: false,
     hasDrivingLicense: true,
-    picturePath: null
+    picturePath: null,
   };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [UserFormComponent]
+      imports: [UserFormComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(UserFormComponent);
@@ -46,7 +46,7 @@ describe('UserFormComponent', () => {
         password: '',
         role: '',
         hasDrivingLicense: false,
-        isActive: true
+        isActive: true,
       });
     });
 
@@ -135,7 +135,7 @@ describe('UserFormComponent', () => {
         password: 'password12345',
         role: 'volunteer',
         hasDrivingLicense: true,
-        isActive: true
+        isActive: true,
       });
 
       expect(component.form.valid).toBe(true);
@@ -155,7 +155,7 @@ describe('UserFormComponent', () => {
         password: 'password12345',
         role: 'volunteer',
         hasDrivingLicense: true,
-        isActive: true
+        isActive: true,
       });
 
       component.onSubmit();
@@ -168,7 +168,7 @@ describe('UserFormComponent', () => {
         email: 'jean@example.com',
         password: 'password12345',
         role: 'volunteer',
-        hasDrivingLicense: true
+        hasDrivingLicense: true,
       });
     });
 
@@ -210,7 +210,7 @@ describe('UserFormComponent', () => {
         password: '',
         role: 'manager',
         hasDrivingLicense: true,
-        isActive: false
+        isActive: false,
       });
     });
 
@@ -237,7 +237,7 @@ describe('UserFormComponent', () => {
         email: 'jean@example.com',
         role: 'manager',
         hasDrivingLicense: true,
-        isActive: false
+        isActive: false,
       });
     });
 
@@ -246,9 +246,7 @@ describe('UserFormComponent', () => {
 
       component.submitUser.subscribe(submitSpy);
 
-      component.form.controls.password.setValue(
-        'newpassword123'
-      );
+      component.form.controls.password.setValue('newpassword123');
 
       component.onSubmit();
 
@@ -258,7 +256,7 @@ describe('UserFormComponent', () => {
         email: 'jean@example.com',
         role: 'manager',
         hasDrivingLicense: true,
-        isActive: false
+        isActive: false,
       });
     });
   });
@@ -292,12 +290,10 @@ describe('UserFormComponent', () => {
         password: '',
         role: '',
         hasDrivingLicense: false,
-        isActive: true
+        isActive: true,
       });
 
-      expect(
-        component.form.controls.password.hasError('required')
-      ).toBe(true);
+      expect(component.form.controls.password.hasError('required')).toBe(true);
     });
   });
 });
