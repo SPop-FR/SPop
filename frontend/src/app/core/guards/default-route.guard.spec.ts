@@ -1,8 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { CanActivateFn, Router } from '@angular/router';
-
-import { defaultRouteGuard } from './default-route.guard';
 import { PermissionService } from '../services/permission.service';
+import { defaultRouteGuard } from './default-route.guard';
 
 describe('defaultRouteGuard', () => {
   const executeGuard: CanActivateFn = (...guardParameters) =>

@@ -1,7 +1,5 @@
 import { computed, inject, Injectable, resource, signal } from '@angular/core';
-
-import { TeamCreate, TeamsService, TeamUpdate, UsersAssign } from '@/client';
-import { TeamDay } from './team.model';
+import { TeamCreate, TeamDay, TeamsService, TeamUpdate, UsersAssign } from '@/client';
 
 @Injectable({ providedIn: 'root' })
 export class TeamStore {

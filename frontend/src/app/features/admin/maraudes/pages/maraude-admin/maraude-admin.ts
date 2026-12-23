@@ -3,18 +3,16 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus } from '@ng-icons/lucide';
 import { BrnDialog } from '@spartan-ng/brain/dialog';
 import { toast } from '@spartan-ng/brain/sonner';
-
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmTableImports } from '@spartan-ng/helm/table';
-
 import { MaraudeResponse } from '@/client';
+import { TeamStore } from '../../../teams/data/team.store';
 import {
   MaraudeFormComponent,
   MaraudeFormSubmit,
 } from '../../components/maraude-form/maraude-form';
 import { MaraudeStore } from '../../data/maraude.store';
-import { TeamStore } from '../../../teams/data/team.store';
 
 @Component({
   selector: 'app-maraude-admin',

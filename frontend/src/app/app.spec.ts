@@ -1,9 +1,7 @@
 import { ApplicationInitStatus } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { of } from 'rxjs';
 import Keycloak from 'keycloak-js';
-
+import { of } from 'rxjs';
 import { App } from './app';
 import { appConfig } from './app.config';
 import { AuthService } from './core/services/auth.service';

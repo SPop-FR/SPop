@@ -1,10 +1,10 @@
 import { Component, effect, inject, input, output, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { UserResponse } from '@/client';
-import { CreateUserDto, UpdateUserDto, UserRole } from '../../data/user.model';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
+import { UserResponse } from '@/client';
+import { CreateUserDto, UpdateUserDto, UserRole } from '../../data/user.model';
 
 export type UserFormSubmit = CreateUserDto | UpdateUserDto;
 

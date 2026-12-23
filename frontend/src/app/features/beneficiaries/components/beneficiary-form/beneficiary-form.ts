@@ -1,13 +1,23 @@
 import { Component, effect, inject, input, output, signal } from '@angular/core';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-
+import {
+  FormControl,
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
-
-import { BeneficiaryCreate, BeneficiaryResponse, BeneficiaryUpdate } from '@/client';
-import { AgeRange, AlertLevel, BeneficiaryStatus, Gender } from '../../data/beneficiary.model';
+import {
+  AgeRange,
+  AlertLevel,
+  BeneficiaryCreate,
+  BeneficiaryResponse,
+  BeneficiaryStatus,
+  BeneficiaryUpdate,
+  Gender,
+} from '@/client';
 
 export type BeneficiaryFormSubmit = BeneficiaryCreate | BeneficiaryUpdate;
 
@@ -80,17 +90,29 @@ export class BeneficiaryFormComponent {
 
     lastName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50)]],
 
-    ageRange: [AgeRange.UNKNOWN, Validators.required],
+    ageRange: new FormControl<AgeRange>(AgeRange.UNKNOWN, {
+      nonNullable: true,
+      validators: Validators.required,
+    }),
 
-    gender: [Gender.UNKNOWN, Validators.required],
+    gender: new FormControl<Gender>(Gender.UNKNOWN, {
+      nonNullable: true,
+      validators: Validators.required,
+    }),
 
     usualLocation: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(255)]],
 
     physicalDescription: ['', Validators.maxLength(1000)],
 
-    alertFlag: [AlertLevel.NONE, Validators.required],
+    alertFlag: new FormControl<AlertLevel>(AlertLevel.NONE, {
+      nonNullable: true,
+      validators: Validators.required,
+    }),
 
-    status: [BeneficiaryStatus.ACTIVE, Validators.required],
+    status: new FormControl<BeneficiaryStatus>(BeneficiaryStatus.ACTIVE, {
+      nonNullable: true,
+      validators: Validators.required,
+    }),
   });
 
   constructor() {
@@ -108,7 +130,7 @@ export class BeneficiaryFormComponent {
           usualLocation: beneficiary.usual_location,
           physicalDescription: beneficiary.physical_description ?? '',
           alertFlag: beneficiary.alert_flag as AlertLevel,
-          status: beneficiary.status as BeneficiaryStatus,
+          status: beneficiary.status,
         });
 
         return;

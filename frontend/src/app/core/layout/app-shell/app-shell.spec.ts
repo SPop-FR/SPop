@@ -1,8 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-
-import { AppShell } from './app-shell';
 import { AuthService } from '../../services/auth.service';
+import { AppShell } from './app-shell';
 
 describe('AppShell', () => {
   let component: AppShell;

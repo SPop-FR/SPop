@@ -1,16 +1,14 @@
-import { TestBed } from '@angular/core/testing';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
 import Keycloak from 'keycloak-js';
-
+import { firstValueFrom } from 'rxjs';
+import { CurrentUserResponse, Permission } from '@/client';
 import { client } from '@/client/client.gen';
 import { provideHeyApiClient } from '@/client/client/client.gen';
-import { AuthService } from './auth.service';
 import { environment } from '../../../environments/environment';
-import { Permission } from '../models/permission.model';
-import { CurrentUserResponse } from '@/client';
+import { AuthService } from './auth.service';
 
 describe('AuthService', () => {
   let service: AuthService;

@@ -60,18 +60,23 @@ npm test -- --watch=false
 npm test -- --watch=false --coverage
 ```
 
-Run ESLint:
+Run ESLint (Linter):
 
 ```bash
 npm run lint
 ```
 
-Run Prettier:
+Run Prettier (Formatter):
 
 ```bash
 npx prettier --write src/app/
 ```
 
+Run Knip (Detect dead code):
+
+```bash
+npx knip
+```
 
 ## API Client Generation
 

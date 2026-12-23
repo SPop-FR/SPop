@@ -1,9 +1,9 @@
 import { Component, inject, input } from '@angular/core';
-import { AuthService } from '../../services/auth.service';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideLogOut, lucideHome } from '@ng-icons/lucide';
-import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { RouterLink } from '@angular/router';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideHome, lucideLogOut } from '@ng-icons/lucide';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   imports: [RouterLink, NgIcon, HlmButtonImports],

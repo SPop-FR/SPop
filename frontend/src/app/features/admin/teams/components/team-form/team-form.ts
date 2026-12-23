@@ -1,13 +1,15 @@
 import { Component, effect, inject, input, output, signal } from '@angular/core';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-
+import {
+  FormControl,
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
-
-import { TeamCreate, TeamResponse, TeamUpdate } from '@/client';
-import { TeamDay } from '../../data/team.model';
+import { TeamCreate, TeamDay, TeamResponse, TeamUpdate } from '@/client';
 
 export type TeamFormSubmit = TeamCreate | TeamUpdate;
 
@@ -50,7 +52,10 @@ export class TeamFormComponent {
 
     description: ['', [Validators.maxLength(500)]],
 
-    day: [TeamDay.MONDAY, Validators.required],
+    day: new FormControl<TeamDay>(TeamDay.MONDAY, {
+      nonNullable: true,
+      validators: Validators.required,
+    }),
   });
 
   constructor() {

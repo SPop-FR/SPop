@@ -1,9 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, CanActivateFn, RouterStateSnapshot } from '@angular/router';
 import Keycloak from 'keycloak-js';
-
-import { authGuard } from './auth-guard';
 import { AuthService } from '../services/auth.service';
+import { authGuard } from './auth-guard';
 
 describe('authGuard', () => {
   const executeGuard: CanActivateFn = (...guardParameters) =>

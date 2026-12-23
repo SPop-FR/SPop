@@ -5,7 +5,7 @@ export default defineConfig({
   output: './src/client',
   plugins: [
     { name: '@hey-api/client-angular' },
-    { name: '@hey-api/typescript', case: 'preserve' },
+    { name: '@hey-api/typescript', case: 'preserve', enums: 'javascript' },
     {
       name: '@hey-api/sdk',
       operations: {

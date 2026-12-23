@@ -1,26 +1,20 @@
-import { Component, inject, signal, viewChild, computed } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideEllipsis, lucidePlus, lucideUserPlus } from '@ng-icons/lucide';
-
-import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
-import { HlmDialogImports } from '@spartan-ng/helm/dialog';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
-
-import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
-import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
-import { HlmTableImports } from '@spartan-ng/helm/table';
 import { BrnDialog } from '@spartan-ng/brain/dialog';
 import { toast } from '@spartan-ng/brain/sonner';
-
-import { TeamResponse, UserResponse } from '@/client';
-import { TeamStore } from '../../data/team.store';
-import { TeamDay } from '../../data/team.model';
-
+import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
+import { HlmDialogImports } from '@spartan-ng/helm/dialog';
+import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmLabelImports } from '@spartan-ng/helm/label';
+import { HlmTableImports } from '@spartan-ng/helm/table';
+import { TeamDay, TeamResponse, UserResponse } from '@/client';
 import { UserStore } from '../../../users/data/user.store';
-
 import { TeamFormComponent, TeamFormSubmit } from '../../components/team-form/team-form';
+import { TeamStore } from '../../data/team.store';
 
 @Component({
   selector: 'app-team-admin',

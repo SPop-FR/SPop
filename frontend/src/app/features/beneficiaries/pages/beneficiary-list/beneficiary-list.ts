@@ -2,25 +2,19 @@ import { Component, inject, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideEllipsis, lucidePlus } from '@ng-icons/lucide';
-
+import { BrnDialog } from '@spartan-ng/brain/dialog';
+import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmTableImports } from '@spartan-ng/helm/table';
-
-import { BrnDialog } from '@spartan-ng/brain/dialog';
-import { toast } from '@spartan-ng/brain/sonner';
-
-import { BeneficiaryResponse } from '@/client';
-import { AgeRange, AlertLevel, BeneficiaryStatus } from '../../data/beneficiary.model';
-
+import { AgeRange, AlertLevel, BeneficiaryResponse, BeneficiaryStatus } from '@/client';
 import {
   BeneficiaryFormComponent,
   BeneficiaryFormSubmit,
 } from '../../components/beneficiary-form/beneficiary-form';
-
 import { BeneficiaryStore } from '../../data/beneficiary.store';
 
 @Component({

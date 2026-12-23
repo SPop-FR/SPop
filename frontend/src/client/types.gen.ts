@@ -9,14 +9,40 @@ export type ClientOptions = {
  *
  * Age ranges associated with a beneficiary.
  */
-export type AgeRange = 'under_18' | '18_25' | '26_40' | '41_60' | 'over_60' | 'unknown';
+export const AgeRange = {
+    UNDER_18: 'under_18',
+    FROM_18_TO_25: 'from_18_to_25',
+    FROM_26_TO_40: 'from_26_to_40',
+    FROM_41_TO_60: 'from_41_to_60',
+    OVER_60: 'over_60',
+    UNKNOWN: 'unknown'
+} as const;
+
+/**
+ * AgeRange
+ *
+ * Age ranges associated with a beneficiary.
+ */
+export type AgeRange = typeof AgeRange[keyof typeof AgeRange];
 
 /**
  * AlertLevel
  *
  * Alert level associated with a beneficiary.
  */
-export type AlertLevel = 'none' | 'low' | 'medium' | 'high';
+export const AlertLevel = {
+    NONE: 'none',
+    LOW: 'low',
+    MEDIUM: 'medium',
+    HIGH: 'high'
+} as const;
+
+/**
+ * AlertLevel
+ *
+ * Alert level associated with a beneficiary.
+ */
+export type AlertLevel = typeof AlertLevel[keyof typeof AlertLevel];
 
 /**
  * BeneficiaryCreate
@@ -98,7 +124,14 @@ export type BeneficiaryResponse = {
  *
  * Lifecycle status of a beneficiary.
  */
-export type BeneficiaryStatus = 'active' | 'inactive';
+export const BeneficiaryStatus = { ACTIVE: 'active', INACTIVE: 'inactive' } as const;
+
+/**
+ * BeneficiaryStatus
+ *
+ * Lifecycle status of a beneficiary.
+ */
+export type BeneficiaryStatus = typeof BeneficiaryStatus[keyof typeof BeneficiaryStatus];
 
 /**
  * BeneficiaryUpdate
@@ -181,7 +214,18 @@ export type CurrentUserResponse = {
  *
  * Gender values associated with a beneficiary.
  */
-export type Gender = 'male' | 'female' | 'unknown';
+export const Gender = {
+    MALE: 'male',
+    FEMALE: 'female',
+    UNKNOWN: 'unknown'
+} as const;
+
+/**
+ * Gender
+ *
+ * Gender values associated with a beneficiary.
+ */
+export type Gender = typeof Gender[keyof typeof Gender];
 
 /**
  * HTTPValidationError
@@ -276,7 +320,25 @@ export type MaraudeResponse = {
  *
  * Enum for user permissions, used for access control in the application.
  */
-export type Permission = 'create_user' | 'read_users' | 'update_user' | 'delete_user' | 'read_teams' | 'manage_teams' | 'read_maraudes' | 'manage_maraudes' | 'read_beneficiaries' | 'manage_beneficiaries';
+export const Permission = {
+    CREATE_USER: 'create_user',
+    READ_USERS: 'read_users',
+    UPDATE_USER: 'update_user',
+    DELETE_USER: 'delete_user',
+    READ_TEAMS: 'read_teams',
+    MANAGE_TEAMS: 'manage_teams',
+    READ_MARAUDES: 'read_maraudes',
+    MANAGE_MARAUDES: 'manage_maraudes',
+    READ_BENEFICIARIES: 'read_beneficiaries',
+    MANAGE_BENEFICIARIES: 'manage_beneficiaries'
+} as const;
+
+/**
+ * Permission
+ *
+ * Enum for user permissions, used for access control in the application.
+ */
+export type Permission = typeof Permission[keyof typeof Permission];
 
 /**
  * TeamCreate
@@ -300,7 +362,22 @@ export type TeamCreate = {
  *
  * Days on which a maraude team can operate.
  */
-export type TeamDay = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
+export const TeamDay = {
+    MONDAY: 'monday',
+    TUESDAY: 'tuesday',
+    WEDNESDAY: 'wednesday',
+    THURSDAY: 'thursday',
+    FRIDAY: 'friday',
+    SATURDAY: 'saturday',
+    SUNDAY: 'sunday'
+} as const;
+
+/**
+ * TeamDay
+ *
+ * Days on which a maraude team can operate.
+ */
+export type TeamDay = typeof TeamDay[keyof typeof TeamDay];
 
 /**
  * TeamMemberResponse

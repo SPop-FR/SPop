@@ -1,12 +1,12 @@
 import { inject } from '@angular/core';
 import {
   ActivatedRouteSnapshot,
-  RouterStateSnapshot,
   CanActivateFn,
+  RouterStateSnapshot,
   UrlTree,
 } from '@angular/router';
-import { AuthService } from '../services/auth.service';
 import { AuthGuardData, createAuthGuard } from 'keycloak-angular';
+import { AuthService } from '../services/auth.service';
 
 const isAccessAllowed = async (
   route: ActivatedRouteSnapshot,

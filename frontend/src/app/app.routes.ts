@@ -1,9 +1,8 @@
 import { Routes } from '@angular/router';
-
+import { Permission } from '@/client';
 import { authGuard } from './core/guards/auth-guard';
 import { defaultRouteGuard } from './core/guards/default-route.guard';
 import { permissionGuard } from './core/guards/permission-guard';
-import { Permission } from './core/models/permission.model';
 
 export const routes: Routes = [
   {

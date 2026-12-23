@@ -1,9 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-
+import { CurrentUserResponse, Permission } from '@/client';
 import { AuthService } from './auth.service';
 import { PermissionService } from './permission.service';
-import { Permission } from '../models/permission.model';
-import { CurrentUserResponse } from '@/client';
 
 describe('PermissionService', () => {
   let service: PermissionService;

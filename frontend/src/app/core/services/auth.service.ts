@@ -1,15 +1,8 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import Keycloak from 'keycloak-js';
 import { from, map, Observable, of } from 'rxjs';
 import { CurrentUserResponse, UsersService } from '@/client';
-import Keycloak from 'keycloak-js';
-
-export interface LoginResponse {
-  access_token: string;
-  refresh_token?: string;
-  expires_in?: number;
-  token_type?: string;
-}
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {

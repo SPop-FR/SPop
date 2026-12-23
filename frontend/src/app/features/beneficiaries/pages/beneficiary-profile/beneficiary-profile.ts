@@ -1,22 +1,16 @@
-import { Component, inject, signal, viewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-
+import { BrnDialog } from '@spartan-ng/brain/dialog';
+import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
-
-import { BrnDialog } from '@spartan-ng/brain/dialog';
-import { toast } from '@spartan-ng/brain/sonner';
-
-import { BeneficiaryResponse } from '@/client';
-import { AgeRange, AlertLevel, BeneficiaryStatus, Gender } from '../../data/beneficiary.model';
-
+import { AgeRange, AlertLevel, BeneficiaryResponse, BeneficiaryStatus, Gender } from '@/client';
 import {
   BeneficiaryFormComponent,
   BeneficiaryFormSubmit,
 } from '../../components/beneficiary-form/beneficiary-form';
-
 import { BeneficiaryStore } from '../../data/beneficiary.store';
 
 @Component({

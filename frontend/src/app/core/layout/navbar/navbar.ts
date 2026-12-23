@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { HlmNavigationMenuImports } from '@spartan-ng/helm/navigation-menu';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideMenu, lucideX, lucideLogOut } from '@ng-icons/lucide';
-import { Permission } from '../../models/permission.model';
-import { PermissionService } from '../../services/permission.service';
+import { lucideLogOut, lucideMenu, lucideX } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmNavigationMenuImports } from '@spartan-ng/helm/navigation-menu';
+import { Permission } from '@/client';
 import { AuthService } from '../../services/auth.service';
+import { PermissionService } from '../../services/permission.service';
 
 interface NavigationItem {
   readonly label: string;

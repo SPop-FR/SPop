@@ -1,5 +1,4 @@
 import { computed, inject, Injectable, resource, signal } from '@angular/core';
-
 import { MaraudeCreate, MaraudesService } from '@/client';
 
 @Injectable({ providedIn: 'root' })
