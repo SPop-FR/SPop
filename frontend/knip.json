@@ -1,0 +1,10 @@
+{
+  "project": ["src/**/*.{ts,css}"],
+  "ignore": ["src/client/**"],
+  "ignoreDependencies": [
+    "@angular-eslint/builder",
+    "@spartan-ng/cli",
+    "class-variance-authority",
+    "tailwind-merge"
+  ]
+}

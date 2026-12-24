@@ -1,7 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-
-import { TeamsService, UsersAssign } from '@/client';
-import { CreateTeamDto, Team, TeamDay, UpdateTeamDto } from './team.model';
+import { TeamCreate, TeamDay, TeamResponse, TeamsService, TeamUpdate, UsersAssign } from '@/client';
 import { TeamStore } from './team.store';
 
 describe('TeamStore', () => {
@@ -15,7 +13,7 @@ describe('TeamStore', () => {
     removeUserFromTeam: ReturnType<typeof vi.fn>;
   };
 
-  const mondayTeam: Team = {
+  const mondayTeam: TeamResponse = {
     id: '00000000-0000-0000-0000-000000000001',
     name: 'Équipe Nord',
     description: 'Équipe du nord',
@@ -23,7 +21,7 @@ describe('TeamStore', () => {
     members: [],
   };
 
-  const wednesdayTeam: Team = {
+  const wednesdayTeam: TeamResponse = {
     id: '00000000-0000-0000-0000-000000000002',
     name: 'Équipe Centre',
     description: null,
@@ -31,7 +29,7 @@ describe('TeamStore', () => {
     members: [],
   };
 
-  const fridayTeam: Team = {
+  const fridayTeam: TeamResponse = {
     id: '00000000-0000-0000-0000-000000000003',
     name: 'Équipe Sud',
     description: 'Équipe du sud',
@@ -39,13 +37,13 @@ describe('TeamStore', () => {
     members: [],
   };
 
-  const createDto: CreateTeamDto = {
+  const createDto: TeamCreate = {
     name: 'Nouvelle équipe',
     description: 'Description',
     day: TeamDay.TUESDAY,
   };
 
-  const updateDto: UpdateTeamDto = {
+  const updateDto: TeamUpdate = {
     name: 'Équipe modifiée',
     description: 'Nouvelle description',
     day: TeamDay.THURSDAY,

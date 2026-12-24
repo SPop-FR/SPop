@@ -1,7 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-
-import { BeneficiariesService, BeneficiaryCreate, BeneficiaryUpdate } from '@/client';
-import { AgeRange, AlertLevel, BeneficiaryStatus, Gender } from './beneficiary.model';
+import {
+  AgeRange,
+  AlertLevel,
+  BeneficiariesService,
+  BeneficiaryCreate,
+  BeneficiaryStatus,
+  BeneficiaryUpdate,
+  Gender,
+} from '@/client';
 import { BeneficiaryStore } from './beneficiary.store';
 
 describe('BeneficiaryStore', () => {

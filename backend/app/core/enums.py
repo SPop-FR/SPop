@@ -45,9 +45,9 @@ class AgeRange(StrEnum):
     """Age ranges associated with a beneficiary."""
 
     UNDER_18 = "under_18"
-    FROM_18_TO_25 = "18_25"
-    FROM_26_TO_40 = "26_40"
-    FROM_41_TO_60 = "41_60"
+    FROM_18_TO_25 = "from_18_to_25"
+    FROM_26_TO_40 = "from_26_to_40"
+    FROM_41_TO_60 = "from_41_to_60"
     OVER_60 = "over_60"
     UNKNOWN = "unknown"
 

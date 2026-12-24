@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-
 import { MaraudeCreate, MaraudesService } from '@/client';
 import { MaraudeStore } from './maraude.store';
 

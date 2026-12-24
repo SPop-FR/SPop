@@ -1,9 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, CanActivateFn, Router } from '@angular/router';
-
-import { permissionGuard } from './permission-guard';
-import { Permission } from '../models/permission.model';
+import { Permission } from '@/client';
 import { PermissionService } from '../services/permission.service';
+import { permissionGuard } from './permission-guard';
 
 describe('permissionGuard', () => {
   const executeGuard: CanActivateFn = (...guardParameters) =>

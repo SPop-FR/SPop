@@ -1,7 +1,11 @@
 import { computed, inject, Injectable, resource, signal } from '@angular/core';
-
-import { BeneficiariesService, BeneficiaryCreate, BeneficiaryUpdate } from '@/client';
-import { AlertLevel, BeneficiaryStatus } from './beneficiary.model';
+import {
+  AlertLevel,
+  BeneficiariesService,
+  BeneficiaryCreate,
+  BeneficiaryStatus,
+  BeneficiaryUpdate,
+} from '@/client';
 
 @Injectable({ providedIn: 'root' })
 export class BeneficiaryStore {

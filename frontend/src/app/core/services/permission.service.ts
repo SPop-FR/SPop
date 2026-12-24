@@ -1,6 +1,6 @@
-import { Injectable, inject } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { Permission } from '@/client';
 import { AuthService } from './auth.service';
-import { Permission } from '../models/permission.model';
 
 @Injectable({
   providedIn: 'root',

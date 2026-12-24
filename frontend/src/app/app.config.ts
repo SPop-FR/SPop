@@ -1,9 +1,8 @@
-import { ApplicationConfig, inject, provideAppInitializer } from '@angular/core';
-import { provideRouter, Router } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { ApplicationConfig, inject, provideAppInitializer } from '@angular/core';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
+import { provideRouter, Router } from '@angular/router';
 import { provideSpartanHlm } from '@spartan-ng/helm/utils';
-import { routes } from './app.routes';
 import {
   AutoRefreshTokenService,
   INCLUDE_BEARER_TOKEN_INTERCEPTOR_CONFIG,
@@ -12,12 +11,13 @@ import {
   UserActivityService,
   withAutoRefreshToken,
 } from 'keycloak-angular';
-import { environment } from '../environments/environment';
-import { AuthService } from './core/services/auth.service';
-import { client } from '@/client/client.gen';
-import { provideHeyApiClient } from '@/client/client/client.gen';
 import Keycloak from 'keycloak-js';
 import { firstValueFrom } from 'rxjs';
+import { client } from '@/client/client.gen';
+import { provideHeyApiClient } from '@/client/client/client.gen';
+import { environment } from '../environments/environment';
+import { routes } from './app.routes';
+import { AuthService } from './core/services/auth.service';
 
 const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 

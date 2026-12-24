@@ -1,9 +1,7 @@
 import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-
-import { Permission } from '../../models/permission.model';
-import { CurrentUserResponse } from '@/client';
+import { CurrentUserResponse, Permission } from '@/client';
 import { AuthService } from '../../services/auth.service';
 import { PermissionService } from '../../services/permission.service';
 import { Navbar } from './navbar';
