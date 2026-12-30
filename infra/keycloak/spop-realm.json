@@ -1,0 +1,264 @@
+{
+  "realm": "spop",
+  "displayName": "SPop",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "duplicateEmailsAllowed": false,
+  "bruteForceProtected": true,
+  "accessTokenLifespan": 300,
+  "adminPermissionsEnabled": true,
+  "clients": [
+    {
+      "clientId": "spop",
+      "name": "SPop Frontend",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "redirectUris": [
+        "$(env:SPOP_FRONTEND_URL)/*"
+      ],
+      "webOrigins": [
+        "$(env:SPOP_FRONTEND_URL)"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "+"
+      },
+      "defaultClientScopes": [
+        "basic",
+        "roles",
+        "profile",
+        "email",
+        "web-origins"
+      ],
+      "protocolMappers": [
+        {
+          "name": "spop-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "spop",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "spop_backend",
+      "name": "SPop Backend",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "$(env:SPOP_BACKEND_CLIENT_SECRET)",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": false,
+      "redirectUris": [],
+      "webOrigins": [],
+      "defaultClientScopes": [
+        "basic",
+        "roles",
+        "kc-admin-api"
+      ]
+    },
+    {
+      "clientId": "admin-permissions",
+      "enabled": true,
+      "serviceAccountsEnabled": true,
+      "authorizationServicesEnabled": true,
+      "authorizationSettings": {
+        "allowRemoteResourceManagement": true,
+        "policyEnforcementMode": "ENFORCING",
+        "policies": [
+          {
+            "name": "spop-backend-policy",
+            "type": "user",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "users": "[\"service-account-spop_backend\"]"
+            }
+          },
+          {
+            "name": "spop-backend-users",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "defaultResourceType": "Users",
+              "scopes": "[\"view\",\"map-roles\"]",
+              "applyPolicies": "[\"spop-backend-policy\"]"
+            }
+          },
+          {
+            "name": "spop-backend-client",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "defaultResourceType": "Clients",
+              "resources": "[\"$spop\"]",
+              "scopes": "[\"view\",\"map-roles\"]",
+              "applyPolicies": "[\"spop-backend-policy\"]"
+            }
+          }
+        ],
+        "authorizationSchema": {
+          "resourceTypes": {
+            "Clients": {
+              "type": "Clients",
+              "scopes": [
+                "view",
+                "manage",
+                "map-roles",
+                "map-roles-client-scope",
+                "map-roles-composite"
+              ]
+            },
+            "Groups": {
+              "type": "Groups",
+              "scopes": [
+                "manage-members",
+                "manage-membership",
+                "view",
+                "manage"
+              ]
+            },
+            "Users": {
+              "type": "Users",
+              "scopes": [
+                "manage-group-membership",
+                "view",
+                "map-roles",
+                "manage",
+                "impersonate"
+              ]
+            },
+            "Roles": {
+              "type": "Roles",
+              "scopes": [
+                "map-role",
+                "map-role-composite",
+                "map-role-client-scope"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "roles": {
+    "client": {
+      "spop": [
+        {
+          "name": "create_user"
+        },
+        {
+          "name": "read_users"
+        },
+        {
+          "name": "update_user"
+        },
+        {
+          "name": "delete_user"
+        },
+        {
+          "name": "read_teams"
+        },
+        {
+          "name": "manage_teams"
+        },
+        {
+          "name": "read_maraudes"
+        },
+        {
+          "name": "manage_maraudes"
+        },
+        {
+          "name": "read_beneficiaries"
+        },
+        {
+          "name": "manage_beneficiaries"
+        },
+        {
+          "name": "role:admin",
+          "attributes": {
+            "priority": [
+              "1"
+            ],
+            "default": [
+              "false"
+            ]
+          }
+        },
+        {
+          "name": "role:manager",
+          "attributes": {
+            "priority": [
+              "2"
+            ],
+            "default": [
+              "false"
+            ]
+          }
+        },
+        {
+          "name": "role:volunteer",
+          "attributes": {
+            "priority": [
+              "3"
+            ],
+            "default": [
+              "false"
+            ]
+          }
+        },
+        {
+          "name": "role:pending",
+          "attributes": {
+            "priority": [
+              "999"
+            ],
+            "default": [
+              "true"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "users": [
+    {
+      "username": "service-account-spop_backend",
+      "enabled": true,
+      "serviceAccountClientId": "spop_backend",
+      "clientRoles": {
+        "realm-management": [
+          "query-users",
+          "query-clients"
+        ]
+      }
+    }
+  ],
+  "clientScopeMappings": {
+    "realm-management": [
+      {
+        "client": "spop_backend",
+        "roles": [
+          "query-users",
+          "query-clients"
+        ]
+      }
+    ]
+  }
+}

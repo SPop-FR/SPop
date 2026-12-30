@@ -39,6 +39,8 @@ The app is served at http://localhost:4200/. In development, `/api` requests are
 
 ## Build
 
+The versioned production configuration uses same-origin `/api` and `/auth` paths. Caddy routes these requests in `compose.prod.yml`, so the same frontend image can be reused for different deployment domains. The Angular development configuration continues to use Keycloak on `http://localhost:8080`.
+
 Compile a production build into `dist/`:
 
 ```bash

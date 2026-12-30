@@ -1,0 +1,11 @@
+# Environment files
+/.env
+/.env.*
+!/.env.example
+!/.env.prod.example
+.env.prod
+!.env.prod.example
+
+# Sensitive local files
+/secrets/
+/backups/

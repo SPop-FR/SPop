@@ -44,6 +44,23 @@ async def test_get_application_roles_returns_names_without_prefix_or_labels(mock
     )
 
 
+@pytest.mark.asyncio
+async def test_get_application_roles_resolves_client_uuid_when_unset(mocker):
+    admin = SimpleNamespace(
+        a_get_client_id=AsyncMock(return_value=CLIENT_UUID),
+        a_get_client_roles=AsyncMock(return_value=[OLD_ROLE]),
+    )
+    mocker.patch.object(keycloak_admin, "_admin_client", admin)
+    mocker.patch.object(settings, "KEYCLOAK_CLIENT_UUID", "")
+    mocker.patch.object(settings, "KEYCLOAK_CLIENT_ID", "spop")
+
+    assert await keycloak_admin.get_application_roles_names() == ["volunteer"]
+    admin.a_get_client_id.assert_awaited_once_with("spop")
+    admin.a_get_client_roles.assert_awaited_once_with(
+        CLIENT_UUID, brief_representation=False
+    )
+
+
 def configured_admin(mocker, fake_admin):
     mocker.patch.object(settings, "KEYCLOAK_ADMIN_CLIENT_ID", "spop-api")
     mocker.patch.object(settings, "KEYCLOAK_CLIENT_UUID", CLIENT_UUID)
