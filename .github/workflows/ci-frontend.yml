@@ -33,21 +33,6 @@ jobs:
       - name: Installation des dépendances
         run: npm ci
 
-      - name: Build Secure Environment File
-        run: |
-          mkdir -p src/environments
-          cat << EOF > src/environments/environment.ts
-          export const environment = {
-            production: ${{ secrets.PRODUCTION || 'false' }},
-            apiUrl: '${{ secrets.API_URL }}',
-            keycloak: {
-                url: '${{ secrets.KEYCLOAK_URL }}',
-                realm: '${{ secrets.KEYCLOAK_REALM }}',
-                clientId: '${{ secrets.KEYCLOAK_CLIENT_ID }}',
-            }
-          };
-          EOF
-
       - name: Vérification de la compilation (Build)
         run: npm run build
 

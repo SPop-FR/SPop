@@ -17,13 +17,24 @@ class KeycloakAdminError(Exception):
 
 
 _admin_client = KeycloakAdmin(
-    server_url=settings.KEYCLOAK_URL,
+    server_url=(settings.KEYCLOAK_INTERNAL_URL or settings.KEYCLOAK_URL).rstrip("/")
+    + "/",
     realm_name=settings.KEYCLOAK_REALM,
     client_id=settings.KEYCLOAK_ADMIN_CLIENT_ID,
     client_secret_key=settings.KEYCLOAK_ADMIN_CLIENT_SECRET.get_secret_value(),
     grant_type="client_credentials",
     timeout=10,
 )
+
+
+async def _get_client_uuid() -> str:
+    """Use an explicitly configured UUID, or resolve the application client by name."""
+    if settings.KEYCLOAK_CLIENT_UUID:
+        return settings.KEYCLOAK_CLIENT_UUID
+    client_uuid = await _admin_client.a_get_client_id(settings.KEYCLOAK_CLIENT_ID)
+    if not client_uuid:
+        raise KeycloakAdminError("Application client not found in Keycloak")
+    return client_uuid
 
 
 def _keycloak_role_name(role: str) -> str:
@@ -55,7 +66,7 @@ async def get_application_roles_names() -> list[str]:
     """Fetch application role names from Keycloak without their prefix."""
     try:
         roles = await _admin_client.a_get_client_roles(
-            settings.KEYCLOAK_CLIENT_UUID,
+            await _get_client_uuid(),
             brief_representation=False,
         )
     except KeycloakError as exc:
@@ -100,32 +111,31 @@ async def _replace_roles(
 async def replace_user_role(user_id: UUID, role: str) -> list[dict]:
     """Replace the user's assigned `role:` client role and return the previous one."""
     try:
+        client_uuid = await _get_client_uuid()
         current = await _admin_client.a_get_client_roles_of_user(
-            str(user_id), settings.KEYCLOAK_CLIENT_UUID
+            str(user_id), client_uuid
         )
         previous = _application_roles(current)
         role_name = _keycloak_role_name(role)
         if len(previous) == 1 and previous[0].get("name") == role_name:
             return previous
 
-        replacement = await _admin_client.a_get_client_role(
-            settings.KEYCLOAK_CLIENT_UUID, role_name
-        )
+        replacement = await _admin_client.a_get_client_role(client_uuid, role_name)
         try:
             await _replace_roles(
                 user_id,
-                settings.KEYCLOAK_CLIENT_UUID,
+                client_uuid,
                 current,
                 [replacement],
             )
         except KeycloakError as exc:
             try:
                 latest = await _admin_client.a_get_client_roles_of_user(
-                    str(user_id), settings.KEYCLOAK_CLIENT_UUID
+                    str(user_id), client_uuid
                 )
                 await _replace_roles(
                     user_id,
-                    settings.KEYCLOAK_CLIENT_UUID,
+                    client_uuid,
                     latest,
                     previous,
                 )
@@ -143,12 +153,13 @@ async def replace_user_role(user_id: UUID, role: str) -> list[dict]:
 async def restore_user_roles(user_id: UUID, previous: list[dict]) -> None:
     """Restore the `role:` roles returned by `replace_user_role`."""
     try:
+        client_uuid = await _get_client_uuid()
         current = await _admin_client.a_get_client_roles_of_user(
-            str(user_id), settings.KEYCLOAK_CLIENT_UUID
+            str(user_id), client_uuid
         )
         await _replace_roles(
             user_id,
-            settings.KEYCLOAK_CLIENT_UUID,
+            client_uuid,
             current,
             previous,
         )
@@ -204,9 +215,10 @@ async def sync_user_role(db: AsyncSession, user: User, token_roles: list[str]) -
         detail="Your token is stale, please log back in.",
     )
     try:
+        client_uuid = await _get_client_uuid()
         current_roles = await _admin_client.a_get_client_roles_of_user(
             str(user.id),
-            settings.KEYCLOAK_CLIENT_UUID,
+            client_uuid,
         )
         current_roles = _application_role_names(current_roles)
 
@@ -219,7 +231,7 @@ async def sync_user_role(db: AsyncSession, user: User, token_roles: list[str]) -
             return user
 
         roles = await _admin_client.a_get_client_roles(
-            settings.KEYCLOAK_CLIENT_UUID,
+            client_uuid,
             brief_representation=False,
         )
         app_roles = _application_roles(roles)

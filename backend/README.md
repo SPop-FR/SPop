@@ -41,43 +41,42 @@ The API will be available at http://localhost:8000 (interactive docs at http://l
 
 ## Environment Variables
 
-All settings are loaded from `backend/.env` via `app/core/config.py`:
+Settings are supplied through environment variables (or `backend/.env` for development) via `app/core/config.py`:
 
 | Variable | Description | Default / Example |
 | --- | --- | --- |
 | `PROJECT_NAME` | Application display name | `"Secours Populaire API"` |
 | `DATABASE_URL` | Async PostgreSQL connection string | `"postgresql+asyncpg://spopuser:spop_password@localhost:5432/spop_db"` |
-| `KEYCLOAK_URL` | Base URL of the Keycloak server | `"http://localhost:8080"` |
+| `KEYCLOAK_URL` | Public Keycloak base URL used for JWT issuer validation | `"http://localhost:8080"` |
+| `KEYCLOAK_INTERNAL_URL` | Optional private Keycloak base URL used for JWKS and Admin API calls | `"http://keycloak:8080/auth"` (container deployment) |
 | `KEYCLOAK_REALM` | Keycloak realm name | `"spop"` |
 | `KEYCLOAK_AUDIENCE` | Expected JWT audience | `"spop"` |
 | `KEYCLOAK_JWT_ALGORITHMS` | Allowed JWT signing algorithms | `["RS256"]` |
 | `KEYCLOAK_CLIENT_ID` | Client ID used for JWT role claims | `"spop"` |
-| `KEYCLOAK_CLIENT_UUID` | Internal Keycloak UUID of the `spop` client (for role-mapping API calls) | — |
-| `KEYCLOAK_ADMIN_CLIENT_ID` | Confidential backend service-account client ID | — |
+| `KEYCLOAK_CLIENT_UUID` | Optional UUID override; resolved by `KEYCLOAK_CLIENT_ID` if empty | `""` |
+| `KEYCLOAK_ROLE_PREFIX` | Prefix used to identify application roles | `"role:"` |
+| `KEYCLOAK_ADMIN_CLIENT_ID` | Confidential backend service-account client ID | `spop_backend` |
 | `KEYCLOAK_ADMIN_CLIENT_SECRET` | Confidential backend service-account client secret | — |
 
 ## Keycloak Configuration
 
-1. **Application Client (`spop`)**:
-   - Create the following application roles on the `spop` client (one per user):
-     - `role:admin`
-     - `role:manager`
-     - `role:volunteer`
-   - Create the permission roles on the `spop` client and assign them as composites to the appropriate application roles so access tokens include the permissions required by the API:
-     - `create_user`, `read_users`, `update_user`, `delete_user`
-     - `read_teams`, `manage_teams`
-     - `read_maraudes`, `manage_maraudes`
-     - `read_beneficiaries`, `manage_beneficiaries`
-   - Copy the internal UUID of the `spop` client (from its URL in the Keycloak Admin Console) into `KEYCLOAK_CLIENT_UUID`.
+Run `docker compose run --rm keycloak-config-cli` from the repository root during initial setup. The versioned configuration in `infra/keycloak/spop-realm.json` provisions the realm, public frontend client, confidential backend service-account client, audience mapper and role catalog.
 
-2. **Backend Service-Account Client**:
-   - Create a separate confidential client with **Service accounts roles** enabled.
-   - Assign its service account the following `realm-management` client roles:
-     - `query-users`
-     - `manage-users`
-     - `query-clients`
-     - `view-clients`
-   - Set `KEYCLOAK_ADMIN_CLIENT_ID` and `KEYCLOAK_ADMIN_CLIENT_SECRET` in `backend/.env`.
+- The public `spop` client uses Authorization Code with PKCE S256 and no client secret. The backend validates the JWT signature, issuer, expiration and `spop` audience.
+- The backend uses `spop_backend` and client credentials. Configure `KEYCLOAK_ADMIN_CLIENT_ID=spop_backend` and set `KEYCLOAK_ADMIN_CLIENT_SECRET` to the same value as `SPOP_BACKEND_CLIENT_SECRET` in the root environment file.
+- The service account has `query-users` and `query-clients` on `realm-management`, scoped to its tokens. Fine-grained admin permissions (FGAP V2) allow the required user and `spop` client role-mapping operations. Do not assign `realm-admin`, `manage-users` or `view-clients` as a workaround.
+- Keep `KEYCLOAK_CLIENT_UUID` empty unless an explicit override is required. In a container deployment the public issuer and private Admin API/JWKS URL are separate. The Admin API client normalizes its trailing slash to preserve a path such as `/auth`.
+
+The business roles are `role:admin`, `role:manager`, `role:volunteer` and `role:pending`. The backend expects a single business role per user and uses the `priority` and `default` attributes to reconcile roles. `role:pending` is application-default metadata, not a Keycloak automatic default-role assignment.
+
+The current permission catalog is:
+
+- `create_user`, `read_users`, `update_user`, `delete_user`
+- `read_teams`, `manage_teams`
+- `read_maraudes`, `manage_maraudes`
+- `read_beneficiaries`, `manage_beneficiaries`
+
+Configure business-role composites according to the agreed authorization matrix. Adding a Keycloak permission alone does not implement a permission check in the API. See the [deployment guide](../docs/deployment.md) for safe updates and credential rotation.
 
 ## Database Migrations (Alembic)
 

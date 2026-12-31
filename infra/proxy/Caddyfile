@@ -1,0 +1,30 @@
+{$SPOP_FRONTEND_URL} {
+    route {
+        @iam_admin {
+            path /auth/admin /auth/admin/* /auth/realms/master /auth/realms/master/*
+            remote_ip {$SPOP_ADMIN_CIDRS}
+        }
+        handle @iam_admin {
+            reverse_proxy keycloak:8080
+        }
+
+        @iam_public path /auth/realms/spop /auth/realms/spop/* /auth/resources/* /auth/.well-known/*
+        handle @iam_public {
+            reverse_proxy keycloak:8080
+        }
+
+        @iam_other path /auth /auth/*
+        handle @iam_other {
+            respond 403
+        }
+
+        @api path /api /api/*
+        handle @api {
+            reverse_proxy backend:8000
+        }
+
+        handle {
+            reverse_proxy frontend:8080
+        }
+    }
+}

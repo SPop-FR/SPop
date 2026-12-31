@@ -15,10 +15,11 @@ class Settings(BaseSettings):
 
     # Keycloak settings
     KEYCLOAK_URL: str = "http://localhost:8080"
+    KEYCLOAK_INTERNAL_URL: str | None = None
     KEYCLOAK_REALM: str = "spop"
     KEYCLOAK_AUDIENCE: str = "spop"
     KEYCLOAK_CLIENT_ID: str = "spop"
-    KEYCLOAK_CLIENT_UUID: str
+    KEYCLOAK_CLIENT_UUID: str = ""
     KEYCLOAK_ADMIN_CLIENT_ID: str
     KEYCLOAK_ADMIN_CLIENT_SECRET: SecretStr
     KEYCLOAK_JWT_ALGORITHMS: list[str] = ["RS256"]

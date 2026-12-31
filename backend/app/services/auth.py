@@ -10,7 +10,10 @@ from app.core.config import settings
 from app.core.enums import Permission
 
 ISSUER = f"{settings.KEYCLOAK_URL}/realms/{settings.KEYCLOAK_REALM}"
-JWKS_URL = f"{ISSUER}/protocol/openid-connect/certs"
+INTERNAL_URL = settings.KEYCLOAK_INTERNAL_URL or settings.KEYCLOAK_URL
+JWKS_URL = (
+    f"{INTERNAL_URL}/realms/{settings.KEYCLOAK_REALM}/protocol/openid-connect/certs"
+)
 
 jwks_client = PyJWKClient(JWKS_URL)
 

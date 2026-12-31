@@ -44,7 +44,6 @@ __screenshots__/
 Thumbs.db
 
 # Environment files
-src/environments/environment.ts
 .env
 
 openapi.json

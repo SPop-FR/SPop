@@ -1,0 +1,181 @@
+name: spop-prod
+
+services:
+  proxy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    environment:
+      SPOP_FRONTEND_URL: ${SPOP_FRONTEND_URL:?Set SPOP_FRONTEND_URL}
+      SPOP_ADMIN_CIDRS: ${SPOP_ADMIN_CIDRS:?Set SPOP_ADMIN_CIDRS}
+    ports:
+      - "${SPOP_BIND_ADDRESS:?Set SPOP_BIND_ADDRESS}:${SPOP_HTTP_PORT:-80}:${SPOP_HTTP_PORT:-80}"
+      - "${SPOP_BIND_ADDRESS:?Set SPOP_BIND_ADDRESS}:${SPOP_HTTPS_PORT:-443}:443"
+    volumes:
+      - ./infra/proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - proxy_data:/data
+      - proxy_config:/config
+    networks: [app, iam]
+    depends_on:
+      frontend:
+        condition: service_started
+      backend:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+
+  frontend:
+    image: ${SPOP_FRONTEND_IMAGE:?Set SPOP_FRONTEND_IMAGE}
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    networks: [app]
+
+  backend:
+    image: ${SPOP_BACKEND_IMAGE:?Set SPOP_BACKEND_IMAGE}
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    environment:
+      PROJECT_NAME: SPop API
+      DATABASE_URL: postgresql+asyncpg://spopuser:${SPOP_DB_PASSWORD:?Set SPOP_DB_PASSWORD}@db:5432/spop_db
+      KEYCLOAK_URL: ${SPOP_FRONTEND_URL:?Set SPOP_FRONTEND_URL}/auth
+      KEYCLOAK_INTERNAL_URL: http://keycloak:8080/auth
+      KEYCLOAK_REALM: spop
+      KEYCLOAK_AUDIENCE: spop
+      KEYCLOAK_CLIENT_ID: spop
+      KEYCLOAK_ROLE_PREFIX: "role:"
+      KEYCLOAK_ADMIN_CLIENT_ID: spop_backend
+      KEYCLOAK_ADMIN_CLIENT_SECRET: ${SPOP_BACKEND_CLIENT_SECRET:?Set SPOP_BACKEND_CLIENT_SECRET}
+    depends_on:
+      db:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks: [app, app_db, iam]
+
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: spopuser
+      POSTGRES_DB: spop_db
+      POSTGRES_PASSWORD: ${SPOP_DB_PASSWORD:?Set SPOP_DB_PASSWORD}
+    volumes:
+      - app_data:/var/lib/postgresql
+    healthcheck:
+      test: [CMD, pg_isready, -U, spopuser, -d, spop_db]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks: [app_db]
+
+  keycloak_db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: keycloak
+      POSTGRES_DB: keycloak
+      POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Set KEYCLOAK_DB_PASSWORD}
+    volumes:
+      - keycloak_data:/var/lib/postgresql
+    healthcheck:
+      test: [CMD, pg_isready, -U, keycloak, -d, keycloak]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks: [iam_db]
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.3
+    restart: unless-stopped
+    command: [start]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:?Set KEYCLOAK_ADMIN_USERNAME}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Set KEYCLOAK_ADMIN_PASSWORD}
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://keycloak_db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Set KEYCLOAK_DB_PASSWORD}
+      KC_HTTP_ENABLED: "true"
+      KC_HTTP_RELATIVE_PATH: /auth
+      KC_HTTP_MANAGEMENT_RELATIVE_PATH: /
+      KC_HOSTNAME: ${SPOP_FRONTEND_URL:?Set SPOP_FRONTEND_URL}/auth
+      KC_HOSTNAME_STRICT: "true"
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: "true"
+    depends_on:
+      keycloak_db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          bash -ec 'exec 3<>/dev/tcp/127.0.0.1/9000;
+          printf "GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n" >&3;
+          grep -qm1 "200 OK" <&3'
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 90s
+    networks: [iam, iam_db]
+
+  keycloak-config-cli:
+    image: ${SPOP_KEYCLOAK_CONFIG_CLI_IMAGE:?Set SPOP_KEYCLOAK_CONFIG_CLI_IMAGE}
+    profiles: [iam]
+    restart: "no"
+    environment:
+      KEYCLOAK_URL: http://keycloak:8080/auth
+      KEYCLOAK_USER: ${KEYCLOAK_ADMIN_USERNAME:?Set KEYCLOAK_ADMIN_USERNAME}
+      KEYCLOAK_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Set KEYCLOAK_ADMIN_PASSWORD}
+      KEYCLOAK_AVAILABILITYCHECK_ENABLED: "true"
+      KEYCLOAK_AVAILABILITYCHECK_TIMEOUT: 120s
+      IMPORT_FILES_LOCATIONS: file:/config/spop-realm.json
+      SPOP_FRONTEND_URL: ${SPOP_FRONTEND_URL:?Set SPOP_FRONTEND_URL}
+      SPOP_BACKEND_CLIENT_SECRET: ${SPOP_BACKEND_CLIENT_SECRET:?Set SPOP_BACKEND_CLIENT_SECRET}
+    command:
+      - --import.var-substitution.enabled=true
+      - --import.var-substitution.undefined-is-error=true
+      - --import.cache.enabled=false
+      - --import.managed.role=no-delete
+      - --import.managed.client=no-delete
+      - --import.managed.client-scope=no-delete
+      - --import.managed.scope-mapping=no-delete
+      - --import.managed.client-scope-mapping=no-delete
+      - --import.managed.group=no-delete
+      - --import.managed.sub-group=no-delete
+      - --import.managed.required-action=no-delete
+      - --import.managed.component=no-delete
+      - --import.managed.sub-component=no-delete
+      - --import.managed.authentication-flow=no-delete
+      - --import.managed.identity-provider=no-delete
+      - --import.managed.identity-provider-mapper=no-delete
+      - --import.managed.client-authorization-resources=no-delete
+      - --import.managed.client-authorization-policies=no-delete
+      - --import.managed.client-authorization-scopes=no-delete
+      - --import.users.merge-roles=true
+      - --import.users.merge-groups=true
+    volumes:
+      - ./infra/keycloak:/config:ro
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    networks: [iam]
+
+networks:
+  app:
+  iam:
+  app_db:
+    internal: true
+  iam_db:
+    internal: true
+
+volumes:
+  app_data:
+  keycloak_data:
+  proxy_data:
+  proxy_config:
